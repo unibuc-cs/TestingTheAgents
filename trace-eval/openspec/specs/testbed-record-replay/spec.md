@@ -212,3 +212,19 @@ today's files MUST be reported, and a live check MUST refuse it.
 
 - **WHEN** the same files are checked out on another system
 - **THEN** the digest is the same, while any other difference, a comment included, changes it
+
+### Requirement: A refreshed baseline must pass its audit
+
+`traceeval refresh` SHALL record the final source in a new generation and activate it only after its outcomes and
+fresh audit qualify it for use.
+
+#### Scenario: A fresh audit disagrees
+
+- **WHEN** an uncached audit disagrees with a recorded answer or test outcome
+- **THEN** promotion is blocked and checks keep using the previous active generation
+
+#### Scenario: A generation is ready
+
+- **WHEN** every case has valid observations, the cassette reproduces its majority outcome, the previously passing
+  and new tests pass, and the audit agrees
+- **THEN** the store activates the complete generation atomically

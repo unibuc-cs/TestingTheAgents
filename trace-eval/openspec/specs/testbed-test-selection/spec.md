@@ -66,9 +66,14 @@ dependencies. A module-level code change MUST touch a test that used any functio
 The default comparison MUST hold `full`, `random`, `declared`, `ir_tfidf`, `observed`, `observed_diverse`,
 `cost_aware`, `history_ml`, the two methods from the literature adapted as baselines `casper_slices` and
 `risk_aware_ts`, and `adaptive_bayes`. The replay-first comparison SHALL add `cheapest` and `late_divergence`
-(`testbed-replay-first`). The variants of the proposed method (`adaptive_bayes_tfidf`, `adaptive_bayes_notext`,
-`adaptive_bayes_nomandatory`, `adaptive_bayes_floor`) and of the bandit (`risk_aware_ts_per_token`) SHALL be
-optional and run only with `--strategies all` or by name.
+(`testbed-replay-first`). Other variants SHALL run only when requested.
+
+#### Scenario: An optional order is requested
+
+- **WHEN** `--strategies all` or a variant's name is specified
+- **THEN** the requested variants can run, including `adaptive_bayes_tfidf`, `adaptive_bayes_notext`,
+  `adaptive_bayes_nomandatory`, `adaptive_bayes_floor`, `adaptive_factorized`, `adaptive_grouped` and
+  `risk_aware_ts_per_token`
 
 #### Scenario: Reference order
 

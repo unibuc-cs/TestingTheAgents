@@ -13,14 +13,20 @@ original app tells nothing either way and is not run. The rules here are what th
 
 ### Requirement: Hypotheses are combinations of broken components
 
-The method SHALL keep an exact posterior over every subset of the changed components, with at most 8 components, each
+`adaptive_bayes` SHALL keep an exact posterior over every subset of the changed components, with at most 8 components, each
 with a prior that depends on its kind. Tool and line components MUST NOT be hypotheses of their own, because they are
 facets of the code component.
 
 #### Scenario: Too many components
 
-- **WHEN** a change has more than 8 hypothesis components
+- **WHEN** `adaptive_bayes` receives more than 8 hypothesis components
 - **THEN** the 8 with the highest priors are kept
+
+#### Scenario: An order for a larger change
+
+- **WHEN** `adaptive_factorized` ranks a change
+- **THEN** it retains every hypothesis component, updates their probabilities after each pass and ranks tests by
+  the sum of the information gains for the individual components per token, with the same risk weighting
 
 #### Scenario: Prior by kind
 
@@ -88,8 +94,15 @@ the original app.
 
 #### Scenario: Stop clean
 
-- **WHEN** the probability that anything is broken falls below `eps_clean`, 0.05 unless a check set it for a miss rate
+- **WHEN** early clean stopping is enabled and the probability that anything is broken falls below `eps_clean`
+  (0.05 by default, or a threshold fitted for the selected order)
 - **THEN** the method stops with reason `clean`
+
+#### Scenario: Early clean stopping is disabled
+
+- **WHEN** `traceeval check --no-early-stop` runs
+- **THEN** it continues through the eligible reached tests until it finds a regression, exhausts those tests or
+  reaches its budget. A budget stop leaves the verdict inconclusive.
 
 #### Scenario: Stop regression
 

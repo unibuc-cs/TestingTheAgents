@@ -101,7 +101,8 @@ few recorded regressions MUST have none.
 
 - **WHEN** a threshold is set
 - **THEN** the recorded changes are split into two fixed halves, the values are taken from one, and the method learns
-  from the other, both while setting the threshold and in the check
+  from the other. Learning excludes changes that overlap a calibration batch or its members. Calibration and the
+  live check use the same ranking method.
 
 ### Requirement: A clean verdict can require the coverage floor
 
@@ -118,6 +119,11 @@ checks. The tests whose outcome is already known MUST count as covering, for fre
 
 - **WHEN** a test fails on the original app
 - **THEN** it covers nothing in the floor
+
+#### Scenario: The budget runs out before the floor is covered
+
+- **WHEN** an early clean stop would leave an attainable floor item uncovered because of the budget
+- **THEN** the check reports a budget stop and an inconclusive verdict
 
 ### Requirement: Generated changes are enumerated from the app and replayed for free
 
@@ -160,11 +166,12 @@ a test that passes on the original app.
 - **WHEN** a test fails on the batch
 - **THEN** the suspects are the members whose own replay reaches or fails that test
 
-#### Scenario: One suspect, several, or none
+#### Scenario: Confirming suspects on a failing batch
 
-- **WHEN** the suspects are known
-- **THEN** one is the culprit with no further run; several are told apart by running the failing test on halves of
-  them; none means the failure comes from the members together
+- **WHEN** `--isolate` is requested and a batch fails
+- **THEN** the suspects set the probe order. A culprit or combination must reproduce the target failure and lose it
+  when any one remaining member is removed. If the evidence or isolation budget is insufficient, the diagnosis
+  is unresolved and the batch keeps its regression verdict.
 
 ### Requirement: Two orders use nothing but the replay
 
