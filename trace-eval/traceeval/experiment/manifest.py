@@ -1,20 +1,10 @@
-"""The manifest of a recording: what it was made from and with (``history/manifest.json``).
+"""Record the source, catalog, model and execution settings behind an experiment.
 
-A recording (``runs/<name>``) fits one version of the app and of the tests, and nothing in its files says which:
-- its answers are found again by the exact request, which every prompt, skill, tool schema and fixture enters;
-- its code dependencies are line numbers of the app as it was;
-- the tests' requests, checks and declared blocks are read from the catalog of today.
+history/manifest.json holds source and catalog digests, model/judge and server metadata, repository state,
+and settings for baseline and changed runs. Request keys and code-line dependencies depend on these inputs.
 
-``traceeval baseline`` writes the manifest, ``traceeval mutants`` adds how the changed copies were run, and
-``drift`` compares it with the files of today. ``traceeval check`` refuses a recording whose app differs from
-today's; the commands that only read a recording say what differs and go on.
-
-    model, judge         who answered, and who judged the cases with a rubric
-    servers              per model server: its version and the models it serves, when it says
-    commit, dirty        the repository's commit, and whether files differed from it
-    app, catalog         digests of the app's files and of the catalog's
-    baseline, changes    how each part was run: backend, repetitions, cases in parallel, settings
-"""
+drift compares a recording with the workspace. Live checks reject a mismatching legacy baseline;
+versioned generations use sealed snapshots. Offline commands report drift and can still read old evidence."""
 
 import hashlib
 import json
@@ -118,6 +108,25 @@ def write_manifest(workdir: Path, part: str, **how) -> dict:
             "catalog": catalog_digest(),
             "python": platform.python_version(),
         }
+    elif manifest.get("generation"):
+        from traceeval.llm.chat import model_name
+
+        from .generations import learning_basis, resolve_history
+
+        resolve_history(workdir)
+        if how.get("serving_id") != manifest["serving"]["id"]:
+            raise ValueError("new training runs require the baseline's explicit --serving-id")
+        if how["backend"] != manifest["baseline"]["backend"] or model_name(how["backend"]) != manifest["model"]:
+            raise ValueError("new training runs must use the baseline's backend and model")
+        if catalog_digest() != manifest["catalog"]:
+            raise ValueError("new training runs need the baseline's catalog")
+        judge = os.environ.get("TRACEEVAL_JUDGE") or ("qwen" if how["backend"] == "llm" else "gemma")
+        servers = _servers(how["backend"]) if how["backend"] != "replay" else []
+        if judge != manifest["judge"] or servers != manifest["serving"]["servers"]:
+            raise ValueError("new training runs need the baseline's judge and observed serving setup")
+        if how.get("workers", 1) != 1 or how.get("config"):
+            raise ValueError("versioned training requires sequential tests and the baseline's own configuration")
+        how["basis"] = learning_basis(manifest)
     manifest[part] = how
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(manifest, indent=1, default=str))

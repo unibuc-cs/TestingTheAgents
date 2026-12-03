@@ -22,7 +22,8 @@ runs/<name>/
 `traceeval check` (`experiment/check.py`) runs the README's loop live for one change: it replays the change first,
 then runs the tests that diverge with the model. A recording (`--history`) supplies the original app's answers,
 the baseline traces, the costs and the other changes' outcomes ([EXPERIMENT.md](EXPERIMENT.md) §5). The check
-refuses a recording made on another version of the app (§8).
+refuses a legacy recording made on another version of the app (§8). A versioned generation instead supplies
+its own immutable source snapshot (§9).
 
 ## 2. Vocabulary
 
@@ -101,7 +102,7 @@ Paths are relative to `traceeval/`.
 | how every strategy is run | `selection/base.py` (the two rules, in its docstring; `Strategy.run`) |
 | the baselines | `selection/strategies.py`; two more in `selection/extras.py`, `observed_diverse` and `history_ml` |
 | two methods from the literature, adapted | `selection/adapted.py` (CASPER's slices, Risk-Aware Adaptive Evaluation's bandit and its per-token variant; each docstring says what was adapted) |
-| the proposed method | `selection/adaptive_bayes.py` (its docstring explains the five steps) |
+| the proposed method | `selection/adaptive_bayes.py` (the shared selection loop and exact inference), `selection/factorized.py` (all components and the changelist grouping comparison) |
 | the replay and the metrics | `experiment/evaluate.py`, `experiment/metrics.py` |
 | replay-first: which tests a change reaches, found without a model | `experiment/replay_first.py` (its docstring, then `replay_suite`); the clients it uses, `Tee`, `ReplayFirstClient` and `Compare`, in `llm/cache.py` |
 | how a recording is made, and what it was made from | `experiment/runner.py` (its docstring), `experiment/manifest.py` |
@@ -256,8 +257,9 @@ The method stops with a clean verdict when its probability that something broke 
 
 How the second one is set, for a change under check:
 
-1. The recorded changes are split in two fixed halves (`generator.split`: the generated ones kind by kind), and the
-   method learns from one half. The 43 hand-written changes alone are too few for a threshold, so the recording
+1. The recorded changes are split in two fixed halves (`generator.split`: the generated ones kind by kind).
+   Training changes that overlap any calibration batch or its members are removed, leaving one fixed training
+   set for the selected method. The 43 hand-written changes alone are too few for a threshold, so the recording
    to use is the one with the generated changes.
 2. For each regression of the other half, the method's own order is followed while every test passes, up to the
    first test that reveals the change (`AdaptiveBayes.trajectory`). The probability the method has reached there
@@ -271,6 +273,34 @@ With such a threshold the method also keeps going when no test is informative an
 runs next (`exhaustive`), so that a low threshold can still be reached. RESEARCH_PLAN §5.4 has the measurements,
 group by group.
 
+### Larger batches
+
+`adaptive_bayes` enumerates fault combinations for the eight components with the highest priors.
+`adaptive_factorized` keeps every component. Passing results update its component probabilities exactly under
+the same likelihood; its ranking approximates joint information gain by adding the information gained about
+each component. It shares the execution loop, coverage floor, budget handling and failure confirmation.
+
+For a batch larger than the changes used for calibration, disable the early clean stop:
+
+```bash
+traceeval check path/to/changed-sut --history runs/daily --strategy adaptive_factorized --no-early-stop --confirm --floor --budget 1
+```
+
+This runs reached tests until a confirmed failure, exhaustion or budget limit. With suitable earlier changes,
+replace `--no-early-stop` with `--miss-rate 0.1`; each strategy has its own calibrated threshold and cache key.
+The two flags cannot be combined. Small-change calibration does not establish a bound for larger batches.
+
+To validate a larger-batch threshold, keep three sets separate: earlier changes for fitting, complete batch
+recordings for calibration, and held-out batches for evaluation. Freeze the membership before recording new
+outcomes, exclude identical edits even when their names differ, and keep unexpected control failures in the
+results. Evaluate passing batches as well as batches with few faults: a corpus containing only regressions
+cannot measure clean-check costs. Report false clean verdicts separately from cases left inconclusive by a
+token budget. The controlled follow-up scripts are documented in [the analysis guide](../scripts/analysis/README.md).
+
+`adaptive_grouped` is an evaluator comparison that uses one variable per changelist. Its groups must have
+disjoint component identifiers; components without a group remain separate. It preserves initial predictions
+but loses detail within a changelist. The live `check` command exposes the exact and factorized methods.
+
 ### Mandatory properties
 
 A run that found no regression does not end until every mandatory property the change may affect has a test: for
@@ -283,11 +313,13 @@ no cost (RESEARCH_PLAN §5.7); `adaptive_bayes_nomandatory` is the ablation with
 `traceeval check --floor` (and the variant `adaptive_bayes_floor`) puts a floor under the clean verdict, in place
 of the mandatory rule (`experiment/coverage.py::coverage_floor`):
 
-- before saying clean, the check runs the cheapest set of reached tests that, with the tests already run and those
+- before saying clean, the check runs a cost-aware set of reached tests that, with the tests already run and those
   the replay settled, covers every changed component some test exercised on the original app and every affected
   mandatory property some test checks;
 - the set is chosen greedily, by the uncovered items a test adds per token;
 - it runs last, so a regression found earlier costs nothing more;
+- if the budget cannot finish the floor, the check stays inconclusive even when its risk is below the clean
+  threshold;
 - it is a coverage guarantee, not a detection one: a set chosen only to cover misses most regressions on its own
   (RESEARCH_PLAN §5.4).
 
@@ -309,8 +341,9 @@ traceeval mutants --workdir runs/<name> --only <change> --backend <the recording
 
 In a team's pipeline, nightly full-suite runs play that role: every change with a known full-suite outcome becomes
 one more entry in the record of each test it touched. `traceeval check` does not add its own runs, since a check
-runs too few tests to know which the change breaks. Records match code by line number, so record again after
-editing the app's code.
+runs too few tests to know which the change breaks. Its optional `--check-evidence` saves covered observations
+for a refresh of that exact final app, without adding training variants. Records match code by line number;
+refresh the baseline after accepting changes (§9).
 
 ## 6. The controlled changes
 
@@ -394,8 +427,42 @@ a test, and how many of the tests the batch reaches are reached by one member, b
 
 When a test fails on the batch, the check prints its suspects from that map: the members whose own replay reaches
 the test or fails it. A member whose own replay runs the test to the end and passes cannot make it fail by itself,
-so the one to blame is among them. A single suspect is the culprit; several are told apart by running the test with
-half of them at a time; none means the members fail it only together.
+so every standalone culprit is among them. A single suspect still needs confirmation; an interaction can involve
+members that pass alone. `--isolate` uses the suspects to prioritize the search, retaining the full batch as a
+fallback.
+
+### Batch failure isolation
+
+```bash
+traceeval check batch_nightly --history runs/gemma8 --confirm --isolate \
+  --isolation-budget 0.05 --isolation-output runs/diagnosis.json
+```
+
+After detecting a regression, this diagnoses the first failed test only. Each probe applies a subset of the named
+catalog changes to a temporary copy of the recorded baseline, in their original order, and runs that test with
+the immutable baseline cassette in front of the model. An arbitrary changed folder cannot be split without its
+changelist boundaries, so `--isolate` requires a catalog batch.
+
+The target is the original failure's classification and complete set of failed assertion names; an unrelated
+failure does not count. The baseline must pass, and the full batch must reproduce the target. The search tries
+the suspects, then halves and complements of a reproducing set. If the suspects do not reproduce the failure, it
+returns to the full batch. Every retained subset has been tested. With `--confirm`, both reproduction and
+non-reproduction need two agreeing runs out of at most three, except when the case replays completely.
+
+The result is `culprit` for one change, `combination` for several, or `unresolved`. Completed results reproduce
+the target, and removing any one remaining member no longer reproduces it. This does not establish the globally
+smallest combination or find every independent cause. Patch conflicts, infrastructure failures, a failure that
+does not repeat, or an exhausted allowance cannot establish a culprit. The original regression verdict stands.
+
+`--isolation-budget` is an additional fraction of the full suite's tokens, separate from the detection budget.
+It is checked before every live request; one request already in flight can exceed it. Every returned answer is
+charged, including repetitions and answers from an attempt later interrupted by an infrastructure failure.
+Each attempt is also limited to 128 live model requests. Replay answers cost no tokens. An unresolved search
+keeps its last confirmed reproducing set when there is one; the reason and probes say what was established.
+Bounded diagnosis uses the same model for the agents and the judge, so every live request is metered.
+
+`--isolation-output` writes the target, member subsets, outcomes, individual runs, costs and stop reason as JSON.
+These observations are not added to the baseline cassette or used to train the selection strategy.
 
 | batch | what it bundles | revealing tests (Gemma, beside `runs/gemma8`) |
 |---|---|---|
@@ -521,7 +588,8 @@ generated changes and lets them learn from the other half only ([EXPERIMENT.md](
   are line numbers. `traceeval check` refuses a recording whose copy of the app (`variants/baseline/sut`) is not
   `traceeval/sut` as it is now, a comment included; `mutants`, `replay-first` and `evaluate` say what differs
   (the app, or the catalog) and go on. `traceeval mutants` makes the changed copies from the recording's own
-  copy, so changes can be added to a recording after `traceeval/sut` has moved on.
+  copy, so changes can be added to a recording after `traceeval/sut` has moved on. Versioned generations (§9)
+  compare changes with their own sealed snapshot, so they do not require the workspace app to remain unchanged.
 - A change to anything a prompt is built from (a skill, an agent, a config value, a tool, a case) makes the replay
   miss (`INFRA_INVALID` with `CacheMiss`); record the missing answers again ([EXPERIMENT.md](EXPERIMENT.md) §5).
 - A recording is replayed against its own cassette, which `traceeval baseline` writes. A Gemma recording that
@@ -529,3 +597,87 @@ generated changes and lets them learn from the other half only ([EXPERIMENT.md](
   none cannot be replayed, and `traceeval replay-first` says so.
 - `runs/` is git-ignored and large; to keep a run, copy its `results/` into `docs/results/`
   ([EXPERIMENT.md](EXPERIMENT.md) §5).
+
+## 9. Rolling baselines and repeatability audits
+
+`traceeval refresh` prepares the next day's baseline from the final accepted application's `sut` directory.
+For example, after today's accepted edits turn V0 into V1, V1 becomes tomorrow's reference: its source,
+recorded answers, outcomes and coverage are kept together. Tomorrow's V2 is checked against V1. Refresh
+constructs and audits that reference before switching to it; it does not merely rename the old cassette.
+Run a compatible server with one test at a time and prefix caching disabled. The agents and judge must use the
+same model. Use an explicit `--serving-id` identifying the weights and relevant serving settings; change it when
+those change. Server metadata alone does not identify weights or every runtime flag.
+
+The refresh runner reuses its uncached model client and tokenizer across observations. Each run still gets
+fresh token accounting and limits, and fresh audits still bypass all saved answers. This avoids repeated
+client initialization between short tests; it does not batch model requests together.
+
+```bash
+traceeval refresh --source path/to/final-sut --history runs/gemma8_exact \
+  --store runs/daily --generation day1 --backend vllm \
+  --serving-id vllm031-seed0-sequential-no-prefix-cache-ctx32768 --budget 1
+traceeval check path/to/next-sut --history runs/daily --budget 1
+```
+
+The store holds `active.json` and `generations/day1/`. A generation contains the final source and catalog
+snapshots, baseline outcomes and traces, dependencies, cassette, provenance, per-case checkpoints and
+`refresh.json`. The parent recording remains unchanged. `check --history` accepts the store or a specific
+complete generation; incomplete generations and modified published artifacts are rejected.
+
+The refresh does the following:
+
+1. Replay every test on the final source, with coverage enabled. A completed replay supplies its current outcome,
+   trace, dependencies and logical token cost. Replayed tokens cost nothing live but still count toward the
+   estimated cost of a full test. Recorded replay latency is traversal time, not a forecast of model latency.
+2. Run each reached test three times by default (`--reps`, a positive odd number), behind the fixed parent
+   cassette. Every missing request is fresh, including on repetitions. The new cassette combines only answers
+   observed on this final source; it excludes diagnostic subsets and audit answers. Its modal answers must
+   replay the entire suite and reproduce each test's majority pass/fail outcome.
+3. Draw a seeded sample of up to 20 fully replayed tests and run each twice with all model answer caches bypassed
+   (`--audit-sample`, `--audit-reps`, `--seed`). If none replayed, sample all tests. The report separates changed
+   answers, unknown requests, changed test outcomes and infrastructure problems. Any answer difference or changed
+   outcome blocks promotion. A passing sample does not prove condition R outside the observations.
+4. Activate the generation atomically only when every case is valid, no parent-passing or new test fails, and
+   the audit agrees. Known pre-existing failures may remain. `refresh.json` records `complete`, `blocked` or
+   `unresolved`; the CLI exits with status 2 for the latter two. The old active baseline remains usable.
+
+`--budget` is a cumulative allowance in multiples of the parent's full-suite token cost. The default is 1;
+the limit is checked between model calls, so one response can exceed it. `--max-calls` (128) also bounds cached
+calls within an attempt. Infrastructure failures are retried once. Add `--resume` with the same inputs and
+policy to continue an interrupted or budget-limited generation; only the budget may be raised. Completed
+observations and audits are reused. Known spend is journaled around every request; a crash during a request
+leaves an `unknown_cost_attempts` count, so the reported tokens are then a lower bound.
+
+A changed catalog, model or serving identity forces a full fresh recording. `--full` requests one explicitly.
+Allow about three suite costs plus audit headroom for the default repetitions, for example `--budget 4`.
+Legacy parents have no explicit serving identifier: their observed model/server metadata is checked, and the
+fresh audit is the additional check on repeatability. Use a new generation name to restart a failed audit under
+changed conditions; resuming does not erase an observed mismatch.
+
+### Reusing an earlier check
+
+Save evidence during the check of the final merged source, before running the refresh:
+
+```bash
+traceeval check path/to/final-sut --history runs/daily --budget 0.2 \
+  --check-evidence runs/final-check.json --serving-id vllm031-seed0-sequential-no-prefix-cache-ctx32768
+traceeval refresh --source path/to/final-sut --history runs/daily --store runs/daily --generation day2 \
+  --from-check runs/final-check.json --serving-id vllm031-seed0-sequential-no-prefix-cache-ctx32768
+```
+
+Only valid covered observations with matching final-source, catalog, parent, model, serving and call-limit
+provenance are accepted. The refresh completes the repetitions still missing; a result from a constituent
+changelist or a diagnostic subset cannot stand in for the merged app. The receipt is frozen by its digest, so
+pass the same file when resuming. Already-paid imported tokens are reported separately from the refresh's new
+spend. Checks made without `--check-evidence` have no reusable receipt and are rerun as needed.
+
+### Learning after promotion
+
+Training variants and clean-stop thresholds are not copied into a new generation. Checks use the complete
+reached set until fresh calibration supports early stopping, subject to the usual first-failure and budget
+stops. Record compatible changed runs against the new generation using `traceeval mutants --workdir
+runs/daily/generations/day2 --backend vllm --workers 1 --serving-id <same-id> ...`, then use
+`check --miss-rate 0.1`. The recording requires that explicit serving identity and verifies the baseline's
+catalog, model and observed server metadata. Insufficient calibration data still means
+every reached test runs. Cached threshold values are tied to their actual observations as well as the code and
+training/calibration split.

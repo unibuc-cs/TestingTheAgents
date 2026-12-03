@@ -1,17 +1,11 @@
-"""Baseline strategies and the strategy registry.
+"""Register test-ordering baselines and expose them by name.
 
-    full        whole suite in catalog order (reference)
-    random      random permutation
-    declared    change-based selection on hand-written dependencies (classic RTS on metadata)
-    ir_tfidf    text similarity between the diff and each test (IR-based prioritization, REPiR-style)
-    observed    change-based selection on dependencies observed in baseline traces, risk x affinity / cost
-    cost_aware  whole-suite ranking by risk x change-affinity x failure-history / expected tokens
-    cheapest    whole suite, cheapest test first
-    late_divergence  replay-first only: the tests the change reaches latest first
+full and random use the whole suite. declared and observed select by dependencies; ir_tfidf ranks by
+text similarity; cost_aware combines risk, affinity and failure history per token. cheapest and
+late_divergence provide reference orders for the replay-first comparison.
 
-The proposed method lives in ``adaptive_bayes.py``, two methods from the literature adapted as baselines in
-``adapted.py``, and two more baselines in ``extras.py``. ``base.py`` has the two rules every run follows.
-"""
+Adaptive and literature-based methods are in adaptive_bayes.py, adapted.py and extras.py.
+All strategies use the execution rules in base.py."""
 
 import math
 import re

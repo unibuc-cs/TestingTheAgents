@@ -1,0 +1,47 @@
+{
+ "protocol": "gptoss-stopping-v1-completeness-amendment-1",
+ "approved_at_recorded_utc": "2026-12-02T20:47:28.863018+00:00",
+ "original_plan_sha256": "f7c83587f9f7f032448a3dc5c44081faeabd29c52355257daf2f129836a8bb80",
+ "binding_sha256": "ea022f4bfb5f3b00461da7626459aa573a0ceb13a7758ba086dfea37b0dd2a07",
+ "server_start": "fmi0-2786482-20261202T102523",
+ "fitting_evidence_sha256": "d61cca06a20542230ca37ee04c959c260e1bc5e855009f4130574c90f5e4c49b",
+ "fitting_raw_data_before_amendment": "ffbc4b1e79492b36b79ec6232f25733256b5710e5324da992c6822137ac4c421",
+ "heldout_observations_at_approval": 0,
+ "decision": "Report it as missing and finish the comparison if every policy-eligible pair and fresh audit is valid. Document the deviation before using held-out data.",
+ "scope": "Keep all 160 source assignments, original budgets, policies and eligibility rules. Require valid repeated observations for all policy-eligible reached pairs and all fresh audits. Retain the two named calibration gaps as missing without imputing an outcome. A later infrastructure-unavailable reached pair requires a separate itemized receipt demonstrating baseline failure in all reference controls and no change to the set of selectable tests. Preserve every raw attempt and reconcile all cost. A missing eligible pair, failed fresh audit, or unexplained cost prevents publication.",
+ "fitting_missing": [
+  {
+   "variant": "g_setting_default_agent_5",
+   "test": "WF4-01",
+   "role": "calibration",
+   "phase": "record",
+   "baseline_passed": false,
+   "valid_observations": 0,
+   "checkpoint_sha256": "675486df4fc8cfcfb9c2e0248645071bcf449000175c656596b4dce2a7902c12",
+   "checkpoint": "gptoss/worker2-learning-calibration/cases/38cc5ec977f4f5d2cfa6.json"
+  },
+  {
+   "variant": "g_setting_default_agent_8",
+   "test": "WF4-01",
+   "role": "calibration",
+   "phase": "record",
+   "baseline_passed": false,
+   "valid_observations": 0,
+   "checkpoint_sha256": "cbd2e5e97db1b4bc1c849d989a77740211c8afd53edbe2dea5a7a2f0e1deada3",
+   "checkpoint": "gptoss/worker4-learning-calibration/cases/535a452f96e8a271c7b1.json"
+  }
+ ],
+ "terminal_error_journals_sha256": {
+  "gptoss/worker2-learning-calibration/attempts/0000449.json": "00622fe6dc389609e0d2953689bef1c8be581fc1c84d07bc6b3806c47f9de676",
+  "gptoss/worker2-learning-calibration/attempts/0000450.json": "a331aca789780fd480cb249f77243c8b857d63c7be2a0c4d5ad4b38e2eb63f48",
+  "gptoss/worker2-learning-calibration/attempts/0000459.json": "2f90984d90a3ec4a2198e3d61475e8770830d722f980e2249bad86bb3e039c1c",
+  "gptoss/worker4-learning-calibration/attempts/0000429.json": "3ea6f8689796a6534c11e91c1b77f794a8d7f5b3b343b82de31c102a0beb07d6",
+  "gptoss/worker4-learning-calibration/attempts/0000430.json": "6f6a2b0cbc91497c8ad11295592e799019b8086ef3da9fd2d4bea6ac52fa1dee",
+  "gptoss/worker4-learning-calibration/attempts/0000459.json": "fa061e89c044c42781b5c64856f7d348508e5b2c36e979cb2452b9c7439be667"
+ },
+ "fitting_returned_tokens": 60056103,
+ "fitting_error_engine_only_tokens": 15675,
+ "fitting_successful_responses_before_terminal_errors": 108,
+ "fitting_audits": 9,
+ "fitting_policy_eligible_pairs": 3003
+}

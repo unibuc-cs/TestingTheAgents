@@ -63,7 +63,7 @@ flowchart LR
   section.
 - **The strategies** ([`traceeval/selection/`](traceeval/selection/)) pick tests under a token budget. They read
   the change set, the traces, the costs, the pass rates and the outcomes of the *other* recorded changes, never the
-  outcome of the change under evaluation. There are eleven:
+  outcome of the change under evaluation. The core comparison has eleven:
   - eight baselines;
   - two methods from the literature adapted to the testbed, CASPER and Risk-Aware Adaptive Evaluation, neither of
     which reads the diff ([docs/REFERENCES.md](docs/REFERENCES.md));
@@ -71,6 +71,9 @@ flowchart LR
 
   All run under the same two rules: a test the model already fails on the current app is not run, and a run ends
   at its first failure.
+  Two optional variants address larger batches: `adaptive_factorized` retains every changed component, and
+  `adaptive_grouped` compares grouping components by changelist. The exact method keeps its eight-component
+  cap as a reference. See [larger batches](docs/USER_GUIDE.md#larger-batches) for the live command and stopping policy.
 - **The report** compares the strategies: the regressions caught for the tokens and the time spent, the verdict
   each run ends with, the coverage of the suite and of each change, and the same strategies replay-first.
 
@@ -144,6 +147,7 @@ traceeval check skill_routing_drop_approval --history runs/gemma8 --budget 0.2  
 traceeval check path/to/my-copy-of-sut --history runs/gemma8                        # your own edit
 traceeval check skill_seo_drop_length_guard --history runs/gemma8_gen --miss-rate 0.1   # clean at a miss rate
 traceeval check skill_seo_drop_length_guard --history runs/gemma8_gen --miss-rate 0.1 --floor   # and covered
+traceeval check batch_nightly --history runs/gemma8 --confirm --isolate --isolation-output runs/diagnosis.json
 ```
 
 - `--history` points to an experiment recorded with the same model and the same version of the app. It holds the
@@ -152,6 +156,25 @@ traceeval check skill_seo_drop_length_guard --history runs/gemma8_gen --miss-rat
 - `--floor` adds the coverage floor before a clean verdict.
 - For a batch, the check first prints which tests each member reaches, and a failing test is followed by its
   suspects among the members.
+- `--isolate` then reduces the batch to a change or combination reproducing the first failed test. It verifies
+  every result, including a single suspect; an interaction may involve a member that passes alone. Diagnosis has
+  its own token allowance (`--isolation-budget`, 5% of the suite by default) and can end unresolved. See
+  [the user guide](docs/USER_GUIDE.md#batch-failure-isolation).
+
+After accepting a final merged version, `traceeval refresh` builds the next baseline and audits a fresh sample:
+
+```bash
+traceeval refresh --source path/to/final-sut --history runs/gemma8_exact --store runs/daily \
+  --generation day1 --serving-id vllm031-seed0-sequential-no-prefix-cache-ctx32768
+traceeval check path/to/next-sut --history runs/daily --budget 1
+```
+
+Every test runs on the final source with fresh traces and dependencies. Only missing model requests are paid
+for; a separate audit bypasses the answer caches. A complete generation becomes active only after the audit
+agrees and no previously passing test fails. Interruptions resume with `--resume`; old generations remain
+available. New generations use every reached test until new calibration evidence supports early stopping.
+See [rolling baselines](docs/USER_GUIDE.md#9-rolling-baselines-and-repeatability-audits) for budgets and reuse of
+earlier check results. A sampled audit watches repeatability; it does not establish it for every request.
 
 ## Main results
 
@@ -172,18 +195,26 @@ What the recordings say, with the section of [docs/RESEARCH_PLAN.md](docs/RESEAR
 | A fifth of the changes need no model | no test diverges, or a test replays to a failure; the other changes reach 40 of the 180 tests on average | §5.2 |
 | What replays is the outcome, not every model call | 2% to 3% of the requests sent again get another answer, and no test ends otherwise | §5.2 |
 | Served one test at a time and without the prefix cache, every answer repeats | for Gemma and Qwen, across a restart of the server too; Gemma's suite then takes ten times as long | §5.2 |
+| GPT-OSS also agrees in fresh controls on the current application | 1,620 valid observations across a reference, a same-start control and a restart control; all 6,150 control requests match, with no outcome changes. These measurements cover 913 distinct request keys under the fixed serving setup | §5.8; [repeatability study](docs/results/gptoss8_exact/repeatability.md) |
+| Agreement on earlier starts does not qualify every future start | a later GPT-OSS audit has 540 valid observations but 429 different answers to known requests, 17 pass/fail flips and 24 complete-outcome differences. Within that start, repeated answers and outcomes agree. The stopping study qualified a fresh reference across two starts and at its 16-worker load | §5.8, [reference controls](docs/results/gptoss_stopping/repeatability.md) |
+| GPT-OSS confirms replay-first savings and exposes a stopping gap | all 4,218 fresh reached-pair observations agree; 6,334 other pairs are marked replay stand-ins. At a 20% nominal budget, `observed_diverse` and `risk_aware_ts` find all 27 observed regressions for mean new-request costs of 1.50% and 1.64% of a suite, against 14.31% for the whole suite through a cache. Default `adaptive_bayes` incorrectly calls three regressions clean even at a full budget | §5.8, [43-change comparison](docs/results/gptoss8_exact/report.md) |
+| GPT-OSS stopping policies on 68 held-out changes | At every tested budget from 20% through unlimited, disabling early clean stopping finds 44/44 regressions for 55,188 mean live tokens. Calibrated stopping finds 40/44 for 52,347 tokens and fixed 0.05 finds 39/44 for 49,887 tokens. Every selectable pair and fresh audit is valid. Three baseline-failing workflow pairs are documented as missing | §5.8, [held-out comparison](docs/results/gptoss_stopping/report.md) and [evidence](docs/results/gptoss_stopping/evidence.json) |
 | The cache is the baseline | replaying recorded answers is an old idea (test factoring, 2005), and a cache already saves most of the tokens. Knowing which tests a change reaches, a regression costs 2% to 3% of the suite instead of 12%; a change that breaks nothing still costs 12% to 14% | §5.2, [related work](docs/related_work.md) §8 |
 | A stop with a miss rate you choose | a threshold per group of changes, set on past changes: at a 10% target `adaptive_bayes` misses none of the 25 regressions the replay leaves open, for 15% of the suite instead of 37%. One threshold for all changes misses 87% of the regressions among edits to prompts and prose | §5.4 |
 | A coverage floor under the threshold | every clean verdict covers what the change touches, for a few tenths of a point of the suite. A fixed minimal set of 15 tests covers as much and misses 13 of the 25 regressions: covering is not catching | §5.4 |
 | It holds live | `traceeval check --miss-rate 0.1 --confirm` finds all 28 regressions and raises no false alarm, for 2.8% of the suite per check | §5.4 |
 | It holds on changes nobody chose, and for a second model | the same on 342 generated changes the strategies never learned from; with Qwen, recorded one test at a time, every order of the reached tests finds all 32 of its regressions for 4% to 5% of the suite, and with thresholds set on its own generated changes the live check finds all 32 with no false alarm, for 2.8% of the suite per check | §5.3, §5.2, §5.4 |
 | A day's changes can be checked as one batch | live checks find 19 of the 20 batches a test reveals, with no false alarm. The members' own replays say which tests each member reaches (one member in seven reaches none) and name a failing test's suspects: two members of six on average, always with the member that fails it alone | §5.5 |
+| The next baseline can be refreshed and audited | a two-day sequence completes for Gemma and Qwen; day two reuses 168 of 180 tests and costs 92.3% / 90.5% fewer tokens than a full three-repetition recording, with fresh audits included. All 740 incremental audit requests match; full fresh outcomes agree on all 540 runs per model | §5.5; [live comparison](docs/results/refresh_live/report.md) |
+| Adaptive ordering can retain more than eight changed components | four GPUs recorded seven batches of 8–33 components per model. Exact, factorized and grouped methods all find seven regressions with enough budget; factorized mean costs are 3.33% / 4.14% of a suite for Gemma / Qwen. All 308 fresh audit answers match. This sample has no passing batch and does not establish a large-batch miss-rate bound | §5.5; [scalability comparison](docs/results/scalability/report.md) |
+| Larger-batch calibration exposes an early-stop miss | a four-GPU follow-up records 48 controlled batches per model, with 24 held out. Calibrated exact and grouped inference find all 12 Gemma and 16 Qwen regressions; factorized finds 12/12 and 15/16, with one incorrect clean verdict. Disabling early stopping finds all regressions for every method. All 526 fresh audit answers match. The exact method remains the default; this sample does not validate a production miss-rate bound | §5.5; [calibration study](docs/results/sparse_batches/report.md) |
 | Without the replay, reading the change pays | an order by the traces, by the diff's text or by a model trained on the other changes finds 86% to 93% of the regressions within a 20% budget, hand-written dependencies 61%, and the two adapted methods stay at a random order's level | §5.6 |
-| Many tests at once is not a clean ground truth for every model | the answers of Qwen and gpt-oss vary with the batch | §5.8 |
+| Many tests at once is not a clean ground truth for every model | the earlier batched Qwen and GPT-OSS recordings show answer variation under those serving settings | §5.8 |
 
 The full tables, with intervals over the changes, are in the reports of the recordings
 ([hand-written](docs/results/gemma8/report.md), [generated](docs/results/gemma8_gen/report.md),
-[Qwen](docs/results/qwen8/report.md), [Qwen's generated](docs/results/qwen8_gen/report.md)). The take-aways are in
+[Qwen](docs/results/qwen8/report.md), [Qwen's generated](docs/results/qwen8_gen/report.md),
+[GPT-OSS](docs/results/gptoss8_exact/report.md)). The take-aways are in
 [RESEARCH_PLAN.md](docs/RESEARCH_PLAN.md) §5.9, and what follows from them is the plan in [TODO.md](TODO.md).
 
 ## Built for the Adobe Team

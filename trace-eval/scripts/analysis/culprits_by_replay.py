@@ -1,27 +1,10 @@
-"""The members' own replays (TODO.md section 9, steps 1 and 4): on a recording of batches whose members are recorded
-alone too, what the members' replays say before any model call, and how well they name the member a batch's failure
-comes from.
+"""Compare replay-derived batch suspects with culprits observed in recorded member runs.
 
-The day's map (step 1), for every batch, from ``experiment/culprits.py::day_map``:
+Report the member-to-test map, batch versus separate-check costs, suspect completeness and estimated
+binary-split depth. The depth estimate excludes live confirmation and interaction checks.
+Optional check logs identify the test on which each live batch check stopped.
 
-- the members that reach no test and break none (settled with no model), and whether a test reveals any of them;
-- the members whose own replay breaks a test (a regression found with its culprit);
-- the tests the batch reaches against those its members reach alone, and by how many members each is reached;
-- the test runs and tokens of the reached tests, checked once for the batch against once per member.
-
-The culprits (step 4), for every pair of a batch and a test that reveals it:
-
-- the culprits: the members the test reveals on their own (none: the members fail it only together);
-- the suspects: the members whose own replay reaches the test or fails it (``experiment/culprits.py``), found with
-  no model call;
-- whether every culprit is a suspect, whether the one suspect is the culprit, and how many runs of the failing test
-  find a culprit by halving: among the suspects, against among all the members.
-
-With the logs of the live checks, the same for the test each check failed on, beside the member that owns the
-component the check blamed most.
-
-    python scripts/analysis/culprits_by_replay.py runs/gemma8_batches [runs/live_check8_batches] [--md out.md]
-"""
+    python scripts/analysis/culprits_by_replay.py runs/gemma8_batches [check_logs] [--md out.md]"""
 
 import re
 import sys
@@ -158,7 +141,7 @@ print(f"every culprit among the suspects: {int(single.covered.sum())} of {len(si
 print(f"one suspect, and it is the culprit: {int(single.unique.sum())} of {len(single)}")
 print(
     f"suspects per pair: {single.suspects.map(len).mean():.2f} on average, of {single.members.mean():.2f} members; "
-    f"runs of the failing test to find a culprit by halving: {single['runs, suspects'].mean():.2f} among the "
+    f"idealized halving depth (not measured live runs): {single['runs, suspects'].mean():.2f} among the "
     f"suspects, {single['runs, all members'].mean():.2f} among all the members"
 )
 inter = df[df.interaction]

@@ -13,10 +13,19 @@ its §5.9.
 
 | | what | state |
 |---|---|---|
-| 1 | A day of changelists, the open steps: halving live, the rolling cassette, a live sample to watch R, and the adaptive method for a day's many components | §9 |
-| 2 | Exact serving for gpt-oss: the prefix cache off, one test at a time, a baseline and the empty change under two starts of the server | later: it needs both of fmi0's GPUs |
-| 3 | A second application, tau2-bench's airline domain | later: waits for the go-ahead to install and run its code (§4) |
-| 4 | The paper in the venue's format | later: the venue and its page limit are still to choose (§6) |
+| 1 | A second application, tau2-bench's airline domain | The pilot is scoped in §4. Installation and execution are pending. |
+| 2 | The paper in the venue's format | The venue and its page limit are still to choose (§6). |
+
+The controlled larger-batch calibration study is complete on four GPUs: 48 batches per model, with separate
+24-batch calibration and evaluation sets. Exact and grouped inference detect every held-out regression;
+calibrated factorized inference misses one Qwen regression. See §9 and
+[the report](docs/results/sparse_batches/report.md). The exact method remains the default.
+The earlier GPT-OSS comparison uses 4,218 fresh observations and 6,334 marked
+replay stand-ins; all fresh answers and repeated outcomes agree. Two replay-first orders find all 27
+observed regressions for 1.50% and 1.64% of a suite, but the default clean-stop rule misses three even at
+a full budget. The separate frozen study used 24 new learning changes, 68 calibration changes and 68
+held-out changes. At 20% of a suite or more, fixed 0.05, calibrated and disabled early clean stopping
+found 39, 40 and 44 of 44 regressions. [Held-out results](docs/results/gptoss_stopping/report.md)
 
 ## 1. Fair tables (replay only): done
 
@@ -49,9 +58,10 @@ Open:
 - [ ] An edited default on a `def` line and an edited continuation line of a statement have no test that executed
       the line, so the change links by function only (`probe_changeset.py`, edits 8 and 9). None of the 43 changes
       is one.
-- [ ] A run has no limit on model calls. A change that makes an agent ask again after every answer never ends
-      (`g_condnot_llm_openai_9`, the one generated change that is not recorded). A limit changes the app, so it
-      goes with the next recording.
+- [ ] Give the generic baseline/mutant recorder the external model-request limit already used by live checks,
+      isolation and the GPT-OSS study (128 per observation). The looping generated change
+      `g_condnot_llm_openai_9` remains unrecorded by the generic path. Runs stopped by the guard must remain
+      invalid observations and receive no regression label.
 
 ## 4. More evidence (GPU)
 
@@ -67,12 +77,20 @@ Done, with the results in `docs/RESEARCH_PLAN.md`:
 | the batches on the current app: replayed, evaluated, checked live | `runs/gemma8_batches` | §5.5 |
 | `traceeval check` live on the 43 changes | `docs/results/gemma8/live_checks.md` | §5.2 |
 | the replay's stand-ins checked live: a sample of the pairs a recording took from the replay, run with the model, for Gemma and Qwen | `docs/results/gemma8_gen/stand_ins_live.md`, `docs/results/qwen8_gen/stand_ins_live.md` | §5.3 |
+| GPT-OSS's fresh controls and frozen 43-change comparison | `runs/gptoss8_exact`, [report](docs/results/gptoss8_exact/report.md) and separate control/comparison evidence | §5.8 |
 
 Open:
 
 - [ ] Model updates as changes without a diff: the three baselines already give six (`model_updates.py`).
-- [ ] gpt-oss's baseline recorded again, with its cassette, and the exact serving setup for it: its outcomes
-      change with a restart of the server.
+- [x] GPT-OSS's current baseline and two fresh controls, with prefix caching disabled: all 6,150 control requests
+      and all outcomes agree across two server starts; `docs/results/gptoss8_exact/repeatability.md`.
+- [x] Complete the frozen 43-change GPT-OSS comparison on this baseline, keeping setup/audit costs separate:
+      27 observed regressions, all reached pairs recorded three times, no answer or outcome variation.
+- [x] Calibrate GPT-OSS stopping on a fresh reference with disjoint learning, calibration and evaluation
+      changes. All 5,394 selectable reached pairs and 20 fresh audits are complete. Three pairs on one
+      baseline-failing workflow are missing under the prospective amendment. All eight intended comment
+      controls passed. The [report](docs/results/gptoss_stopping/report.md) separates false clean verdicts,
+      budget exhaustion and token costs across all seven budgets.
 - [ ] The demo's batch check for the three models, whose cassettes (`tests/cassettes/`) lack the tests the check
       now picks.
 - [ ] Real changes beside the generated ones (skill revision histories).
@@ -112,19 +130,22 @@ Tried and not kept:
 
 Open:
 
-- [ ] For models whose answers vary more (Qwen in batches, gpt-oss): a sequential test of "this test's pass rate
+- [ ] For serving setups with measured answer variation (the earlier batched Qwen and gpt-oss runs): a sequential test of "this test's pass rate
       dropped" against the noise floor of the empty change.
 
 ## 6. The paper and the documents
 
 Done: `docs/paper/main.tex`, `README.md` and `docs/RESEARCH_PLAN.md` are written around replay-first, with the
-related work verified at its sources (`docs/related_work.md` §8) and every cost given against the whole suite
-re-run through an exact-match cache. The paper has 13 tables and 25 pages of text before its references.
+related work verified at its sources (`docs/related_work.md` §8) and selection costs compared with the whole suite
+re-run through an exact-match cache. The paper and the method-only summary (`docs/summary/summary.tex`) now
+describe live batch isolation, its confirmation and budget, one-removal minimality, and unresolved outcomes.
+The paper also reports the four-GPU comparison against the same diagnosis search without suspects, including its
+sample and limits (`docs/results/gemma8_batches/isolation_live.md`).
 
 Open:
 
-- [ ] Venue format: the draft is 27 pages: 18 of text, then the references and an appendix of 6 pages with the
-      strategies' algorithms and constants. What else to cut depends on the venue.
+- [ ] Venue format: the draft includes the main text, references and an appendix with the strategies' algorithms
+      and constants. What to cut depends on the venue and its page limit.
 - [ ] The Adobe Team's agreement to being named; an anonymous version for a double-blind venue.
 
 ## 7. With the Adobe Team
@@ -153,28 +174,73 @@ The Adobe Team submits a set of changelists (CLs) every day. The day's testing m
 set of tests must reach coverage.
 
 - Already there: per change, the replay, an order of the reached tests and a stop with a bounded miss rate; a batch
-  tested as one change, which also catches the failures no member causes alone, with the component blamed most.
-- Gaps left: the adaptive method keeps at most eight changed components, too few for a day; the cassette goes
-  stale once the day's CLs merge; on a hosted model condition R can only be watched; the stop thresholds need past
-  changes in every group.
+  tested as one change, live failure isolation, and versioned refresh of the final merged baseline with fresh
+  repeatability audits.
+- The all-component adaptive method and its four-GPU comparison are complete. A sampled audit can
+  only watch condition R; stop thresholds need compatible past changes in every group after a baseline refresh.
 
 The daily pipeline:
 
 1. [x] Replay each CL alone and the merged day, without the model: which tests each CL reaches (the CL x test map),
        and the CLs settled for free (`culprits.py::day_map`, printed by `traceeval check <batch>`). Results:
        `docs/RESEARCH_PLAN.md` §5.5.
-2. [x] A coverage floor: the cheapest set of reached tests that, with the tests the replay settles, covers every
+2. [x] A coverage floor: a cost-aware greedy set of reached tests that, with the tests the replay settles, covers every
        changed component and every affected mandatory property; no clean verdict before the floor has run
        (`coverage.py::coverage_floor`, `traceeval check --floor`). Results: `docs/RESEARCH_PLAN.md` §5.4.
 3. [x] The floor with the adaptive order, until the calibrated threshold:
        `traceeval check --miss-rate 0.1 --floor`.
 4. [x] On a failure of the merged day, the suspects are the CLs whose own replay reaches the failing test or fails
        it (`experiment/culprits.py`, printed by `traceeval check <batch>`). Results: `docs/RESEARCH_PLAN.md` §5.5.
-   - [ ] Halving live: run the failing test with half of the suspects at a time until one remains.
-5. [ ] Overnight: the reached tests the stop skipped, to refresh the cassette for the next day, and a random sample
+   - [x] Live isolation: `traceeval check --isolate --confirm`, with a separate token allowance and JSON evidence.
+         Reduces to a confirmed standalone culprit or a combination minimal under individual removals; falls back
+         to the full batch for interactions and reports unresolved cases. Validated on four GPUs with Gemma and
+         Qwen: `docs/results/gemma8_batches/isolation_live.md`. Arbitrary Git changelists still need a member manifest.
+5. [x] Overnight: the reached tests the stop skipped, to refresh the cassette for the next day, and a random sample
        of replayed tests run live, to watch condition R.
+   - [x] Record the final accepted merged version as a new, immutable baseline generation, with its parent,
+         application and catalog fingerprints, model and serving settings. Keep diagnostic subsets out of it.
+   - [x] Replay every test on that final version. Refresh its outcomes, traces, dependency information and cost
+         estimates as well as its cassette. Run the reached tests still missing a valid result for that exact
+         version; reuse earlier check results only when their version and serving provenance match. Preserve
+         the old generation and make interrupted refreshes resumable.
+   - [x] Audit a seeded random sample of replayed tests with fresh model calls, bypassing all answer caches.
+         Report outcome changes separately from answer differences and infrastructure failures, with the sample
+         size and token cost. A sample watches R; it does not prove R for the entire suite.
+   - [x] Promote only a complete generation that passes the audit and has no newly failing baseline test.
+         Keep the previous generation active when refresh or audit is unresolved. Mark incompatible history and
+         stop thresholds stale; use the complete reached set until recalibration supports early stopping again.
+   - [x] Validate a two-day sequence live, with interrupted refresh and deliberately injected model drift covered
+         by controlled tests. Four-GPU comparison against a full three-repetition recording, including fresh
+         audits: day-two refresh saves 92.3% of tokens for Gemma and 90.5% for Qwen. All 540 fresh outcomes per
+         model agree with the refreshed baseline. The live cold runs also resume after a scheduling handoff;
+         its known overhead is reported separately: `docs/results/refresh_live/report.md`.
+   - Implementation: `traceeval refresh`; `check --check-evidence` / `refresh --from-check`; USER_GUIDE §9.
+     Deterministic tests cover two days, budget and publication interruption, incompatible evidence, model drift,
+     new failures, stale thresholds and Windows checkpoint-lock failures. Paper §4.6 and summary §9 document it.
 
-- [ ] The adaptive method for a day's many components: one hypothesis per CL, or components taken as independent.
+- [x] The adaptive method for a day's many components: one hypothesis per CL, or components taken as independent.
+      Implemented as `adaptive_factorized` and `adaptive_grouped`, sharing the original execution loop.
+      The exact eight-component method remains the reference. Calibration is separate per method, with training
+      purged of overlap with calibration batches and their members. Held-out small-change comparison and capacity
+      measurements through 256 components are complete. Four GPUs recorded seven batches of 8–33 components
+      per model; every method detects all seven regressions with enough budget. Factorized mean cost is 3.33%
+      of a suite for Gemma and 4.14% for Qwen; all 308 fresh audit answers match. Early clean stopping is disabled,
+      while replay, coverage and confirmation remain enabled. A controlled joint-only failure beyond the original
+      cap is covered by tests. Results: `docs/results/scalability/report.md`; paper §6.7 and the method summary
+      are updated. The exact method remains the default.
+- [x] Calibrate early clean stopping on controlled larger batches with passing controls and single-fault
+      candidates. Four GPUs recorded 48 batches per model at 12 and 24 components, split equally into calibration
+      and held-out evaluation. Learning uses 42 earlier exact-serving changes, excluding source-equivalent aliases
+      as well as named members; calibration and evaluation have disjoint fault and prose members. All new outcomes
+      are retained. The held-out sets contain 12 Gemma regressions and 16 Qwen regressions. Exact and grouped
+      inference detect all of them; calibrated factorized inference detects 12/12 and 15/16. Disabling early
+      stopping detects all regressions for every method. Factorized inference's entire Qwen cost reduction comes
+      from its missed regression. All 526 fresh audit answers match. Results, fixed thresholds and limitations:
+      `docs/results/sparse_batches/report.md`; paper §6.7 and the method summary are updated.
+- [ ] Validate early stopping on representative production batches and compatible evidence after a baseline
+      refresh. The controlled study uses synthetic refactors, prose edits and selected fault candidates;
+      its held-out prose families also introduce distribution shift. Its nominal 10% calibration target is not
+      a validated production miss-rate bound. Keep training, calibration and evaluation separate in that study.
 
 ## Parked: the spec-driven development layer
 

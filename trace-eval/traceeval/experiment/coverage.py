@@ -1,32 +1,12 @@
-"""Coverage from several angles (docs/AEM_ALIGNMENT.md §3.5, a feature the Adobe Team asked for).
+"""Measure suite coverage, measure coverage of a change, and select a coverage floor.
 
-Two levels:
+Suite coverage compares catalog declarations and recorded traces with the application's components.
+Change coverage reports which changed components and affected properties the selected tests exercise.
+Affected properties, workflows and features are inferred from the catalog and baseline evidence.
 
-- **Suite coverage** (``suite_coverage``): how well the tests cover the application before any change. For each
-  dimension of Adobe's requirements (agent, feature, skill, tool, tool error path, configuration, setting value,
-  property, workflow, execution path, risk), the share of its components that at least one test covers, declared
-  (the tests' metadata) and observed (the recorded traces), and what no test covers.
-- **Change coverage** (``change_coverage``): for one change and the tests a strategy ran, how much of what the change
-  touches they cover. It needs no ground truth, so it can be reported live: the changed components the tests
-  exercised, the affected properties they checked, whether every affected mandatory property got a test, the
-  affected workflows they ran, the affected features they reached, and the refusals in the changed code they
-  reached.
-
-The properties a change may affect (``affected_properties``) are known before running anything: those whose
-sources (in the catalog of properties) the change touches, and those of the tests that exercised a changed
-component on the original app. The workflows it may affect (``affected_workflows``) are those of the same tests.
-The features it affects (``affected_features``) are those with a tool or a part it touches (``features.yaml``).
-
-The **coverage floor** of a change (``coverage_floor``) is the cheapest set of tests that covers what the change
-touches: every changed component some test exercised on the original app, and every affected mandatory property
-some test checks. The tests whose outcome is already known (with replay-first, those that replay to the end) cover
-for free, so the floor is chosen among the others, by a greedy weighted set cover. A strategy that stops early runs
-it before a clean verdict, so that "clean" never leaves a changed component or a release blocker untested.
-
-A tool error path (``ErrorPath``) is one place where the application refuses a tool call, found by reading the code
-(``error_paths``); a test reaches it when its run executes that statement, which the baseline's line coverage
-records.
-"""
+The coverage floor uses weighted greedy set cover over changed components and mandatory properties.
+Already replayed tests count as covered. The selected set is a cost-conscious approximation, not a
+guaranteed minimum-cost set. Error-path coverage comes from the baseline's executed source lines."""
 
 import ast
 import json
@@ -37,7 +17,7 @@ from pathlib import Path
 
 import yaml
 
-from traceeval.catalog import load_features, load_workflows
+from traceeval.catalog import load_features, load_properties, load_workflows
 from traceeval.mutation.changeset import _flatten
 from traceeval.selection.base import matches
 from traceeval.sut import SUT_ROOT
@@ -169,6 +149,16 @@ def coverage_floor(change, history, catalog, props, candidates, known=(), cost=N
         left -= covers[best]
         pool = [t for t in pool if t != best and covers[t] & left]
     return chosen
+
+
+def enforce_floor_verdict(ctx, log):
+    """An early risk stop is inconclusive when the budget leaves attainable coverage unfinished."""
+    if log.stop_reason != "clean":
+        return
+    known = set(log.executed) | set(ctx.replayed)
+    candidates = [t for t in ctx.tests() if ctx.runnable(t) and t not in known]
+    if coverage_floor(ctx.change, ctx.history, ctx.catalog, load_properties(), candidates, known, ctx.cost):
+        log.stop_reason = "budget"
 
 
 def _crosses(run: dict, agents: list[str]) -> bool:

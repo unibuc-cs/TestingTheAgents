@@ -1,2 +1,16 @@
 # Shell scripts must keep LF line endings to run in bash, also on Windows checkouts.
 *.sh text eol=lf
+
+# Keep generated PDFs byte-for-byte, overriding inherited text diff drivers.
+*.pdf binary
+
+# These public study receipts are referenced by SHA-256 of their original bytes.
+docs/results/gptoss_stopping/*.json -text
+docs/results/gptoss8_exact/evidence.json -text
+
+# The held-out evidence also records the byte hashes of these five analysis files.
+scripts/analysis/gptoss_stopping.py text eol=lf
+scripts/analysis/scalability_evaluate.py text eol=lf
+scripts/analysis/scalability_report.py text eol=lf
+traceeval/experiment/replay_first.py text eol=lf
+traceeval/experiment/stopping.py text eol=lf

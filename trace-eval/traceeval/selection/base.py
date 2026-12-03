@@ -1,21 +1,11 @@
-"""Common interface of selection / prioritization / stopping strategies.
+"""Define the context, result and execution rules shared by test-selection strategies.
 
-A strategy receives a ``SelectionContext`` (change set, catalog, baseline history, budget) and either
-- returns a prioritized list of test ids (``order``), which the evaluator executes greedily within the
-  budget, or
-- drives execution itself through an oracle (``run``), choosing the next test from the outcomes so far
-  and deciding when to stop (adaptive strategies).
+order returns test ids in priority order; an adaptive run chooses tests through an outcome oracle.
+Skip tests already failing on the baseline and stop at the first new failure. With replay-first,
+completed replays are also skipped and ctx.cost charges only the remaining model work.
 
-Every run follows the same two rules, so that strategies are compared like for like:
-- a test the model already fails on the original app is not run (``ctx.runnable``): it cannot reveal a change;
-- the run ends at the first failure, with the stop reason "regression": a test that passed on the original app
-  now fails.
-With replay-first (``experiment/replay_first.py``) ``ctx.runnable`` also leaves out the tests that replay to the
-end on the changed copy: their outcome is known before any test runs, so a strategy orders the others only, and a
-test costs what is left of it after the requests that replay (``ctx.cost``).
-
-Strategies see the outcomes of the variant under evaluation only through the oracle (those of the other
-variants, ``train_variants``, they may learn from), and never see mutation labels."""
+Strategies may learn from ctx.train_variants. They see the current change's outcomes only through the
+oracle and never see mutation labels."""
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -83,6 +73,8 @@ class ExecutionLog:
     # the adaptive method's final P(this component is broken), per changed component, most likely first: for a
     # batch of changes, which of them the outcomes point at
     blame: list[tuple[str, float]] = field(default_factory=list)
+    # Optional diagnosis after detection; its extra cost never changes the selection metrics above.
+    isolation: dict | None = None
 
     @property
     def cost(self) -> float:

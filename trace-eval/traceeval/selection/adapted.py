@@ -1,21 +1,9 @@
-"""Two methods from the literature, adapted to this testbed as baselines; ``docs/related_work.md`` ranks them the
-closest competitors.
+"""Adapt CASPER and Risk-Aware Adaptive Evaluation as comparison strategies.
 
-    casper_slices            CASPER (Muse, Briand, Lu, Gallaba, arXiv 2608.00378): cut the suite into slices of
-                             tests that behave alike on the original app, run a few representatives of every slice
-                             on the changed app, and rank the slices by how much the representatives' behaviour
-                             moved.
-    risk_aware_ts            Risk-Aware Adaptive Evaluation (Maji, Chowdhury, arXiv 2609.38914): a contextual
-                             Thompson-sampling bandit that runs, one test at a time, the test whose sampled failure
-                             probability times its impact is highest.
-    risk_aware_ts_per_token  the same bandit with its score divided by the test's cost, as a budget in tokens
-                             suggests. It runs when named, not in the default comparison: it does worse.
-
-None looks at the diff: comparing with them isolates what change-awareness adds. They are adaptations, not
-reproductions: each class's docstring says where the testbed differs from the paper's setting and what was done
-about it. Like every strategy they follow the two rules of ``base.py``: a test that fails on the original app is
-not run, and the run ends at the first failure.
-"""
+casper_slices groups tests by baseline behavior and uses representatives to rank the groups.
+risk_aware_ts selects tests by sampled failure probability and impact; risk_aware_ts_per_token also
+divides that score by cost. These methods do not inspect the diff. Class docstrings explain the
+adaptations; docs/related_work.md gives the references."""
 
 import math
 import statistics

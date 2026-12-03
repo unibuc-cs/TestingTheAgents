@@ -1,41 +1,13 @@
-"""The proposed method: adaptive Bayesian test selection with budget-aware stopping.
+"""Order tests by expected information per token using a posterior over broken components.
 
-In plain words
-  1. Each changed component (a function, a skill procedure, a config key, ...) may or may not be broken. We keep
-     a probability for every combination of broken components (2^k of them, with k <= 8).
-  2. For every test we estimate how likely it is to fail if a given component is broken: its *sensitivity*.
-     Covering a component is weak evidence on its own, so the sensitivity is the product of three factors
-     learned from the recorded changes:
-     - the reveal ratio: among the tests that looked impacted by earlier changes of the same kind, the share
-       that revealed the change. A ratio learned from one or two changes stays near a default for its kind,
-       so that a single earlier change cannot make a whole kind look certain;
-     - the test's lift: its own record on the earlier changes of that kind that touched it, the changes it
-       revealed over those an average impacted test would have revealed. Catching a change that broke almost
-       everything says little; being the one test that caught a subtle change says a lot;
-     - a tilt up for a test whose text (name, request, expectations) shares words with the diff, and for one
-       whose author declared the dependency. How text is compared is an option (``text``): word overlap by
-       default, the TF-IDF similarity of the ``ir_tfidf`` strategy, or not at all (the variants at the end).
-     An agent's tool or skill list that only lost items reaches only the tests that used one of them.
-  3. We run the test with the best expected information per token, update the probabilities with its outcome,
-     and repeat; each test runs at most once. A test that already fails on the original app (a mistake of the
-     model) tells nothing either way and is not run (``ctx.runnable``); with replay-first, neither is a test
-     whose outcome on the changed copy the replay already gave. After a test passes, the tests that behave
-     exactly like it (same agents, tools, fault profile and dataset) count for much less.
-  4. We stop with "regression" as soon as a test that passed on the original app fails, as every strategy does
-     (``base.py``): the models decode greedily, so that failure shows a changed behaviour (it is what the ground
-     truth calls revealing). What only this method does is stop with "clean", when P(something is broken)
-     drops below ``eps_clean``. Otherwise it stops when every test that can be run has passed ("exhausted"),
-     when the budget is spent, or when no test could change the verdict. ``eps_clean`` is a constant by
-     default; a check can set it instead on the recorded changes, for a miss rate it chooses
-     (``experiment/stopping.py``). The tests that can no longer move the probability then run too
-     (``exhaustive``), so that "exhausted" means every test the change reaches has run.
-  5. A run that found no regression does not end before every mandatory property the change may affect (the
-     catalog of properties, ``experiment/coverage.py``) has a test, the cheapest that checks it, while the budget
-     allows (``cover_mandatory``; switched off in the ablation ``adaptive_bayes_nomandatory``). With
-     ``cover_floor`` (the variant ``adaptive_bayes_floor``, and ``traceeval check --floor``) the rule is the
-     coverage floor instead (``coverage.coverage_floor``): the cheapest set of tests that also covers every changed
-     component, the tests already run and those the replay settled counting as covering.
-"""
+Enumerate combinations of up to eight changed components. Estimate each test's sensitivity from earlier
+changes, its own revealing history, dependency coverage and optional text similarity. Update the posterior
+after each result and discount tests similar to those that already passed.
+
+Runnable tests and first-failure stopping follow selection/base.py. An early clean stop compares risk with
+eps_clean; the default constant has no miss-rate guarantee. stopping.py can supply a calibrated threshold.
+Mandatory-property coverage or the optional coverage floor must be satisfied before a clean verdict,
+subject to the token budget. Failure confirmation belongs to the caller."""
 
 import math
 from dataclasses import replace
@@ -94,8 +66,7 @@ def _reach(comp) -> tuple[str, ...]:
 
 @register
 class AdaptiveBayes(Strategy):
-    """The proposed method, in the five steps of the module docstring. The keyword arguments of ``__init__`` are
-    its settings; the variants registered at the end of the module change one of them each."""
+    """Adaptive ordering with an exact posterior over a bounded set of changed components."""
 
     name = "adaptive_bayes"
 
@@ -112,7 +83,7 @@ class AdaptiveBayes(Strategy):
         exhaustive=False,
         cover_floor=False,
     ):
-        """The settings, each explained beside its field with the step of the module docstring it enters."""
+        """Configure inference, sensitivity estimates, test ranking and stopping constraints."""
         self.eps_clean = eps_clean  # "clean" below this P(something is broken) (step 4)
         self.max_components = max_components  # 2^k hypotheses, so k stays small
         self.indirect = indirect  # sensitivity of a test with no known link to the component
@@ -290,15 +261,10 @@ class AdaptiveBayes(Strategy):
         return self.indirect
 
     # ------------------------------------------------------------------ model assembly
-    def model(self, ctx) -> dict:
-        """Everything the run needs that does not depend on outcomes."""
+    def model_inputs(self, ctx) -> dict:
+        """Build sensitivities and execution settings without enumerating fault combinations."""
         comps, tests = self.components(ctx), ctx.tests()
         k = len(comps)
-        # one row per combination of broken components; row 0 (all zeros) is "nothing is broken"
-        hyps = np.array(list(product([0, 1], repeat=k)), dtype=float) if k else np.zeros((1, 0))
-        prior = np.ones(len(hyps))
-        for j, (_comp, pi) in enumerate(comps):  # a priori the components break independently
-            prior *= np.where(hyps[:, j] > 0, pi, 1 - pi)
         # P(test fails with nothing broken): 1 for a test the model already fails on the original app; the floor
         # keeps every outcome possible, so that no single result rules a hypothesis out completely
         fails_anyway = np.array([max(0.01, 1.0 - ctx.history.baseline_pass_rate(t)) for t in tests])
@@ -324,8 +290,6 @@ class AdaptiveBayes(Strategy):
         return {
             "comps": comps,
             "tests": tests,
-            "hyps": hyps,
-            "prior": prior,
             "fails_anyway": fails_anyway,
             "S": S,
             "groups": groups,
@@ -336,6 +300,19 @@ class AdaptiveBayes(Strategy):
             # risk weight of each test: 1 for a low-risk case, 1 + 3 x risk_tilt for a critical one
             "risk": np.array([1.0 + self.risk_tilt * (ctx.catalog[t].severity - 1.0) for t in tests]),
         }
+
+    def model(self, ctx) -> dict:
+        """Add the exact joint prior to the shared model inputs."""
+        model = self.model_inputs(ctx)
+        comps = model["comps"]
+        hyps = np.array(list(product([0, 1], repeat=len(comps))), dtype=float) if comps else np.zeros((1, 0))
+        prior = np.ones(len(hyps))
+        for j, (_comp, pi) in enumerate(comps):
+            prior *= np.where(hyps[:, j] > 0, pi, 1 - pi)
+        return {**model, "hyps": hyps, "prior": prior}
+
+    def posterior(self, model):
+        return EnumeratedPosterior(self, model)
 
     # ------------------------------------------------------------------ inference helpers
     @staticmethod
@@ -367,15 +344,15 @@ class AdaptiveBayes(Strategy):
         exhaustive = self.exhaustive if exhaustive is None else exhaustive
         log = ExecutionLog(self.name)
         m = self.model(ctx)
-        tests, hyps, cost, risk, fails_anyway = m["tests"], m["hyps"], m["cost"], m["risk"], m["fails_anyway"]
-        if hyps.shape[1] == 0:  # no component to reason about
+        tests, cost, risk, fails_anyway = m["tests"], m["cost"], m["risk"], m["fails_anyway"]
+        if not m["comps"]:  # no component to reason about
             log.stop_reason = "no_components"
             return log
+        if not tests:
+            log.stop_reason = "exhausted"
+            return log
         S = m["S"]
-        # the likelihood table P(test fails | hypothesis); a row changes when a near-duplicate of its test passes
-        p_fail = self.p_fail_matrix(S, fails_anyway, hyps)
-        # the posterior over the hypotheses, starting from the prior of step 1
-        post = m["prior"]
+        post = self.posterior(m)
         ran = np.zeros(len(tests), dtype=bool)  # each test runs at most once: a rerun would give the same answer
         # the tests that can be run at all (``base.py``): they pass on the original app and, with replay-first, their
         # outcome on the changed copy is not already known
@@ -383,14 +360,14 @@ class AdaptiveBayes(Strategy):
         remaining = ctx.budget
         # step 3: pick the test with the best information per token, run it, update; step 4 decides when to stop
         while True:
-            if stopping and 1.0 - post[0] < self.eps_clean:  # hypothesis 0 = nothing broken
+            if stopping and post.p_broken < self.eps_clean:
                 log.stop_reason = "clean"
                 break
             if stopping and not (able & ~ran).any():  # every test that can be run has run, and passed
                 log.stop_reason = "exhausted"
                 break
             # best information per token, weighted by risk; tests that cannot or need not run are ruled out
-            gain = self.info_gain(post, p_fail)
+            gain = post.info_gain()
             score = gain * risk / cost
             score[ran | ~able | (cost > remaining) | (gain <= 1e-9)] = -1.0
             i = int(np.argmax(score))
@@ -403,47 +380,44 @@ class AdaptiveBayes(Strategy):
                     break
                 i = int(left[np.argmin(cost[left])])
             # run it on the changed copy (the oracle: a replay of the recording, or the live app in traceeval check)
-            passed, spent, post = self._observe(oracle, log, tests, i, ran, post, p_fail)
+            passed, spent, post = self._observe(oracle, log, tests, i, ran, post)
             remaining -= spent
             if stopping and not passed and fails_anyway[i] < 0.5:  # it passed on the original app: step 4
-                post[0] = 0.0  # a changed behaviour rules out "nothing is broken"
+                post.regression()
                 log.stop_reason = "regression"
                 break
             if passed:  # near-duplicates of a passed test are correlated evidence: discount them
                 for j in m["groups"][m["group_of"][i]]:
                     if j != i and not ran[j]:
                         S[j] *= self.duplicate_discount
-                        p_fail[j] = self.p_fail_matrix(S[j][None, :], fails_anyway[j : j + 1], hyps)[0]
+                        post.refresh_row(j)
             if remaining <= 0:
                 log.stop_reason = "budget"
                 break
         # step 5: after a run that ended clean, on budget or uninformative, the coverage floor or the
         # mandatory-coverage rule
         if stopping and self.cover_floor and log.stop_reason != "regression":
-            post = self._cover_floor(ctx, oracle, log, m, ran, remaining, post, p_fail)
+            post = self._cover_floor(ctx, oracle, log, m, ran, remaining, post)
         elif stopping and self.cover_mandatory and log.stop_reason != "regression":
-            post = self._cover_mandatory(ctx, oracle, log, m, ran, remaining, post, p_fail, fails_anyway)
+            post = self._cover_mandatory(ctx, oracle, log, m, ran, remaining, post, fails_anyway)
         # the verdict's probability: P(at least one component is broken | the outcomes)
-        log.p_broken = float(1.0 - post[0])
-        # and per component, the marginal P(broken): the posterior mass of the hypotheses in which it is broken
-        marginals = post @ hyps  # hyps[h, c] = 1 when component c is broken under hypothesis h
-        pairs = zip(m["comps"], marginals, strict=True)
-        log.blame = sorted(((c.id, float(p)) for (c, _), p in pairs), key=lambda cp: -cp[1])
+        log.p_broken = post.p_broken
+        labels = m.get("blame_ids", [c.id for c, _ in m["comps"]])
+        log.blame = sorted(zip(labels, map(float, post.marginals()), strict=True), key=lambda cp: -cp[1])
         return log
 
     @staticmethod
-    def _observe(oracle, log, tests, i, ran, post, p_fail):
-        """Run test ``i`` through ``oracle`` and log it, then weigh every hypothesis by the likelihood of its outcome
-        (Bayes' rule). Returns whether it passed, what it cost, and the new posterior."""
-        log.trace.append(float(1.0 - post[0]))  # what the clean verdict was compared with before this test
+    def _observe(oracle, log, tests, i, ran, post):
+        """Record the risk before a test, execute it and update the posterior with its outcome."""
+        log.trace.append(post.p_broken)
         passed, spent = oracle(tests[i])
         ran[i] = True
         log.steps.append((tests[i], passed, spent))
-        post = post * ((1 - p_fail[i]) if passed else p_fail[i])
-        return passed, spent, post / (post.sum() or 1e-12)
+        post.observe(i, passed)
+        return passed, spent, post
 
     @staticmethod
-    def _cover_mandatory(ctx, oracle, log, m, ran, remaining, post, p_fail, fails_anyway):
+    def _cover_mandatory(ctx, oracle, log, m, ran, remaining, post, fails_anyway):
         """Step 5, the mandatory-coverage rule: a run that found no regression does not end before every mandatory
         property the change may affect (``coverage.affected_properties``) has a test, the cheapest that checks it,
         while the budget allows. Only tests that pass on the original app count: one that fails there checks
@@ -474,17 +448,17 @@ class AdaptiveBayes(Strategy):
             if pid in checked or not options:
                 continue
             i = min(options, key=lambda j: cost[j])
-            passed, spent, post = AdaptiveBayes._observe(oracle, log, tests, i, ran, post, p_fail)
+            passed, spent, post = AdaptiveBayes._observe(oracle, log, tests, i, ran, post)
             remaining -= spent
             checked |= set(ctx.catalog[tests[i]].properties)
             if not passed:  # a regression, as in step 4
-                post[0] = 0.0
+                post.regression()
                 log.stop_reason = "regression"
                 break
         return post
 
     @staticmethod
-    def _cover_floor(ctx, oracle, log, m, ran, remaining, post, p_fail):
+    def _cover_floor(ctx, oracle, log, m, ran, remaining, post):
         """Step 5 as the coverage floor (``coverage.coverage_floor``): a run that found no regression does not end
         before the cheapest set of tests that covers every changed component and every affected mandatory property
         has run, while the budget allows. The tests already run, and with replay-first those whose outcome the replay
@@ -504,10 +478,10 @@ class AdaptiveBayes(Strategy):
             i = index[t]
             if cost[i] > remaining:  # the budget keeps this one out; a cheaper one may still fit
                 continue
-            passed, spent, post = AdaptiveBayes._observe(oracle, log, tests, i, ran, post, p_fail)
+            passed, spent, post = AdaptiveBayes._observe(oracle, log, tests, i, ran, post)
             remaining -= spent
             if not passed:  # a regression, as in step 4
-                post[0] = 0.0
+                post.regression()
                 log.stop_reason = "regression"
                 break
         return post
@@ -528,6 +502,36 @@ class AdaptiveBayes(Strategy):
         unlimited = replace(ctx, budget=float("inf"))
         log = self.run(unlimited, lambda t: (True, ctx.cost(t)), stopping=False, exhaustive=True)
         return list(zip(log.executed, log.trace, strict=True))
+
+
+class EnumeratedPosterior:
+    """Exact joint inference used by the original small-change strategy."""
+
+    def __init__(self, method, model):
+        self.method, self.model = method, model
+        self.weights = model["prior"].copy()
+        self.likelihood = method.p_fail_matrix(model["S"], model["fails_anyway"], model["hyps"])
+
+    @property
+    def p_broken(self):
+        return float(1.0 - self.weights[0])
+
+    def info_gain(self):
+        return self.method.info_gain(self.weights, self.likelihood)
+
+    def observe(self, i, passed):
+        self.weights *= (1 - self.likelihood[i]) if passed else self.likelihood[i]
+        self.weights /= self.weights.sum() or 1e-12
+
+    def regression(self):
+        self.weights[0] = 0.0
+
+    def refresh_row(self, i):
+        m = self.model
+        self.likelihood[i] = self.method.p_fail_matrix(m["S"][i : i + 1], m["fails_anyway"][i : i + 1], m["hyps"])[0]
+
+    def marginals(self):
+        return self.weights @ self.model["hyps"]
 
 
 # The same method with another text measure (step 2) or without step 5, registered under their own names so that

@@ -39,7 +39,9 @@
 whole suite in tokens. \emph{Replay first} records the model's answers once. After a change it reruns every test
 on those answers, without the model: a test that asks the model nothing new gets its outcome for free, and only
 the other tests are run, in an order that brings a failure early and with a stopping rule that bounds how often a
-regression is missed. These pages give the method, its guarantee and the conditions the guarantee needs. The
+regression is missed. After a batch fails, the same recording helps isolate a change or combination that
+reproduces its failure. A versioned refresh then prepares the next baseline and checks a fresh sample for
+repeatability. These pages give the method, its guarantee and the conditions the guarantee needs. The
 measurements are in the paper.
 \end{abstract}
 
@@ -85,8 +87,8 @@ while paying as few tokens as possible.
         target we choose. A coverage floor makes sure a clean verdict leaves no changed component and no release
         blocker untested.
 \end{itemize}
-A day's changes can also be tested together, as one batch; the replay then narrows a failure down to the changes
-that can have caused it (Section~\ref{sec:day}).
+A day's changes can also be tested together, as one batch; the members' replays then guide live checks to isolate
+a reproducing change or combination (Section~\ref{sec:day}).
 
 \paragraph{An example.} Suppose a change edits the code of one tool. The replay reruns every test on $V_1$ without
 the model. A test that never calls the tool, or calls it where it behaves as before, sends the same requests as on
@@ -265,14 +267,23 @@ with the cassette at three levels:
   \item \emph{outcomes}: how many tests pass or fail otherwise.
 \end{itemize}
 An answer can be worded differently without the run taking another path, and a run can differ without its outcome
-changing. What the replay claims is a test's outcome, so the third level is the one it needs.
+changing. The outcome is what the replay predicts, but agreement on the measured outcomes alone does not
+establish R: different answers can matter on another change.
 
 \paragraph{In practice.}
 \begin{itemize}
-  \item When exact answers matter, serve the model without its prefix cache and with one test at a time per
-        server, and confirm it with the empty change.
+  \item To reduce serving variation, disable the prefix cache and run one test at a time per server. Repeat the
+        empty change both within one server start and after restarting with the same settings. Every audit
+        request must reach the model; a client answer cache would conceal the variation being measured.
+        If collection will use concurrent workers, audit that worker count too before using its outcomes.
+        Qualify each endpoint separately against the fixed reference before pooling its observations;
+        matching model and hardware metadata does not establish interchangeable answers.
+  \item Report answer differences separately from changes in test outcomes, including requests that become
+        new after a conversation diverges. Keep invalid runs explicit. Finite agreement is evidence for the
+        measured requests and settings, not a guarantee of future repeatability.
   \item A cassette is valid only for the model and the serving setup it was recorded with. A hosted model can
         change without notice; running the empty change from time to time tells us when to record again.
+        Matching model metadata or an earlier agreeing restart does not replace that check.
 \end{itemize}
 
 \section{What the replay gives}
@@ -419,11 +430,32 @@ the order after every result.
 The posterior also gives $P(\text{something is broken}) = 1 - P(h = \mathbf{0} \mid \text{results so far})$, which
 is what the stopping rule of the next section reads.
 
+\paragraph{Larger daily changes.}
+The original implementation enumerates fault combinations for at most eight changed components.
+\strat{adaptive\_factorized} retains every component. Before the first failure, all observed outcomes
+are passes; under the likelihood above, a pass preserves independence between component probabilities.
+If component $c$ currently has probability $q_c$ of being broken, a passing test updates it to
+\[
+  q_c^+=\frac{q_c(1-s_{tc})}{1-q_c s_{tc}},\qquad
+  P(\text{something is broken})=1-\prod_c(1-q_c).
+\]
+These probability updates are exact within the model. The approximation is in choosing the next test:
+sum the information gained about each component instead of computing the full joint information gain.
+That sum is a lower bound while the components are independent, and its computation grows linearly
+with the number of components. The same coverage floor, budget and failure confirmation still apply.
+
+A comparison method, \strat{adaptive\_grouped}, treats each changelist as one possible cause. This
+reduces the number of variables but loses distinctions between components in the same changelist.
+The original exact method remains available as a reference. Each method needs its own stopping
+threshold, calibrated on compatible past changes; small-change evidence does not establish a bound
+for substantially larger batches.
+
 \section{When to stop}
 \label{sec:stop}
 
 Without a stopping rule, \emph{clean} is the expensive verdict: giving it means running every reached test. A
 stopping rule saves exactly there, and in exchange it has to say how often it is wrong.
+For the GPT-OSS workload in the paper, use \texttt{-{}-no-early-stop} so the check can still find regressions late in the test order.
 
 \paragraph{The rule.} A stopping rule gives each test in its plan a value, $v_1 \ge v_2 \ge \dots$: how much
 reason is left to keep going when that test's turn comes. The run stops with ``clean'' at the first value below a
@@ -435,8 +467,19 @@ technique that turns the ranks of past scores into a bound on the error rate (Fi
   \item The \emph{score} $s(\Delta)$ of a past regression $\Delta$ is the value at the first test in the plan
         that reveals it. A threshold above the score would have stopped before that test and called $\Delta$
         clean.
+  \item The rule learns from a separate fixed set of changes. Changes that overlap a calibration batch or its
+        members are excluded from that training set; each ranking method gets its own threshold.
+  \item Keep a further set of changes for evaluating the frozen threshold, including passing batches and
+        batches with few faults. Identical source edits with different names must also stay out of training.
+        Fix source identities and split membership before observing outcomes. Freeze the fitted threshold
+        before collecting held-out outcomes. If a workflow yields no observation, record the gap. A comparison
+        can proceed under a documented exception when that test failed every original-application control
+        and all selectable tests and fresh replay audits have valid observations.
+        A budget-limited, inconclusive check is reported separately from an incorrect clean verdict.
   \item With $n$ past regressions and a target miss rate $\alpha$, the threshold is the $k$-th smallest score:
         \[ \tau = s_{(k)}, \qquad k = \lfloor \alpha (n + 1) \rfloor . \]
+        If $k=0$, disable early clean stopping. At a 10\% target, a group needs at least nine eligible
+        calibration regressions; passing changes do not count toward that minimum.
   \item A new regression is then called clean with probability at most $\alpha$, as long as past and new changes
         are \emph{exchangeable}, that is, drawn alike from the same pool of changes.
 \end{itemize}
@@ -492,15 +535,17 @@ reports which affected properties it checked and which it did not.
 looked at. The \emph{coverage floor} adds that: no ``clean'' before every changed component that some test
 exercises, and every affected mandatory property that some test checks, has been covered. With $K$ the tests whose
 outcome is already known (the replayed ones, and those already run) and $U_t$ what test $t$ covers of the change,
-the floor is a cheapest set
+the floor is a set
 \[
   F(\Delta) \subseteq \Tdiv \qquad \text{such that} \qquad \bigcup_{t \in F(\Delta) \cup K} U_t = \bigcup_{t \in
   \Tdiv \cup K} U_t ,
 \]
-found greedily, by the most uncovered items per token.
+chosen greedily, by the most uncovered items per token. This approximates the minimum-cost cover.
 \begin{itemize}
   \item The floor runs just before a clean verdict, not first, so it costs nothing when a regression shows up
         earlier.
+  \item If the budget cannot finish the floor, the verdict remains inconclusive even when the risk is below
+        the clean threshold.
   \item It guarantees coverage, not detection: covering is not catching (Section~\ref{sec:minimal}). It goes
         under the stopping rule and does not replace it.
 \end{itemize}
@@ -528,7 +573,7 @@ Such a set misses regressions for two reasons:
 \end{itemize}
 Choosing per change avoids both. The replay picks, for each change, the tests through which it can reach the model,
 and by Corollary~\ref{cor:safe}, running all of $\Tdiv$ and reading the outcomes of the others from the replay
-misses no test that reveals the change. The coverage floor is the minimal set done per change: chosen among the
+misses no test that reveals the change. The coverage floor is a cost-aware cover chosen per change, among the
 reached tests after the replay, and used as a floor under the stopping rule, not as the whole selection.
 
 \section{A day of changes}
@@ -541,8 +586,8 @@ test then does not say which change broke it. The replay helps at three moments.
 \paragraph{Before any model call: the day's map.} Every change of the day is replayed alone, and so is the batch.
 This gives the day's \emph{map}, which tests each change reaches, and it settles some changes at once:
 \begin{itemize}
-  \item a change that reaches no test and fails none in its replay needs no model at all, since no test can reveal
-        it (Corollary~\ref{cor:safe}). If it was meant to change what the application does, the suite has no test
+  \item a change that reaches no test and fails none in its replay needs no model when checked alone, since no
+        test can reveal it alone (Corollary~\ref{cor:safe}). If it was meant to change what the application does, the suite has no test
         for it, and the map shows that gap before anything runs;
   \item a change whose own replay fails a test that passes on $V_0$ is a regression, found with its culprit.
 \end{itemize}
@@ -552,15 +597,68 @@ several changes reach is paid for once, not once per change.
 
 \paragraph{After a failure: the suspects.} When a test fails on the batch, the \emph{suspects} are the changes
 whose own replay reaches that test or fails it. A change whose own replay runs the test to the end and passes
-cannot make it fail on its own, and a change that makes the test fail by itself is always a suspect: that is
-Corollary~\ref{cor:safe} applied to the change alone.
-\begin{itemize}
-  \item \textbf{One suspect:} it is the culprit, with no further run.
-  \item \textbf{Several:} they are told apart by halving. Run the failing test with half of them, keep the half
-        that still fails, and repeat: about $\log_2$ of their number of runs.
-  \item \textbf{None,} or a halving that ends with no single change that fails the test: the failure needs the
-        changes together, an \emph{interaction} that only the batch shows.
-\end{itemize}
+cannot make it fail on its own, and a change that makes the test fail by itself is always a suspect under R and D:
+that is Corollary~\ref{cor:safe} applied to the change alone. The suspects are a starting point, not a verdict.
+Even one needs checking, and a change that passes alone may still matter when combined with another.
+
+\paragraph{Isolate the failure.} Diagnosis reruns only the failed test on selected subsets of the batch, each
+applied in its original order to a fresh copy of $V_0$, behind the original cassette:
+\begin{enumerate}
+  \item \textbf{Fix what must reproduce.} Check that $V_0$ passes and the full batch reproduces the same failure:
+        the classification and complete set of failed assertions, with the final error line also checked for an
+        exception without assertions. A different failure is not enough.
+  \item \textbf{Try the suspects first.} Keep that subset only if it reproduces the target; otherwise search the
+        full batch, including members outside the suspects.
+  \item \textbf{Reduce by observation.} Test subsets and their complements. Keep only a subset that actually
+        reproduces the target; if none does, try finer partitions. A passing half does not prove that the other
+        half fails.
+  \item \textbf{Check every individual removal.} The result must reproduce the target and every single-member
+        deletion must validly fail to reproduce it.
+\end{enumerate}
+One remaining change is a standalone culprit. Several form a combination, minimal under individual removals,
+not necessarily the globally smallest set or every cause. Two changes may reproduce the complete signature
+while each fails a different assertion alone.
+
+With confirmation enabled, reproduction and non-reproduction need two agreeing runs out of at most three; fully
+replayed outcomes need no repetition. Diagnosis has a separate token allowance, checked between requests, so one
+request may exceed it. Limits, unavailable infrastructure or an unevaluable deletion leave the diagnosis
+\emph{unresolved}, retaining any confirmed reproducing set. The baseline cassette and learning history stay
+unchanged.
+
+\section{Preparing the next day's baseline}
+\label{sec:refresh}
+
+Once the final merged version is accepted, its baseline must move with it. Keeping only new model answers would
+leave the old code dependencies, outcomes and costs behind. The refresh therefore creates a new immutable
+generation containing the final source, test catalog, traces, dependencies, outcomes, costs, cassette and
+provenance. The preceding generation remains available.
+
+\begin{enumerate}
+  \item \textbf{Replay the final source.} Run every test with coverage, using the preceding cassette. Even a
+        free replay refreshes the trace and line dependencies. Its logical token cost is retained as an estimate
+        of a full test's cost.
+  \item \textbf{Complete the reached tests.} By default, collect three valid observations per reached test,
+        with the preceding cassette fixed and every missing request sent fresh. An earlier check can contribute
+        covered observations only for the identical source, parent, catalog, model and serving setup. Results
+        from diagnostic subsets cannot replace results on the merged app. Build the candidate cassette from
+        these observations and verify that it replays each test to its majority outcome.
+  \item \textbf{Audit without the cassette answering.} Choose a seeded sample of replayed tests and run them
+        fully live, twice each by default. Compare answers and test outcomes separately. Audit answers do not
+        enter the cassette being checked. Any mismatch blocks promotion; infrastructure, storage and limit
+        problems leave the generation unresolved. A sample watches condition R without proving it everywhere.
+  \item \textbf{Publish only a complete generation.} Require valid results for the whole suite, no previously
+        passing or new test that now fails, and an agreeing audit. Then change the active pointer atomically.
+        Checkpoints let interrupted work resume with the same inputs and a larger budget if needed; an
+        interrupted request's unknown cost is reported explicitly.
+\end{enumerate}
+
+Changing the model, catalog or serving identity requires a fresh recording. The identifier must cover weights
+and serving settings, since server metadata alone is insufficient. The agents and judge use the same model.
+The audit defaults to 20 tests, or the smaller available set, and samples all tests if none replayed.
+
+Old training variants and stopping thresholds do not move into the new generation. Until new evidence supports
+calibration, every reached test runs unless a failure or the budget stops the check. Insufficient evidence never
+turns into a clean verdict by reusing yesterday's threshold.
 
 \section{Limits}
 
@@ -575,20 +673,30 @@ Besides conditions R and D:
 
 \section{Where it lives in the code}
 
-In the order of these pages:
+In the order of these pages, with paths relative to \texttt{traceeval/}:
 \begin{itemize}
-  \item the replay: \texttt{traceeval replay-first}, \texttt{traceeval/experiment/replay\_first.py}; the cassette
-        and the clients that answer from it: \texttt{traceeval/llm/cache.py};
+  \item the replay: \texttt{traceeval replay-first}, \texttt{experiment/replay\_first.py}; the cassette
+        and the clients that answer from it: \texttt{llm/cache.py};
   \item recording changes on the reached tests only: \texttt{traceeval mutants -{}-reached-only},
-        \texttt{traceeval/experiment/runner.py::record\_mutants};
-  \item the strategies: \texttt{traceeval/selection/};
-  \item the stopping threshold: \texttt{traceeval/experiment/stopping.py};
-  \item the coverage floor: \texttt{traceeval/experiment/coverage.py::coverage\_floor};
+        \texttt{experiment/runner.py::record\_mutants};
+  \item the strategies: \texttt{selection/}; all-component and grouped inference are in
+        \texttt{selection/factorized.py};
+  \item the stopping threshold: \texttt{experiment/stopping.py};
+  \item the coverage floor: \texttt{experiment/coverage.py::coverage\_floor};
   \item checking one change live: \texttt{traceeval check <change> -{}-history <recording>}, with
-        \texttt{-{}-miss-rate} for the threshold and \texttt{-{}-floor} for the coverage floor,
-        \texttt{traceeval/experiment/check.py};
-  \item a batch: the same check also prints the day's map and the suspects of a failing test,
-        \texttt{traceeval/experiment/culprits.py}.
+        \texttt{-{}-miss-rate} for the threshold and \texttt{-{}-floor} for the coverage floor;
+        \texttt{-{}-strategy adaptive\_factorized} retains all components, and
+        \texttt{-{}-no-early-stop} disables early clean stopping when compatible calibration is unavailable,
+        \texttt{experiment/check.py};
+  \item a batch's map and suspects: \texttt{experiment/culprits.py}. Add \texttt{-{}-isolate -{}-confirm} to the
+        check for live isolation of its first failed test, \texttt{-{}-isolation-budget 0.05} for an additional
+        5\% allowance, and \texttt{-{}-isolation-output diagnosis.json} for the evidence. The search is in
+        \texttt{experiment/isolation.py}, the runner in \texttt{experiment/live.py}. Catalog batches are
+        supported; arbitrary Git changelists still need a member manifest.
+  \item refreshing the final accepted app: \texttt{traceeval refresh}, \texttt{experiment/refresh.py};
+        immutable generations and the active pointer: \texttt{experiment/generations.py};
+        \texttt{check -{}-check-evidence} and \texttt{refresh -{}-from-check} share compatible covered
+        observations through \texttt{experiment/receipts.py}. See the user guide, Section~9, for commands.
 \end{itemize}
 
 \end{document}

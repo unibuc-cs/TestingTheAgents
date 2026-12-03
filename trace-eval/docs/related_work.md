@@ -137,6 +137,13 @@ Fault-injection work that can generate a ground truth or serve as a contrast:
 
 ## 4. Classic regression-testing foundations
 
+- **Delta debugging.** Zeller and Hildebrandt, *Simplifying and Isolating Failure-Inducing Input*, IEEE TSE
+  28(2): 183-200, 2002. The established subset-and-complement reduction behind the live batch isolator.
+  TRACE-Eval uses the members' replays to prioritize a shortlist and to answer probes without tokens where
+  possible; the added safeguards are target-signature confirmation, token accounting and explicit unresolved
+  outcomes. It does not claim a new reduction algorithm. The bibliographic details were checked against the
+  [authors' publication page](https://www.st.cs.uni-saarland.de/publications/details/zeller-tse-2002/).
+
 - Yoo & Harman, "Regression testing minimization, selection and prioritization: a survey", STVR 22(2), 2012.
 - Rothermel & Harrold, "A safe, efficient regression test selection technique", TOSEM 6(2), 1997.
 - Rothermel, Untch, Chu, Harrold, "Prioritizing test cases for regression testing", ICSM 1999 / TSE 27(10), 2001.
@@ -428,3 +435,4 @@ Full bibliographic entries for the works the project builds on, with what each i
 63. Mazumder, Lia. AgentCheck. arXiv 2607.11098. https://arxiv.org/abs/2607.11098
 64. Ayyad, Wang, Shin, Zou, Adams. Trajectory-Aware Benchmark Subset Selection. arXiv 2609.24928. https://arxiv.org/abs/2609.24928
 65. She, Lin. Efficient Benchmarking in Production. arXiv 2609.21267. https://arxiv.org/abs/2609.21267
+66. Zeller, Hildebrandt. Simplifying and Isolating Failure-Inducing Input. IEEE TSE 28(2): 183-200, 2002. https://doi.org/10.1109/32.988498

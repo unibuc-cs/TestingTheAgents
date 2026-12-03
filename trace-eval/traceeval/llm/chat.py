@@ -1,18 +1,11 @@
-"""The agents' model behind the ``client.chat.completions.create(...)`` call that the LLM backend makes.
+"""Provide model clients, shared client selection and judge routing.
 
-Two engines serve it: ``HFChatClient`` runs the model in-process with Hugging Face transformers on the local
-GPU, and ``VLLMChatClient`` sends it to a vLLM server (``scripts/gpu_remote.sh`` starts one on the GPU
-server). Everything else is shared, so a run gets the same prompts and the same parsing whichever engine
-serves it: the prompt is built here with the model's chat template and sent as token ids, and the answer is
-split into prose and tool calls here, by the tokenizer's own parser.
+HFChatClient runs Gemma locally; VLLMChatClient serves the same tokenized prompt through vLLM.
+Both use the tokenizer's chat template and answer parser. The llm backend uses the server's
+OpenAI-compatible chat API instead. Servers assigns worker threads to configured endpoints.
 
-The default model is Gemma 4 E4B, instruction-tuned, decoded greedily at temperature 0. When
-``TRACEEVAL_MODEL_LOG`` names a file, every call is appended to it as one JSON line (the last message sent,
-the raw answer, tokens and time), for seeing what the model did. ``shared_client`` can put a cache of answers
-in front of either engine, or replay recorded answers with no model at all (``cache.py``). It also gives the
-llm backend its client (Qwen through vLLM's own chat API), and ``judge_client`` picks the model that judges
-answers. A model served on several machines is reached through ``Servers``, one URL per server.
-"""
+shared_client optionally wraps a client in a saved-answer cache. new_client can bypass it for audits.
+TRACEEVAL_MODEL_LOG records call diagnostics; docs/EXPERIMENT.md lists backend and server settings."""
 
 import itertools
 import json
@@ -88,7 +81,6 @@ class GemmaChat:
         self.stop_ids = [eos] if isinstance(eos, int) else list(eos)
         self.log_path = os.environ.get("TRACEEVAL_MODEL_LOG")  # one JSON line per call when set
         self._lock = threading.Lock()  # the tokenizer and the log file are shared by the threads of a run
-        # The shape the LLM backend calls: client.chat.completions.create(...)
         self.chat = SimpleNamespace(completions=SimpleNamespace(create=self.create))
 
     def _generate(self, ids: list[int], temperature: float, max_tokens: int) -> tuple[str, int]:
@@ -190,9 +182,9 @@ class Servers:
 
     Each thread keeps to one server, the next in turn when it makes its first call: the calls of a test, the
     judge's included, all go to that server. With as many threads as servers (``--workers``), each server then
-    answers one test at a time, and without its prefix cache every answer repeats (docs/EXPERIMENT.md §3). A
-    server listed twice gets twice the threads. Decoding is greedy, so the servers give the same answers up to the
-    rare one-off difference that batching causes."""
+    answers one test at a time. This and disabling prefix caching reduce sources of serving variation;
+    repeatability is measured for each model and configuration (docs/EXPERIMENT.md §3). A server listed twice
+    gets twice the threads. Greedy decoding alone does not guarantee identical answers."""
 
     def __init__(self, urls: str, model_id: str, api_key: str = "EMPTY"):
         """One OpenAI client per URL in ``urls``; ``api_key`` is whatever the servers expect (vLLM takes any)."""
@@ -261,7 +253,7 @@ def model_name(engine: str) -> str:
     return os.environ.get("TRACEEVAL_HF_MODEL", DEFAULT_MODEL)
 
 
-def new_client(engine: str):
+def new_client(engine: str, *, use_cache: bool = True):
     """A client of ``engine``. "hf" or "vllm" runs Gemma and "replay" only answers from its recorded answers. "llm"
     reaches the servers in ``TRACEEVAL_LLM_BASE_URL`` (Qwen on the GPU server by default), with the key
     ``TRACEEVAL_LLM_API_KEY``. ``model_name`` says which model each engine names.
@@ -272,7 +264,9 @@ def new_client(engine: str):
     keys that number the tool calls instead of carrying the ids its servers make up, since those ids go back into
     later prompts; a run whose every answer is recorded needs no server."""
     model_id = model_name(engine)
-    cache = os.environ.get("TRACEEVAL_CACHE")
+    # Live diagnosis must not read or append a broad cache of changed-copy answers. Its only reusable answers
+    # are the immutable baseline cassette in front of this client.
+    cache = os.environ.get("TRACEEVAL_CACHE") if use_cache else None
     if engine == "llm":
         # Qwen or gpt-oss through vLLM's own chat API: the server builds the prompt and parses the answer
         # itself; the cache in front of it keys on canonical tool-call ids (cache.py).

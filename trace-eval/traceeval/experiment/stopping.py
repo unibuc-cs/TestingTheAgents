@@ -1,22 +1,12 @@
-"""A clean verdict with a bounded miss rate: the threshold at which a check may stop, set on recorded changes.
+"""Calibrate an early clean-stop threshold from recorded regressions, separately for each change group.
 
-The adaptive method ends a run with "clean" when its probability that the change broke something falls under a
-threshold (``selection/adaptive_bayes.py``, step 4). As a constant, that threshold promises nothing. Here it is
-set on the changes of a recording, whose outcomes are known (``docs/RESEARCH_PLAN.md`` §3.4):
+Split earlier changes into training and calibration sets. For each calibration regression, record the
+method's risk just before its first revealing test. The floor(alpha * (n + 1))-th smallest value supplies
+the threshold; too few values disable early stopping. The miss-rate bound requires exchangeability
+within the group, not merely a low predicted risk.
 
-1. the recorded changes are split in two fixed halves, and the method learns from one of them;
-2. for every regression of the other half that the replay leaves open, the method's order is followed while each
-   test passes, up to the first test that reveals the change. The probability the method has reached there is that
-   regression's *value*: a threshold above it would have called the regression clean;
-3. for a target miss rate ``alpha`` the threshold is the k-th smallest of the n values, k = floor(alpha (n + 1)).
-   A new regression, exchangeable with those n, is then called clean with probability at most alpha. With k = 0
-   no threshold is safe, and every test the change reaches runs;
-4. the values are kept per *group* of changes (a skill's steps, text the model reads, an agent's tools and
-   skills, the configuration, the starting data, code), and a change gets the threshold of its own group, so
-   that the promise holds within each group. A group with too few recorded regressions has no threshold.
-
-The values of a recording are worked out once and kept beside it, in ``history/stop_values.json``.
-"""
+Cache values in history/stop_values.json, keyed by the evidence, method code and split.
+New baseline generations need compatible training and calibration evidence."""
 
 import hashlib
 import json
@@ -25,7 +15,7 @@ import random
 from pathlib import Path
 
 from traceeval.mutation.generator import split
-from traceeval.selection import SelectionContext
+from traceeval.selection import SelectionContext, get_strategy
 from traceeval.selection.adaptive_bayes import AdaptiveBayes
 
 from .history import History
@@ -90,10 +80,35 @@ class LearnsOnce(AdaptiveBayes):
         return self._learnt[1]
 
 
-def stop_values(history: History, replays: Replays, catalog: dict, learn: list[str], calibrate: list[str]) -> dict:
+def calibration_split(history, allowed):
+    """Keep one fixed training set disjoint from every calibration change and its batch members."""
+    learn, calibrate = split(allowed)
+    permitted = set(learn)
+    for variant in calibrate:
+        permitted.intersection_update(history.training_variants(variant))
+    return [v for v in learn if v in permitted], calibrate
+
+
+def stop_values(
+    history: History,
+    replays: Replays,
+    catalog: dict,
+    learn: list[str],
+    calibrate: list[str],
+    strategy: str = "adaptive_bayes",
+) -> dict:
     """Per group of changes, in increasing order: the value of every regression among ``calibrate`` that the
     replay leaves open, with the method learning from ``learn``."""
-    method = LearnsOnce()
+    method = type(get_strategy(strategy))()
+    fit, fitted = method.calibrate, {}
+
+    def cached_calibration(ctx):
+        key = tuple(ctx.train_variants)
+        if key not in fitted:
+            fitted[key] = fit(ctx)
+        return fitted[key]
+
+    method.calibrate = cached_calibration
     passes = {t: history.baseline_pass_rate(t) >= 0.5 for t in history.baseline}
     values: dict[str, list[float]] = {}
     for v in calibrate:
@@ -103,6 +118,8 @@ def stop_values(history: History, replays: Replays, catalog: dict, learn: list[s
         # A replayed test that fails settles the change before any test runs: no threshold has a say there.
         if any(passes[t] for t in replays.new_failures(v)):
             continue
+        if not set(learn) <= set(history.training_variants(v)):
+            raise ValueError("calibration training must exclude each change and overlapping batch members")
         ctx = SelectionContext(
             history.changesets[v],
             catalog,
@@ -123,27 +140,65 @@ def stop_values(history: History, replays: Replays, catalog: dict, learn: list[s
 
 
 def clean_threshold(
-    history_dir: Path, history: History, catalog: dict, change_set, alpha: float, allowed: list[str]
+    history_dir: Path,
+    history: History,
+    catalog: dict,
+    change_set,
+    alpha: float,
+    allowed: list[str],
+    strategy: str = "adaptive_bayes",
 ) -> tuple[float, list[str], str]:
     """For a check of ``change_set`` against a recording: the threshold of its group for a miss rate of at most
     ``alpha``, the changes the method is to learn from (the half the values were not taken from, so that its
     probabilities are those the threshold was set on), and a sentence that says what the threshold rests on.
     ``allowed`` are the recorded changes the check may use: all of them but the change itself and its members."""
+    from .generations import fresh_learning, resolve_history
+    from .manifest import load_manifest
+
+    history_dir = resolve_history(history_dir)
+    if not fresh_learning(load_manifest(history_dir)):
+        return -math.inf, [], "new baseline: historical thresholds are stale; run every reached test"
     replays = Replays.load(history_dir)
     if replays is None:
         raise SystemExit(f"{history_dir} has not been replayed: run traceeval replay-first --workdir {history_dir}")
-    learn, calibrate = split(allowed)
+    learn, calibrate = calibration_split(history, allowed)
     # The values depend on the recording, on the two halves, on the strategies' code and on this module (the
     # groups). They are kept when the check uses every recorded change (a change of its own is under test), and
     # read back while all four hold.
     path = Path(history_dir) / "history" / "stop_values.json"
     here = hashlib.sha256(Path(__file__).read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:16]
-    stamp = {"selection": selection_digest(), "stopping": here, "learn": learn, "calibrate": calibrate}
+    evidence = hashlib.sha256()
+    for name, stats in [
+        ("baseline", history.baseline),
+        ("unchanged", history.unchanged),
+        *sorted(history.variants.items()),
+    ]:
+        evidence.update(name.encode())
+        for test, observed in sorted(stats.items()):
+            evidence.update(test.encode())
+            for record in observed.runs:
+                evidence.update(
+                    json.dumps(
+                        {k: record.get(k) for k in ("passed", "classification", "tokens", "deps")}, sort_keys=True
+                    ).encode()
+                )
+    evidence.update(
+        json.dumps({name: cs.to_dict() for name, cs in sorted(history.changesets.items())}, sort_keys=True).encode()
+    )
+    evidence.update(json.dumps(replays.rows, sort_keys=True).encode())
+    stamp = {
+        "strategy": strategy,
+        "selection": selection_digest(),
+        "stopping": here,
+        "learn": learn,
+        "calibrate": calibrate,
+        "evidence": evidence.hexdigest(),
+    }
     kept = json.loads(path.read_text()) if path.exists() else {}
     if all(kept.get(k) == v for k, v in stamp.items()):
         values = kept["values"]
     else:
-        values = stop_values(history, replays, catalog, learn, calibrate)
+        values = stop_values(history, replays, catalog, learn, calibrate, strategy)
         if set(allowed) == set(history.variants):
             path.write_text(json.dumps({**stamp, "values": values}))
     group = group_of(change_set)

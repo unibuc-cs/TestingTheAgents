@@ -1,43 +1,7 @@
-"""Command-line interface.
+"""Commands for recording, replaying and evaluating agent-system tests.
 
-traceeval catalog                         list eval cases
-traceeval mutations [--generated]         list controlled changes, or those generated from the app (no labels)
-traceeval run --test PUB-01 [--backend hf|vllm|llm|replay] [--otel trace.json]   run one case, print the record
-    hf: Gemma on the local GPU; vllm: Gemma on the GPU server (scripts/gpu_remote.sh up gemma); llm: Qwen on
-    the GPU server (scripts/gpu_remote.sh up qwen), or any OpenAI-compatible endpoint (TRACEEVAL_LLM_*);
-    replay: Gemma's recorded answers, no model
-    (TRACEEVAL_CACHE names the file of recorded answers; with hf or vllm, new answers are added to it)
-    TRACEEVAL_JUDGE=gemma|qwen picks the model that judges the cases with a rubric (default: the agents' model)
-    --otel also writes the run's trace as OpenTelemetry spans, in OTLP JSON (agents, tools, model calls, skills;
-    plan, routing, approvals and consulted agents as span events)
-traceeval baseline --workdir runs/gemma8 --reps 5
-    the original app with coverage, one case at a time; also its answers (the cassette) and the manifest
-traceeval mutants  --workdir runs/gemma8 --reps 5 [--only id ...]
-    the empty change ("unchanged": the original app run as the changed copies are), then every changed copy
-traceeval mutants  --workdir runs/gemma8_gen --reps 5 --generated [N] --reached-only [--resume]
-    the generated changes (all, or N of each kind), each for the tests it reaches only: the copy is replayed
-    first, the tests that diverge are run, and the others get the replay's outcome; no copy is kept
-traceeval replay-first --workdir runs/gemma8 [--generated [N]]
-    every test on every changed copy, answered from the answers recorded on the original app: which tests
-    replay to the end (their outcome is known) and which diverge (they need the model); no model is called.
-    --generated replays the generated changes instead, none of which needs to be recorded for it
-traceeval evaluate --workdir runs/gemma8 --seeds 10 [--held-out]
-    the strategies on the recording, and again replay-first; --held-out, for generated changes: learn from one
-    fixed half of them and evaluate on the other
-traceeval report   --workdir runs/gemma8
-traceeval experiment --workdir runs/gemma8   (baseline + mutants + replay-first + evaluate + report)
-traceeval check <mutation id | changed copy of traceeval/sut> --history runs/gemma8 [--budget 0.2] [--backend vllm]
-    check one change live: replay first, then the proposed method over the tests that diverge; --history is an
-    experiment recorded with the same model; prints the verdict and the change coverage; --confirm runs a test
-    that fails again before its failure counts; --miss-rate 0.1 sets the threshold of the clean verdict on the
-    history's changes, so that at most one regression in ten is called clean; --floor gives no clean verdict
-    before the cheapest reached tests that cover every changed component and mandatory property have run
-traceeval properties draft [--max 15] [--per-test 5] [--fresh] [--replay a.json] [--save-response a.json]
-    a model (Qwen, the llm backend) drafts the catalog of properties from the requirements and tags the tests
-traceeval properties apply   write properties.yaml and the tests' tags from the reviewed draft
-traceeval sdd --workdir runs/sdd [--specs FS-0101 ...] [--out docs/sdd] [--backend replay]   spec-driven demo
-traceeval sdd draft --request request.md --id FS-0106 [--replay answer.json]   draft a spec with an LLM
-"""
+Use traceeval <command> --help for options. Examples and the daily testing workflow are in
+docs/USER_GUIDE.md; model-server setup is in docs/EXPERIMENT.md."""
 
 import argparse
 import json
@@ -166,6 +130,7 @@ def cmd_mutants(args):
         workers=_workers(args),
         reached_only=args.reached_only,
         resume=args.resume,
+        serving_id=args.serving_id,
     )
 
 
@@ -249,7 +214,22 @@ def cmd_check(args):
     experiment."""
     from traceeval.experiment.check import check
 
-    check(args.change, Path(args.history), args.budget, args.backend, args.confirm, args.miss_rate, args.floor)
+    check(
+        args.change,
+        Path(args.history),
+        args.budget,
+        args.backend,
+        args.confirm,
+        args.miss_rate,
+        args.floor,
+        args.isolate,
+        args.isolation_budget,
+        args.isolation_output,
+        args.check_evidence,
+        args.serving_id,
+        args.strategy,
+        args.no_early_stop,
+    )
 
 
 def cmd_coverage(args):
@@ -259,6 +239,33 @@ def cmd_coverage(args):
     from traceeval.sut import SUT_ROOT
 
     print("\n".join(suite_coverage_lines(History.load(Path(args.history)), SUT_ROOT)))
+
+
+def cmd_refresh(args):
+    """Refresh the final merged application, audit replayed tests, and publish a complete baseline."""
+    from traceeval.experiment.refresh import refresh
+    from traceeval.sut import SUT_ROOT
+
+    result = refresh(
+        Path(args.source) if args.source else SUT_ROOT,
+        Path(args.history),
+        Path(args.store),
+        args.generation,
+        backend=args.backend,
+        serving_id=args.serving_id,
+        reps=args.reps,
+        audit_sample=args.audit_sample,
+        audit_reps=args.audit_reps,
+        seed=args.seed,
+        budget=args.budget,
+        max_calls=args.max_calls,
+        resume=args.resume,
+        full=args.full,
+        from_check=args.from_check,
+    )
+    print(json.dumps(result, indent=2))
+    if result["status"] != "complete":
+        raise SystemExit(2)
 
 
 def cmd_properties(args):
@@ -358,6 +365,7 @@ def main(argv=None):
         reached = "mutants: replay each copy first and run only the tests that diverge; the copy is not kept"
         sp.add_argument("--reached-only", action="store_true", help=reached)
         sp.add_argument("--resume", action="store_true", help="mutants: leave out the changes already recorded")
+        sp.add_argument("--serving-id", help="mutants: explicit serving identifier required for versioned baselines")
         held = "evaluate: learn from one half of the generated changes and evaluate on the other, held out"
         sp.add_argument("--held-out", action="store_true", help=held)
         jobs = "evaluate: processes to share the changes among; each loads the recording (default 1)"
@@ -381,14 +389,20 @@ def main(argv=None):
     ck = sub.add_parser("check")
     ck.add_argument("change", help="a mutation id (see traceeval mutations) or a changed copy of traceeval/sut")
     ck.add_argument("--history", required=True, help="an experiment recorded with the same model, e.g. runs/gemma8")
-    ck.add_argument("--budget", type=float, default=0.2, help="at most this fraction of the full suite's tokens")
+    ck.add_argument(
+        "--budget",
+        type=float,
+        default=0.2,
+        help="nominal fraction of the full suite's tokens; actual test cost and confirmation may overrun it",
+    )
     ck.add_argument("--backend", default="vllm", choices=BACKENDS, help="who plays the agents (default: vllm, Gemma)")
     ck.add_argument(
         "--confirm",
         action="store_true",
         help="run a test that fails again, and a third time if it then passes: two failures of three count",
     )
-    ck.add_argument(
+    stopping = ck.add_mutually_exclusive_group()
+    stopping.add_argument(
         "--miss-rate",
         type=float,
         help="set the clean verdict's threshold on the history's changes, for this miss rate at most (e.g. 0.1)",
@@ -399,7 +413,54 @@ def main(argv=None):
         help="no clean verdict before the cheapest reached tests that cover every changed component and affected "
         "mandatory property have run",
     )
+    ck.add_argument(
+        "--strategy",
+        choices=["adaptive_bayes", "adaptive_factorized"],
+        default="adaptive_bayes",
+        help="adaptive_bayes keeps the exact eight-component reference; adaptive_factorized retains all components",
+    )
+    stopping.add_argument(
+        "--no-early-stop",
+        action="store_true",
+        help="run reached tests until a failure, exhaustion or budget; use when no compatible calibration exists",
+    )
     ck.set_defaults(fn=cmd_check)
+    ck.add_argument("--isolate", action="store_true", help="diagnose the first failed test of a catalog batch")
+    ck.add_argument(
+        "--isolation-budget",
+        type=float,
+        default=0.05,
+        help="extra live tokens for diagnosis, as a fraction of the suite (default: 0.05); "
+        "checked between model requests, so one request may overrun",
+    )
+    ck.add_argument("--isolation-output", help="write the diagnosis and every subset probe as JSON")
+    ck.add_argument("--check-evidence", help="save covered live observations for a later refresh of this exact app")
+    ck.add_argument("--serving-id", help="weights and serving-settings identifier; required with --check-evidence")
+
+    refresh = sub.add_parser("refresh", help="build and audit a versioned baseline of the final application")
+    refresh.add_argument("--history", required=True, help="the previous recording or an active baseline store")
+    refresh.add_argument("--store", required=True, help="directory for immutable generations and active.json")
+    refresh.add_argument("--generation", required=True, help="a unique generation name; reuse it with --resume")
+    refresh.add_argument("--source", help="final application's sut directory (default: traceeval/sut)")
+    refresh.add_argument("--backend", default="vllm", choices=["vllm", "llm"])
+    refresh.add_argument("--serving-id", required=True, help="identifier for the model weights and serving settings")
+    refresh.add_argument("--reps", type=int, default=3, help="odd repetitions of reached tests (default: 3)")
+    refresh.add_argument("--audit-sample", type=int, default=20, help="seeded sample of replayed tests (default: 20)")
+    refresh.add_argument("--audit-reps", type=int, default=2, help="fresh runs per sampled test (default: 2)")
+    refresh.add_argument("--seed", type=int, default=0)
+    refresh.add_argument(
+        "--budget",
+        type=float,
+        default=1.0,
+        help="cumulative live tokens / parent suite tokens; may be raised on resume",
+    )
+    refresh.add_argument("--max-calls", type=int, default=128, help="request limit per attempt, cached calls included")
+    refresh.add_argument("--resume", action="store_true", help="resume this generation with the same source and policy")
+    refresh.add_argument("--from-check", help="reuse covered observations with matching source and serving provenance")
+    refresh.add_argument(
+        "--full", action="store_true", help="record all tests fresh; allow at least --budget 4 for three repetitions"
+    )
+    refresh.set_defaults(fn=cmd_refresh)
 
     cv = sub.add_parser("coverage")
     cv.add_argument("--history", required=True, help="a recorded experiment, e.g. runs/gemma8")

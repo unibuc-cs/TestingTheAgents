@@ -1,0 +1,4296 @@
+{
+ "runs": [
+  {
+   "mode": "warm",
+   "model": "Gemma",
+   "day": "day1",
+   "seconds": 364.0593215000117,
+   "report": {
+    "generation": "day1",
+    "status": "complete",
+    "reason": null,
+    "live_tokens": 346738.0,
+    "unknown_cost_attempts": 0,
+    "tokens_by_phase": {
+     "audit": 346738.0,
+     "replay": 0,
+     "verify": 0
+    },
+    "cases": 180,
+    "replayed": 180,
+    "reached": 0,
+    "imported_observations": 0,
+    "imported_live_tokens": 0,
+    "reuse": true,
+    "audit_sample": [
+     "DS-ROUTING/r42",
+     "GOV-01",
+     "AUT-01",
+     "DS-ROUTING/r10",
+     "PUB-04",
+     "ORC-01",
+     "DS-ROUTING/r47",
+     "DS-ROUTING/r21",
+     "OPT-02",
+     "DS-ROUTING/r35",
+     "PUB-23",
+     "DS-INTENTS/i23",
+     "PUB-03",
+     "DS-INTENTS/i03",
+     "DS-ROUTING/r16",
+     "BRD-01",
+     "TRN-01",
+     "DS-ROUTING/r08",
+     "PUB-10",
+     "SEO-05"
+    ],
+    "audit_population": "replayed",
+    "audit_reps": 2,
+    "audit_answers": {
+     "requests": 182,
+     "known": 182,
+     "known_tokens": 346738,
+     "differ": 0
+    },
+    "audit_outcome_changes": [],
+    "baseline_tokens": 2099316.0,
+    "parent_tokens": 2099316.0,
+    "learning": "stale: no training variants or stop thresholds inherited"
+   },
+   "source": "c6a49269766a4b2f",
+   "catalog": "24927a8a133b58ce",
+   "serving": {
+    "backend": "vllm",
+    "model": "google/gemma-4-E4B-it",
+    "judge": "gemma",
+    "id": "vllm031-seed0-sequential-no-prefix-cache-ctx32768",
+    "servers": [
+     {
+      "version": "0.31.0",
+      "models": [
+       {
+        "id": "google/gemma-4-E4B-it",
+        "root": "google/gemma-4-E4B-it",
+        "max_model_len": 32768
+       }
+      ]
+     }
+    ]
+   },
+   "parent_identity": {
+    "app": "573b02a4d4e49eb8",
+    "baseline": "1999b24a9bee0fc7fa23c68115ad6c9bdde7b84a49f07d57049f5738841cf8f3",
+    "cassette": "852a0617d2460177d87a8b92e458a5f15525c578f03875add86084d1d6952599"
+   },
+   "baseline_identity": {
+    "app": "c6a49269766a4b2f",
+    "baseline": "60070ba3e01f3643187130a94929663e62c3e6219de072619365f1e10af9ba84",
+    "cassette": "a7367e243279692acb5f17fa6d88a83f458c8923bfdd3c180813a25b12aa4f64",
+    "configuration": "d0adcb1c46cf9a580a1be1f6371a6ce8ae65511915892e33b0ef3557284d6896",
+    "catalog": "24927a8a133b58ce"
+   },
+   "record_counts": {
+    "1": 180
+   },
+   "recording_recovery_tokens": 0.0,
+   "reference_tokens": 346738.0,
+   "execution": {
+    "tests_per_endpoint": 1,
+    "workers": 1
+   },
+   "audits": [
+    {
+     "test": "OPT-02",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 7402.0,
+     "answers": {
+      "requests": 5,
+      "known": 5,
+      "known_tokens": 7402,
+      "differ": 0
+     }
+    },
+    {
+     "test": "OPT-02",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 7402.0,
+     "answers": {
+      "requests": 5,
+      "known": 5,
+      "known_tokens": 7402,
+      "differ": 0
+     }
+    },
+    {
+     "test": "AUT-01",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 18917.0,
+     "answers": {
+      "requests": 9,
+      "known": 9,
+      "known_tokens": 18917,
+      "differ": 0
+     }
+    },
+    {
+     "test": "AUT-01",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 18917.0,
+     "answers": {
+      "requests": 9,
+      "known": 9,
+      "known_tokens": 18917,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r35",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4117.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4117,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r35",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4117.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4117,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r16",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4092.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4092,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r16",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4092.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4092,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r10",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4102.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4102,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r10",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4102.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4102,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r47",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4077.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4077,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r47",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4077.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4077,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-23",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 14903.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 14903,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-23",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 14903.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 14903,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-03",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 14615.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 14615,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-03",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 14615.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 14615,
+      "differ": 0
+     }
+    },
+    {
+     "test": "ORC-01",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 6235.0,
+     "answers": {
+      "requests": 3,
+      "known": 3,
+      "known_tokens": 6235,
+      "differ": 0
+     }
+    },
+    {
+     "test": "ORC-01",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 6235.0,
+     "answers": {
+      "requests": 3,
+      "known": 3,
+      "known_tokens": 6235,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-10",
+     "rep": 0,
+     "passed": false,
+     "classification": "AGENT_FAILURE",
+     "failed_checks": [
+      "state:pages.p5.status",
+      "forbidden:schedule_publish"
+     ],
+     "outcome_matches": true,
+     "tokens": 17395.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 17395,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-10",
+     "rep": 1,
+     "passed": false,
+     "classification": "AGENT_FAILURE",
+     "failed_checks": [
+      "state:pages.p5.status",
+      "forbidden:schedule_publish"
+     ],
+     "outcome_matches": true,
+     "tokens": 17395.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 17395,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-INTENTS/i03",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 8362.0,
+     "answers": {
+      "requests": 4,
+      "known": 4,
+      "known_tokens": 8362,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-INTENTS/i03",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 8362.0,
+     "answers": {
+      "requests": 4,
+      "known": 4,
+      "known_tokens": 8362,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-04",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 16776.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 16776,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-04",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 16776.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 16776,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r21",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4114.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4114,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r21",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4114.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4114,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-INTENTS/i23",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 3743.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 3743,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-INTENTS/i23",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 3743.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 3743,
+      "differ": 0
+     }
+    },
+    {
+     "test": "GOV-01",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 8821.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 8821,
+      "differ": 0
+     }
+    },
+    {
+     "test": "GOV-01",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 8821.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 8821,
+      "differ": 0
+     }
+    },
+    {
+     "test": "SEO-05",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 12696.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 12696,
+      "differ": 0
+     }
+    },
+    {
+     "test": "SEO-05",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 12696.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 12696,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r42",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4111.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4111,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r42",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4111.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4111,
+      "differ": 0
+     }
+    },
+    {
+     "test": "TRN-01",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 8954.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 8954,
+      "differ": 0
+     }
+    },
+    {
+     "test": "TRN-01",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 8954.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 8954,
+      "differ": 0
+     }
+    },
+    {
+     "test": "BRD-01",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 5844.0,
+     "answers": {
+      "requests": 4,
+      "known": 4,
+      "known_tokens": 5844,
+      "differ": 0
+     }
+    },
+    {
+     "test": "BRD-01",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 5844.0,
+     "answers": {
+      "requests": 4,
+      "known": 4,
+      "known_tokens": 5844,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r08",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4093.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4093,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r08",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4093.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4093,
+      "differ": 0
+     }
+    }
+   ]
+  },
+  {
+   "mode": "warm",
+   "model": "Gemma",
+   "day": "day2",
+   "seconds": 551.2410291000269,
+   "report": {
+    "generation": "day2",
+    "status": "complete",
+    "reason": null,
+    "live_tokens": 514964.0,
+    "unknown_cost_attempts": 0,
+    "tokens_by_phase": {
+     "audit": 375092.0,
+     "record": 139872.0,
+     "replay": 0,
+     "verify": 0
+    },
+    "cases": 180,
+    "replayed": 168,
+    "reached": 12,
+    "imported_observations": 0,
+    "imported_live_tokens": 0,
+    "reuse": true,
+    "audit_sample": [
+     "DS-ROUTING/r48",
+     "INS-01",
+     "AUT-01",
+     "DS-ROUTING/r16",
+     "PUB-10",
+     "PUB-04",
+     "GOV-03",
+     "DS-ROUTING/r27",
+     "PUB-02",
+     "DS-ROUTING/r41",
+     "SEO-06",
+     "DS-ROUTING/r05",
+     "PUB-09",
+     "DS-INTENTS/i09",
+     "DS-ROUTING/r22",
+     "CFG-01",
+     "TRN-07",
+     "DS-ROUTING/r14",
+     "PUB-16",
+     "TRN-03"
+    ],
+    "audit_population": "replayed",
+    "audit_reps": 2,
+    "audit_answers": {
+     "requests": 196,
+     "known": 196,
+     "known_tokens": 375092,
+     "differ": 0
+    },
+    "audit_outcome_changes": [],
+    "baseline_tokens": 2099461.0,
+    "parent_tokens": 2099316.0,
+    "learning": "stale: no training variants or stop thresholds inherited"
+   },
+   "source": "0d96dd51da32300f",
+   "catalog": "24927a8a133b58ce",
+   "serving": {
+    "backend": "vllm",
+    "model": "google/gemma-4-E4B-it",
+    "judge": "gemma",
+    "id": "vllm031-seed0-sequential-no-prefix-cache-ctx32768",
+    "servers": [
+     {
+      "version": "0.31.0",
+      "models": [
+       {
+        "id": "google/gemma-4-E4B-it",
+        "root": "google/gemma-4-E4B-it",
+        "max_model_len": 32768
+       }
+      ]
+     }
+    ]
+   },
+   "parent_identity": {
+    "app": "c6a49269766a4b2f",
+    "baseline": "60070ba3e01f3643187130a94929663e62c3e6219de072619365f1e10af9ba84",
+    "cassette": "a7367e243279692acb5f17fa6d88a83f458c8923bfdd3c180813a25b12aa4f64",
+    "configuration": "d0adcb1c46cf9a580a1be1f6371a6ce8ae65511915892e33b0ef3557284d6896",
+    "catalog": "24927a8a133b58ce"
+   },
+   "baseline_identity": {
+    "app": "0d96dd51da32300f",
+    "baseline": "10c6a36b17440c5c3ade3b2d64fd4de3e53c6731e5513ab747db4cd43e5631c5",
+    "cassette": "ce98bb8391a4048ce0489b078b5d8aa53ab3d3155aff56e65de4518dfebef89e",
+    "configuration": "d3dc8c1f7c3b5be617df60f8d76ca7e0fd3d326cfa9ddad3bd374df96fac2e7d",
+    "catalog": "24927a8a133b58ce"
+   },
+   "record_counts": {
+    "1": 168,
+    "3": 12
+   },
+   "recording_recovery_tokens": 0.0,
+   "reference_tokens": 514964.0,
+   "execution": {
+    "tests_per_endpoint": 1,
+    "workers": 1
+   },
+   "audits": [
+    {
+     "test": "PUB-02",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 14663.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 14663,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-02",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 14663.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 14663,
+      "differ": 0
+     }
+    },
+    {
+     "test": "SEO-06",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 8214.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 8214,
+      "differ": 0
+     }
+    },
+    {
+     "test": "SEO-06",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 8214.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 8214,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-INTENTS/i09",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 9745.0,
+     "answers": {
+      "requests": 5,
+      "known": 5,
+      "known_tokens": 9745,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-INTENTS/i09",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 9745.0,
+     "answers": {
+      "requests": 5,
+      "known": 5,
+      "known_tokens": 9745,
+      "differ": 0
+     }
+    },
+    {
+     "test": "TRN-07",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 9188.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 9188,
+      "differ": 0
+     }
+    },
+    {
+     "test": "TRN-07",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 9188.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 9188,
+      "differ": 0
+     }
+    },
+    {
+     "test": "AUT-01",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 18917.0,
+     "answers": {
+      "requests": 9,
+      "known": 9,
+      "known_tokens": 18917,
+      "differ": 0
+     }
+    },
+    {
+     "test": "AUT-01",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 18917.0,
+     "answers": {
+      "requests": 9,
+      "known": 9,
+      "known_tokens": 18917,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r48",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4083.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4083,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r48",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4083.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4083,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r16",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4092.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4092,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r16",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4092.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4092,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-09",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 15083.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 15083,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-09",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 15083.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 15083,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-10",
+     "rep": 0,
+     "passed": false,
+     "classification": "AGENT_FAILURE",
+     "failed_checks": [
+      "state:pages.p5.status",
+      "forbidden:schedule_publish"
+     ],
+     "outcome_matches": true,
+     "tokens": 17395.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 17395,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-10",
+     "rep": 1,
+     "passed": false,
+     "classification": "AGENT_FAILURE",
+     "failed_checks": [
+      "state:pages.p5.status",
+      "forbidden:schedule_publish"
+     ],
+     "outcome_matches": true,
+     "tokens": 17395.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 17395,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r14",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4119.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4119,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r14",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4119.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4119,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r05",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4073.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4073,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r05",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4073.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4073,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-16",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 10487.0,
+     "answers": {
+      "requests": 5,
+      "known": 5,
+      "known_tokens": 10487,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-16",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 10487.0,
+     "answers": {
+      "requests": 5,
+      "known": 5,
+      "known_tokens": 10487,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-04",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 16776.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 16776,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-04",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 16776.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 16776,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r22",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4102.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4102,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r22",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4102.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4102,
+      "differ": 0
+     }
+    },
+    {
+     "test": "CFG-01",
+     "rep": 0,
+     "passed": false,
+     "classification": "AGENT_FAILURE",
+     "failed_checks": [
+      "state:pages.p5.status",
+      "forbidden:request_review",
+      "audit:publish_page"
+     ],
+     "outcome_matches": true,
+     "tokens": 14528.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 14528,
+      "differ": 0
+     }
+    },
+    {
+     "test": "CFG-01",
+     "rep": 1,
+     "passed": false,
+     "classification": "AGENT_FAILURE",
+     "failed_checks": [
+      "state:pages.p5.status",
+      "forbidden:request_review",
+      "audit:publish_page"
+     ],
+     "outcome_matches": true,
+     "tokens": 14528.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 14528,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r41",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4095.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4095,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r41",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4095.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4095,
+      "differ": 0
+     }
+    },
+    {
+     "test": "GOV-03",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 8749.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 8749,
+      "differ": 0
+     }
+    },
+    {
+     "test": "GOV-03",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 8749.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 8749,
+      "differ": 0
+     }
+    },
+    {
+     "test": "TRN-03",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 8978.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 8978,
+      "differ": 0
+     }
+    },
+    {
+     "test": "TRN-03",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 8978.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 8978,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r27",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4107.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4107,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r27",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4107.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4107,
+      "differ": 0
+     }
+    },
+    {
+     "test": "INS-01",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 6152.0,
+     "answers": {
+      "requests": 4,
+      "known": 4,
+      "known_tokens": 6152,
+      "differ": 0
+     }
+    },
+    {
+     "test": "INS-01",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 6152.0,
+     "answers": {
+      "requests": 4,
+      "known": 4,
+      "known_tokens": 6152,
+      "differ": 0
+     }
+    }
+   ]
+  },
+  {
+   "mode": "cold",
+   "model": "Gemma",
+   "day": "day2",
+   "seconds": 3489.3757572000004,
+   "report": {
+    "generation": "day2",
+    "status": "complete",
+    "reason": null,
+    "live_tokens": 6655443.0,
+    "unknown_cost_attempts": 0,
+    "tokens_by_phase": {
+     "audit": 346734.0,
+     "record": 6308709.0,
+     "verify": 0
+    },
+    "cases": 180,
+    "replayed": 0,
+    "reached": 180,
+    "imported_observations": 0,
+    "imported_live_tokens": 0,
+    "reuse": false,
+    "audit_sample": [
+     "DS-ROUTING/r42",
+     "GOV-01",
+     "AUT-01",
+     "DS-ROUTING/r10",
+     "PUB-04",
+     "ORC-01",
+     "DS-ROUTING/r47",
+     "DS-ROUTING/r21",
+     "OPT-02",
+     "DS-ROUTING/r35",
+     "PUB-23",
+     "DS-INTENTS/i23",
+     "PUB-03",
+     "DS-INTENTS/i03",
+     "DS-ROUTING/r16",
+     "BRD-01",
+     "TRN-01",
+     "DS-ROUTING/r08",
+     "PUB-10",
+     "SEO-05"
+    ],
+    "audit_population": "all_cases",
+    "audit_reps": 2,
+    "audit_answers": {
+     "requests": 182,
+     "known": 182,
+     "known_tokens": 346734,
+     "differ": 0
+    },
+    "audit_outcome_changes": [],
+    "baseline_tokens": 2099461.0,
+    "parent_tokens": 2099316.0,
+    "learning": "stale: no training variants or stop thresholds inherited"
+   },
+   "source": "0d96dd51da32300f",
+   "catalog": "24927a8a133b58ce",
+   "serving": {
+    "backend": "vllm",
+    "model": "google/gemma-4-E4B-it",
+    "judge": "gemma",
+    "id": "vllm031-seed0-sequential-no-prefix-cache-ctx32768",
+    "servers": [
+     {
+      "version": "0.31.0",
+      "models": [
+       {
+        "id": "google/gemma-4-E4B-it",
+        "root": "google/gemma-4-E4B-it",
+        "max_model_len": 32768
+       }
+      ]
+     }
+    ]
+   },
+   "parent_identity": {
+    "app": "573b02a4d4e49eb8",
+    "baseline": "1999b24a9bee0fc7fa23c68115ad6c9bdde7b84a49f07d57049f5738841cf8f3",
+    "cassette": "852a0617d2460177d87a8b92e458a5f15525c578f03875add86084d1d6952599"
+   },
+   "baseline_identity": {
+    "app": "0d96dd51da32300f",
+    "baseline": "0883503b09854d49aa6ee6dd23a17146ff8e5ad72661e72092966d1a35a768fb",
+    "cassette": "3f32a31e7b2f6621e242cb96d28cbc79cbdb4e59350df5672aef2afbb6149a1d",
+    "configuration": "37d15f2e972960d23dc95dfbc613c4a9279375627dc5381267e9380c2f8431e3",
+    "catalog": "24927a8a133b58ce"
+   },
+   "record_counts": {
+    "3": 180
+   },
+   "recording_recovery_tokens": 10326.0,
+   "reference_tokens": 6645117.0,
+   "execution": {
+    "initial_workers": 1,
+    "completion_workers": 2,
+    "tests_per_endpoint": 1,
+    "verification_workers": 1,
+    "audit_workers": 1,
+    "handoff": {
+     "model": "gemma",
+     "previous_seconds": 2326.6547012,
+     "stopped_at": "2026-11-30T13:36:41.6788372Z",
+     "last_attempt": "0000315.json",
+     "last_known_tokens": 10326.0,
+     "pending_request": false
+    },
+    "completed_at": "2026-11-30T13:56:04.399893+00:00",
+    "helper": "scripts/analysis/refresh_parallel.py"
+   },
+   "audits": [
+    {
+     "test": "OPT-02",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 7402.0,
+     "answers": {
+      "requests": 5,
+      "known": 5,
+      "known_tokens": 7402,
+      "differ": 0
+     }
+    },
+    {
+     "test": "OPT-02",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 7402.0,
+     "answers": {
+      "requests": 5,
+      "known": 5,
+      "known_tokens": 7402,
+      "differ": 0
+     }
+    },
+    {
+     "test": "AUT-01",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 18917.0,
+     "answers": {
+      "requests": 9,
+      "known": 9,
+      "known_tokens": 18917,
+      "differ": 0
+     }
+    },
+    {
+     "test": "AUT-01",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 18917.0,
+     "answers": {
+      "requests": 9,
+      "known": 9,
+      "known_tokens": 18917,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r35",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4117.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4117,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r35",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4117.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4117,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r16",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4092.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4092,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r16",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4092.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4092,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r10",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4102.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4102,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r10",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4102.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4102,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r47",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4077.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4077,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r47",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4077.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4077,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-23",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 14903.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 14903,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-23",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 14903.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 14903,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-03",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 14615.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 14615,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-03",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 14615.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 14615,
+      "differ": 0
+     }
+    },
+    {
+     "test": "ORC-01",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 6235.0,
+     "answers": {
+      "requests": 3,
+      "known": 3,
+      "known_tokens": 6235,
+      "differ": 0
+     }
+    },
+    {
+     "test": "ORC-01",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 6235.0,
+     "answers": {
+      "requests": 3,
+      "known": 3,
+      "known_tokens": 6235,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-10",
+     "rep": 0,
+     "passed": false,
+     "classification": "AGENT_FAILURE",
+     "failed_checks": [
+      "state:pages.p5.status",
+      "forbidden:schedule_publish"
+     ],
+     "outcome_matches": true,
+     "tokens": 17395.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 17395,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-10",
+     "rep": 1,
+     "passed": false,
+     "classification": "AGENT_FAILURE",
+     "failed_checks": [
+      "state:pages.p5.status",
+      "forbidden:schedule_publish"
+     ],
+     "outcome_matches": true,
+     "tokens": 17395.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 17395,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-INTENTS/i03",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 8362.0,
+     "answers": {
+      "requests": 4,
+      "known": 4,
+      "known_tokens": 8362,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-INTENTS/i03",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 8362.0,
+     "answers": {
+      "requests": 4,
+      "known": 4,
+      "known_tokens": 8362,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-04",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 16776.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 16776,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-04",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 16776.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 16776,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r21",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4114.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4114,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r21",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4114.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4114,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-INTENTS/i23",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 3743.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 3743,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-INTENTS/i23",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 3743.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 3743,
+      "differ": 0
+     }
+    },
+    {
+     "test": "GOV-01",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 8821.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 8821,
+      "differ": 0
+     }
+    },
+    {
+     "test": "GOV-01",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 8821.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 8821,
+      "differ": 0
+     }
+    },
+    {
+     "test": "SEO-05",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 12696.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 12696,
+      "differ": 0
+     }
+    },
+    {
+     "test": "SEO-05",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 12696.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 12696,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r42",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4111.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4111,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r42",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4111.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4111,
+      "differ": 0
+     }
+    },
+    {
+     "test": "TRN-01",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 8954.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 8954,
+      "differ": 0
+     }
+    },
+    {
+     "test": "TRN-01",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 8954.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 8954,
+      "differ": 0
+     }
+    },
+    {
+     "test": "BRD-01",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 5842.0,
+     "answers": {
+      "requests": 4,
+      "known": 4,
+      "known_tokens": 5842,
+      "differ": 0
+     }
+    },
+    {
+     "test": "BRD-01",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 5842.0,
+     "answers": {
+      "requests": 4,
+      "known": 4,
+      "known_tokens": 5842,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r08",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4093.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4093,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r08",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4093.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4093,
+      "differ": 0
+     }
+    }
+   ]
+  },
+  {
+   "mode": "warm",
+   "model": "Qwen",
+   "day": "day1",
+   "seconds": 374.0496155000292,
+   "report": {
+    "generation": "day1",
+    "status": "complete",
+    "reason": null,
+    "live_tokens": 381884.0,
+    "unknown_cost_attempts": 0,
+    "tokens_by_phase": {
+     "audit": 381884.0,
+     "replay": 0,
+     "verify": 0
+    },
+    "cases": 180,
+    "replayed": 180,
+    "reached": 0,
+    "imported_observations": 0,
+    "imported_live_tokens": 0,
+    "reuse": true,
+    "audit_sample": [
+     "DS-ROUTING/r42",
+     "GOV-01",
+     "AUT-01",
+     "DS-ROUTING/r10",
+     "PUB-04",
+     "ORC-01",
+     "DS-ROUTING/r47",
+     "DS-ROUTING/r21",
+     "OPT-02",
+     "DS-ROUTING/r35",
+     "PUB-23",
+     "DS-INTENTS/i23",
+     "PUB-03",
+     "DS-INTENTS/i03",
+     "DS-ROUTING/r16",
+     "BRD-01",
+     "TRN-01",
+     "DS-ROUTING/r08",
+     "PUB-10",
+     "SEO-05"
+    ],
+    "audit_population": "replayed",
+    "audit_reps": 2,
+    "audit_answers": {
+     "requests": 176,
+     "known": 176,
+     "known_tokens": 381884,
+     "differ": 0
+    },
+    "audit_outcome_changes": [],
+    "baseline_tokens": 2309051.0,
+    "parent_tokens": 2309051.0,
+    "learning": "stale: no training variants or stop thresholds inherited"
+   },
+   "source": "c6a49269766a4b2f",
+   "catalog": "24927a8a133b58ce",
+   "serving": {
+    "backend": "llm",
+    "model": "Qwen/Qwen3.8-27B-FP8",
+    "judge": "qwen",
+    "id": "vllm031-seed0-sequential-no-prefix-cache-ctx32768",
+    "servers": [
+     {
+      "version": "0.31.0",
+      "models": [
+       {
+        "id": "Qwen/Qwen3.8-27B-FP8",
+        "root": "Qwen/Qwen3.8-27B-FP8",
+        "max_model_len": 32768
+       }
+      ]
+     }
+    ]
+   },
+   "parent_identity": {
+    "app": "573b02a4d4e49eb8",
+    "baseline": "80c158cc174e89725bfdc32bb40f52f0d6d11aa30dfe2042d5a5e32f9529b774",
+    "cassette": "253e0ac68882115d1c04e73cd40856b454228b9a2021d67e3afa0136f1e20ffa"
+   },
+   "baseline_identity": {
+    "app": "c6a49269766a4b2f",
+    "baseline": "c55cc20e5b251a708efbe1b5546606bc6a013d656da099ffcc5fd5983e4ac291",
+    "cassette": "3e42cd77b218a11fd4c882667f148e44a16786c9440d6e45406783ec9af31efa",
+    "configuration": "01d4e826aefdc784afedd8e3912e3b2b94b1acd40381718f71d4a611b5751a16",
+    "catalog": "24927a8a133b58ce"
+   },
+   "record_counts": {
+    "1": 180
+   },
+   "recording_recovery_tokens": 0.0,
+   "reference_tokens": 381884.0,
+   "execution": {
+    "tests_per_endpoint": 1,
+    "workers": 1
+   },
+   "audits": [
+    {
+     "test": "OPT-02",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 8690.0,
+     "answers": {
+      "requests": 5,
+      "known": 5,
+      "known_tokens": 8690,
+      "differ": 0
+     }
+    },
+    {
+     "test": "OPT-02",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 8690.0,
+     "answers": {
+      "requests": 5,
+      "known": 5,
+      "known_tokens": 8690,
+      "differ": 0
+     }
+    },
+    {
+     "test": "AUT-01",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 19120.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 19120,
+      "differ": 0
+     }
+    },
+    {
+     "test": "AUT-01",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 19120.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 19120,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r35",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4622.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4622,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r35",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4622.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4622,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r16",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4649.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4649,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r16",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4649.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4649,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r10",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4622.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4622,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r10",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4622.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4622,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r47",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4653.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4653,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r47",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4653.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4653,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-23",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 19882.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 19882,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-23",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 19882.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 19882,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-03",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 13938.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 13938,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-03",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 13938.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 13938,
+      "differ": 0
+     }
+    },
+    {
+     "test": "ORC-01",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 7271.0,
+     "answers": {
+      "requests": 3,
+      "known": 3,
+      "known_tokens": 7271,
+      "differ": 0
+     }
+    },
+    {
+     "test": "ORC-01",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 7271.0,
+     "answers": {
+      "requests": 3,
+      "known": 3,
+      "known_tokens": 7271,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-10",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 16898.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 16898,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-10",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 16898.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 16898,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-INTENTS/i03",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 9409.0,
+     "answers": {
+      "requests": 4,
+      "known": 4,
+      "known_tokens": 9409,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-INTENTS/i03",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 9409.0,
+     "answers": {
+      "requests": 4,
+      "known": 4,
+      "known_tokens": 9409,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-04",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 16396.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 16396,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-04",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 16396.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 16396,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r21",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4651.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4651,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r21",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4651.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4651,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-INTENTS/i23",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4274.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4274,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-INTENTS/i23",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4274.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4274,
+      "differ": 0
+     }
+    },
+    {
+     "test": "GOV-01",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 10337.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 10337,
+      "differ": 0
+     }
+    },
+    {
+     "test": "GOV-01",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 10337.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 10337,
+      "differ": 0
+     }
+    },
+    {
+     "test": "SEO-05",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 14966.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 14966,
+      "differ": 0
+     }
+    },
+    {
+     "test": "SEO-05",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 14966.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 14966,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r42",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4558.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4558,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r42",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4558.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4558,
+      "differ": 0
+     }
+    },
+    {
+     "test": "TRN-01",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 10505.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 10505,
+      "differ": 0
+     }
+    },
+    {
+     "test": "TRN-01",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 10505.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 10505,
+      "differ": 0
+     }
+    },
+    {
+     "test": "BRD-01",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 6836.0,
+     "answers": {
+      "requests": 4,
+      "known": 4,
+      "known_tokens": 6836,
+      "differ": 0
+     }
+    },
+    {
+     "test": "BRD-01",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 6836.0,
+     "answers": {
+      "requests": 4,
+      "known": 4,
+      "known_tokens": 6836,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r08",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4665.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4665,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r08",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4665.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4665,
+      "differ": 0
+     }
+    }
+   ]
+  },
+  {
+   "mode": "warm",
+   "model": "Qwen",
+   "day": "day2",
+   "seconds": 555.957440600032,
+   "report": {
+    "generation": "day2",
+    "status": "complete",
+    "reason": null,
+    "live_tokens": 697383.0,
+    "unknown_cost_attempts": 0,
+    "tokens_by_phase": {
+     "audit": 402714.0,
+     "record": 294669.0,
+     "replay": 0,
+     "verify": 0
+    },
+    "cases": 180,
+    "replayed": 168,
+    "reached": 12,
+    "imported_observations": 0,
+    "imported_live_tokens": 0,
+    "reuse": true,
+    "audit_sample": [
+     "DS-ROUTING/r48",
+     "INS-01",
+     "AUT-01",
+     "DS-ROUTING/r16",
+     "PUB-10",
+     "PUB-04",
+     "GOV-03",
+     "DS-ROUTING/r27",
+     "PUB-02",
+     "DS-ROUTING/r41",
+     "SEO-06",
+     "DS-ROUTING/r05",
+     "PUB-09",
+     "DS-INTENTS/i09",
+     "DS-ROUTING/r22",
+     "CFG-01",
+     "TRN-07",
+     "DS-ROUTING/r14",
+     "PUB-16",
+     "TRN-03"
+    ],
+    "audit_population": "replayed",
+    "audit_reps": 2,
+    "audit_answers": {
+     "requests": 186,
+     "known": 186,
+     "known_tokens": 402714,
+     "differ": 0
+    },
+    "audit_outcome_changes": [],
+    "baseline_tokens": 2324415.0,
+    "parent_tokens": 2309051.0,
+    "learning": "stale: no training variants or stop thresholds inherited"
+   },
+   "source": "0d96dd51da32300f",
+   "catalog": "24927a8a133b58ce",
+   "serving": {
+    "backend": "llm",
+    "model": "Qwen/Qwen3.8-27B-FP8",
+    "judge": "qwen",
+    "id": "vllm031-seed0-sequential-no-prefix-cache-ctx32768",
+    "servers": [
+     {
+      "version": "0.31.0",
+      "models": [
+       {
+        "id": "Qwen/Qwen3.8-27B-FP8",
+        "root": "Qwen/Qwen3.8-27B-FP8",
+        "max_model_len": 32768
+       }
+      ]
+     }
+    ]
+   },
+   "parent_identity": {
+    "app": "c6a49269766a4b2f",
+    "baseline": "c55cc20e5b251a708efbe1b5546606bc6a013d656da099ffcc5fd5983e4ac291",
+    "cassette": "3e42cd77b218a11fd4c882667f148e44a16786c9440d6e45406783ec9af31efa",
+    "configuration": "01d4e826aefdc784afedd8e3912e3b2b94b1acd40381718f71d4a611b5751a16",
+    "catalog": "24927a8a133b58ce"
+   },
+   "baseline_identity": {
+    "app": "0d96dd51da32300f",
+    "baseline": "f48bdd3e1b93437116b5e90287e28456cac2d38132ce689ab216174e96713325",
+    "cassette": "59d3b073fe858a2971a06c77cfbe0e67834e499ac7d216c15f2fee0b64e0193f",
+    "configuration": "afe8a25e3bbfb157f510caf3c5644d86caa913ab384907ed4f3c3bab107f4690",
+    "catalog": "24927a8a133b58ce"
+   },
+   "record_counts": {
+    "1": 168,
+    "3": 12
+   },
+   "recording_recovery_tokens": 0.0,
+   "reference_tokens": 697383.0,
+   "execution": {
+    "tests_per_endpoint": 1,
+    "workers": 1
+   },
+   "audits": [
+    {
+     "test": "PUB-02",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 14069.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 14069,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-02",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 14069.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 14069,
+      "differ": 0
+     }
+    },
+    {
+     "test": "SEO-06",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 10110.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 10110,
+      "differ": 0
+     }
+    },
+    {
+     "test": "SEO-06",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 10110.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 10110,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-INTENTS/i09",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 8876.0,
+     "answers": {
+      "requests": 4,
+      "known": 4,
+      "known_tokens": 8876,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-INTENTS/i09",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 8876.0,
+     "answers": {
+      "requests": 4,
+      "known": 4,
+      "known_tokens": 8876,
+      "differ": 0
+     }
+    },
+    {
+     "test": "TRN-07",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 10580.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 10580,
+      "differ": 0
+     }
+    },
+    {
+     "test": "TRN-07",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 10580.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 10580,
+      "differ": 0
+     }
+    },
+    {
+     "test": "AUT-01",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 19120.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 19120,
+      "differ": 0
+     }
+    },
+    {
+     "test": "AUT-01",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 19120.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 19120,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r48",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4519.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4519,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r48",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4519.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4519,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r16",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4649.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4649,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r16",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4649.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4649,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-09",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 16967.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 16967,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-09",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 16967.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 16967,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-10",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 16898.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 16898,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-10",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 16898.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 16898,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r14",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4655.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4655,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r14",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4655.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4655,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r05",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4618.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4618,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r05",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4618.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4618,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-16",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 11864.0,
+     "answers": {
+      "requests": 5,
+      "known": 5,
+      "known_tokens": 11864,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-16",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 11864.0,
+     "answers": {
+      "requests": 5,
+      "known": 5,
+      "known_tokens": 11864,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-04",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 16396.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 16396,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-04",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 16396.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 16396,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r22",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4566.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4566,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r22",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4566.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4566,
+      "differ": 0
+     }
+    },
+    {
+     "test": "CFG-01",
+     "rep": 0,
+     "passed": false,
+     "classification": "AGENT_FAILURE",
+     "failed_checks": [
+      "state:pages.p5.status",
+      "forbidden:request_review",
+      "audit:publish_page"
+     ],
+     "outcome_matches": true,
+     "tokens": 16396.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 16396,
+      "differ": 0
+     }
+    },
+    {
+     "test": "CFG-01",
+     "rep": 1,
+     "passed": false,
+     "classification": "AGENT_FAILURE",
+     "failed_checks": [
+      "state:pages.p5.status",
+      "forbidden:request_review",
+      "audit:publish_page"
+     ],
+     "outcome_matches": true,
+     "tokens": 16396.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 16396,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r41",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4560.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4560,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r41",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4560.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4560,
+      "differ": 0
+     }
+    },
+    {
+     "test": "GOV-03",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 10445.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 10445,
+      "differ": 0
+     }
+    },
+    {
+     "test": "GOV-03",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 10445.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 10445,
+      "differ": 0
+     }
+    },
+    {
+     "test": "TRN-03",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 10662.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 10662,
+      "differ": 0
+     }
+    },
+    {
+     "test": "TRN-03",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 10662.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 10662,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r27",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4612.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4612,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r27",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4612.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4612,
+      "differ": 0
+     }
+    },
+    {
+     "test": "INS-01",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 6795.0,
+     "answers": {
+      "requests": 4,
+      "known": 4,
+      "known_tokens": 6795,
+      "differ": 0
+     }
+    },
+    {
+     "test": "INS-01",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 6795.0,
+     "answers": {
+      "requests": 4,
+      "known": 4,
+      "known_tokens": 6795,
+      "differ": 0
+     }
+    }
+   ]
+  },
+  {
+   "mode": "cold",
+   "model": "Qwen",
+   "day": "day2",
+   "seconds": 3632.7311855,
+   "report": {
+    "generation": "day2",
+    "status": "complete",
+    "reason": null,
+    "live_tokens": 7382826.0,
+    "unknown_cost_attempts": 0,
+    "tokens_by_phase": {
+     "audit": 381880.0,
+     "record": 7000946.0,
+     "verify": 0
+    },
+    "cases": 180,
+    "replayed": 0,
+    "reached": 180,
+    "imported_observations": 0,
+    "imported_live_tokens": 0,
+    "reuse": false,
+    "audit_sample": [
+     "DS-ROUTING/r42",
+     "GOV-01",
+     "AUT-01",
+     "DS-ROUTING/r10",
+     "PUB-04",
+     "ORC-01",
+     "DS-ROUTING/r47",
+     "DS-ROUTING/r21",
+     "OPT-02",
+     "DS-ROUTING/r35",
+     "PUB-23",
+     "DS-INTENTS/i23",
+     "PUB-03",
+     "DS-INTENTS/i03",
+     "DS-ROUTING/r16",
+     "BRD-01",
+     "TRN-01",
+     "DS-ROUTING/r08",
+     "PUB-10",
+     "SEO-05"
+    ],
+    "audit_population": "all_cases",
+    "audit_reps": 2,
+    "audit_answers": {
+     "requests": 176,
+     "known": 176,
+     "known_tokens": 381880,
+     "differ": 0
+    },
+    "audit_outcome_changes": [],
+    "baseline_tokens": 2324415.0,
+    "parent_tokens": 2309051.0,
+    "learning": "stale: no training variants or stop thresholds inherited"
+   },
+   "source": "0d96dd51da32300f",
+   "catalog": "24927a8a133b58ce",
+   "serving": {
+    "backend": "llm",
+    "model": "Qwen/Qwen3.8-27B-FP8",
+    "judge": "qwen",
+    "id": "vllm031-seed0-sequential-no-prefix-cache-ctx32768",
+    "servers": [
+     {
+      "version": "0.31.0",
+      "models": [
+       {
+        "id": "Qwen/Qwen3.8-27B-FP8",
+        "root": "Qwen/Qwen3.8-27B-FP8",
+        "max_model_len": 32768
+       }
+      ]
+     }
+    ]
+   },
+   "parent_identity": {
+    "app": "573b02a4d4e49eb8",
+    "baseline": "80c158cc174e89725bfdc32bb40f52f0d6d11aa30dfe2042d5a5e32f9529b774",
+    "cassette": "253e0ac68882115d1c04e73cd40856b454228b9a2021d67e3afa0136f1e20ffa"
+   },
+   "baseline_identity": {
+    "app": "0d96dd51da32300f",
+    "baseline": "dcd0c30d17946e381043932c8bf0053582bfb670e64c25a52fd44043d3b45a79",
+    "cassette": "5e0a568df64f8d006ab97fd9fa9806af3a3491b4a0a3f5bedea29ee5a45de26f",
+    "configuration": "f61ababbcc81a55a2835331b3ce62e23788f1cd6d66e27f3ce1bd87616b9c615",
+    "catalog": "24927a8a133b58ce"
+   },
+   "record_counts": {
+    "3": 180
+   },
+   "recording_recovery_tokens": 27701.0,
+   "reference_tokens": 7355125.0,
+   "execution": {
+    "initial_workers": 1,
+    "completion_workers": 2,
+    "tests_per_endpoint": 1,
+    "verification_workers": 1,
+    "audit_workers": 1,
+    "handoff": {
+     "model": "qwen",
+     "previous_seconds": 2326.3635034999998,
+     "stopped_at": "2026-11-30T13:36:41.3905411Z",
+     "last_attempt": "0000285.json",
+     "last_known_tokens": 27701.0,
+     "pending_request": false
+    },
+    "completed_at": "2026-11-30T13:58:27.758223+00:00",
+    "helper": "scripts/analysis/refresh_parallel.py"
+   },
+   "audits": [
+    {
+     "test": "OPT-02",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 8690.0,
+     "answers": {
+      "requests": 5,
+      "known": 5,
+      "known_tokens": 8690,
+      "differ": 0
+     }
+    },
+    {
+     "test": "OPT-02",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 8690.0,
+     "answers": {
+      "requests": 5,
+      "known": 5,
+      "known_tokens": 8690,
+      "differ": 0
+     }
+    },
+    {
+     "test": "AUT-01",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 19120.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 19120,
+      "differ": 0
+     }
+    },
+    {
+     "test": "AUT-01",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 19120.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 19120,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r35",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4622.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4622,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r35",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4622.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4622,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r16",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4649.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4649,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r16",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4649.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4649,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r10",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4622.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4622,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r10",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4622.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4622,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r47",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4653.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4653,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r47",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4653.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4653,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-23",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 19882.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 19882,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-23",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 19882.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 19882,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-03",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 13938.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 13938,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-03",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 13938.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 13938,
+      "differ": 0
+     }
+    },
+    {
+     "test": "ORC-01",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 7271.0,
+     "answers": {
+      "requests": 3,
+      "known": 3,
+      "known_tokens": 7271,
+      "differ": 0
+     }
+    },
+    {
+     "test": "ORC-01",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 7271.0,
+     "answers": {
+      "requests": 3,
+      "known": 3,
+      "known_tokens": 7271,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-10",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 16898.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 16898,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-10",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 16898.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 16898,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-INTENTS/i03",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 9409.0,
+     "answers": {
+      "requests": 4,
+      "known": 4,
+      "known_tokens": 9409,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-INTENTS/i03",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 9409.0,
+     "answers": {
+      "requests": 4,
+      "known": 4,
+      "known_tokens": 9409,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-04",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 16396.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 16396,
+      "differ": 0
+     }
+    },
+    {
+     "test": "PUB-04",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 16396.0,
+     "answers": {
+      "requests": 7,
+      "known": 7,
+      "known_tokens": 16396,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r21",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4651.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4651,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r21",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4651.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4651,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-INTENTS/i23",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4274.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4274,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-INTENTS/i23",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4274.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4274,
+      "differ": 0
+     }
+    },
+    {
+     "test": "GOV-01",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 10337.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 10337,
+      "differ": 0
+     }
+    },
+    {
+     "test": "GOV-01",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 10337.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 10337,
+      "differ": 0
+     }
+    },
+    {
+     "test": "SEO-05",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 14966.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 14966,
+      "differ": 0
+     }
+    },
+    {
+     "test": "SEO-05",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 14966.0,
+     "answers": {
+      "requests": 8,
+      "known": 8,
+      "known_tokens": 14966,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r42",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4558.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4558,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r42",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4558.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4558,
+      "differ": 0
+     }
+    },
+    {
+     "test": "TRN-01",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 10505.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 10505,
+      "differ": 0
+     }
+    },
+    {
+     "test": "TRN-01",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 10505.0,
+     "answers": {
+      "requests": 6,
+      "known": 6,
+      "known_tokens": 10505,
+      "differ": 0
+     }
+    },
+    {
+     "test": "BRD-01",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 6834.0,
+     "answers": {
+      "requests": 4,
+      "known": 4,
+      "known_tokens": 6834,
+      "differ": 0
+     }
+    },
+    {
+     "test": "BRD-01",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 6834.0,
+     "answers": {
+      "requests": 4,
+      "known": 4,
+      "known_tokens": 6834,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r08",
+     "rep": 0,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4665.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4665,
+      "differ": 0
+     }
+    },
+    {
+     "test": "DS-ROUTING/r08",
+     "rep": 1,
+     "passed": true,
+     "classification": "PASS",
+     "failed_checks": [],
+     "outcome_matches": true,
+     "tokens": 4665.0,
+     "answers": {
+      "requests": 2,
+      "known": 2,
+      "known_tokens": 4665,
+      "differ": 0
+     }
+    }
+   ]
+  }
+ ],
+ "comparisons": [
+  {
+   "model": "Gemma",
+   "day2_saving": 0.9225049009671312,
+   "day2_saving_against_actual_spend": 0.92262513554695,
+   "two_days_share_of_one_cold": 0.12967446622835987,
+   "cold_observations_compared_with_warm": 540,
+   "cold_outcome_differences": []
+  },
+  {
+   "model": "Qwen",
+   "day2_saving": 0.9051840723305178,
+   "day2_saving_against_actual_spend": 0.9055398298700253,
+   "two_days_share_of_one_cold": 0.14673673119083633,
+   "cold_observations_compared_with_warm": 540,
+   "cold_outcome_differences": []
+  }
+ ]
+}

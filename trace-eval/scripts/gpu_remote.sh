@@ -109,7 +109,7 @@ serve_cmd() {
 # see processes started outside it), creates the vLLM environment the first time, and serves until cancelled.
 start_hpc() {
   remote "mkdir -p ~/$RDIR && cd ~/$RDIR && sbatch --job-name=$JOB --partition=gpu --gres=gpu:$((COPIES * TP)) \
-    --cpus-per-task=$((8 * COPIES)) --mem=$((64 * COPIES))G --time=08:00:00 --output=$NAME.log" <<EOF
+    --cpus-per-task=$((8 * COPIES)) --mem=$((64 * COPIES * TP))G --time=08:00:00 --output=$NAME.log" <<EOF
 #!/bin/bash
 if nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | awk '\$1 > 1000 {busy = 1} END {exit !busy}'; then
   echo "A GPU given to this job is already in use by a process outside SLURM; stopping."; nvidia-smi; exit 1

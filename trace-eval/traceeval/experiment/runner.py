@@ -1,24 +1,11 @@
-"""Recording: the runs that every strategy and every evaluation read (``runs/<name>/history``).
+"""Record baseline tests, unchanged controls and changed applications for later evaluation.
 
-- ``record_baseline`` runs the whole suite ``reps`` times on the original app, with code coverage. It writes
-  ``baseline.jsonl`` (each run's outcome, cost and the code it exercised) and ``cassette.jsonl`` (every answer
-  the model gave, which replay-first answers from).
-- ``record_mutants`` runs the empty change first: the original app, run the way the changed copies are
-  (``unchanged.jsonl``, what that way of running does to the outcomes on its own). Then, for each change, it
-  makes the changed copy, works out its change set, and runs the whole suite ``reps`` times on it
-  (``variants/<id>.jsonl``, the ground truth of that change).
+record_baseline runs sequentially with coverage and saves both history records and model answers.
+record_mutants uses the recording's own source snapshot, records an unchanged control under the same
+execution settings, then records each changed copy. Changed cases can run concurrently with served models.
 
-With a served model (``workers`` > 1) the cases of a run go to the server in parallel threads; the baseline
-stays sequential, because its coverage contexts are process-wide. The two ways of running are therefore not the
-same, which is why the empty change is recorded: it is the original app under the changed copies' conditions.
-
-Every recording says what it was made from and with in ``history/manifest.json`` (``manifest.py``), and its
-changed copies are made from its own copy of the original app (``variants/baseline/sut``), not from
-``traceeval/sut`` as it is when they are recorded.
-
-A changed copy can also be recorded for the tests the change reaches only (``reached_only``): the copy is replayed
-first, and the tests that replay to the end are not run.
-"""
+In reached-only mode, completed replays supply stand-in records; only reached tests call the model.
+Manifests record the inputs and settings. Versioned baselines are created by refresh.py."""
 
 import shutil
 import sys
@@ -30,7 +17,7 @@ from pathlib import Path
 
 from traceeval.catalog import load_catalog
 from traceeval.llm.cache import Compare, Tee
-from traceeval.llm.chat import shared_client
+from traceeval.llm.chat import new_client, shared_client
 from traceeval.mutation import MUTATIONS, get_mutation, materialize_variant
 from traceeval.tracing.codecov import CoverageSession
 
@@ -110,6 +97,8 @@ def record_baseline(
     (``replay_first.py``). The manifest of the recording is started here (``manifest.py``)."""
     workdir = Path(workdir)
     backend = backend or default_backend()
+    if load_manifest(workdir).get("generation"):
+        raise ValueError("versioned baselines are immutable; use traceeval refresh for a new generation")
     cases = load_catalog()
     # an unchanged copy under variants/baseline, loaded the same way as every changed copy; its change set is empty
     sut_dir, _ = materialize_variant(None, workdir / "variants")
@@ -147,6 +136,7 @@ def record_mutants(
     workers: int = 1,
     reached_only: bool = False,
     resume: bool = False,
+    serving_id: str | None = None,
 ) -> dict[str, list[dict]]:
     """The empty change, then each mutation of the catalog; or only those ``mutation_ids`` name ("unchanged" is the
     empty change). ``resume`` leaves out the changes that already have recorded runs, after a recording that was
@@ -174,8 +164,15 @@ def record_mutants(
     # the same request, and each record gets the counts (``Compare``). A recording without a cassette has nothing
     # to compare with.
     cassette = cassette_path(workdir)
-    compare = Compare(shared_client(backend), cassette, canonical_ids=(backend == "llm")) if cassette.exists() else None
+    model = (
+        new_client(backend, use_cache=backend == "replay")
+        if load_manifest(workdir).get("generation")
+        else shared_client(backend)
+    )
+    compare = Compare(model, cassette, canonical_ids=(backend == "llm")) if cassette.exists() else None
     how = dict(backend=backend, reps=reps, workers=workers, config=config_overrides or {}, reached_only=reached_only)
+    if load_manifest(workdir).get("generation"):
+        how["serving_id"] = serving_id
     # With a digest of the strategies' code: evidence, later, that no constant was set on these runs. A recording
     # taken up again (``resume``) keeps the digest of its first call: the code as it was before any of its changes
     # had been recorded.

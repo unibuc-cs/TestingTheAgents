@@ -1,18 +1,11 @@
-"""Replay phase: evaluate strategies offline against the recorded history.
+"""Evaluate test-selection strategies offline using recorded outcomes and token costs.
 
-For every (variant, strategy, budget, seed): build the selection context from the *baseline* history
-and the variant's change set, let the strategy pick tests, and answer each execution request from the
-recorded runs of that variant (outcome and cost of a randomly chosen repetition). Adaptive strategies
-interact with the oracle sequentially; all others are executed greedily in their prioritized order.
-Every run ends at its first failure and leaves out the tests that fail on the original app
-(``selection/base.py``). The seeds draw the recorded run that answers each test and drive the strategies that
-draw at random: they are not a sample, the changes are.
+For each change, budget and seed, an oracle samples a recorded repetition of each selected test.
+Strategies learn only from permitted earlier changes and follow the common rules in selection/base.py.
+Seeds control sampling; changes, rather than seeds, are the units of the reported comparison.
 
-The same evaluation is made a second time replay-first (``replay_first.py``), when the recording has been
-replayed: a test that replays to the end on the changed copy is not run, a replayed failure ends the run before
-any test runs, and a diverged test is charged the tokens after its divergence point. That is an upper bound: after
-that point a run still sends requests the original app made, which a check answers from the cassette too. When the
-recording counted their tokens, ``new_cost_fraction`` gives the same tests charged for the new requests only."""
+When replay results exist, also evaluate strategies over reached tests. Charge recorded uncached tokens
+when available, otherwise use the tokens after the first divergent request as an upper bound."""
 
 import random
 from concurrent.futures import ProcessPoolExecutor
@@ -26,7 +19,7 @@ from traceeval.selection import CORE, STRATEGIES, SelectionContext, get_strategy
 from traceeval.selection.base import ExecutionLog
 from traceeval.selection.strategies import REPLAY_FIRST
 
-from .coverage import affected_properties, affected_workflows
+from .coverage import affected_properties, affected_workflows, enforce_floor_verdict
 from .history import History
 from .metrics import apfd, apfdc, evaluate_log
 from .replay_first import Replays
@@ -152,6 +145,8 @@ def _rows(job: tuple) -> list[dict]:
                             change, catalog, history, budget, rng, learn, opts, replayed, prefix, missing
                         )
                         log = strat.run(ctx, oracle)
+                        if getattr(strat, "cover_floor", False):
+                            enforce_floor_verdict(ctx, log)
                     row = evaluate_log(log, variant, history, catalog, budget, props, affected, affected_wf, known)
                     # the change's label, for the report's ground truth table; the strategy never sees it
                     row.update(

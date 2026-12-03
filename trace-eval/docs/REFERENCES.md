@@ -65,6 +65,12 @@ of the paper (`docs/paper/`) cites the same works from `docs/paper/refs.bib`.
 
 ## Ingredients of the methods
 
+- Zeller, A., Hildebrandt, R. *Simplifying and Isolating Failure-Inducing Input.* IEEE Transactions on Software
+  Engineering 28(2): 183-200, 2002. [doi:10.1109/32.988498](https://doi.org/10.1109/32.988498).
+  The subset-and-complement reduction used in live batch isolation (`experiment/isolation.py`). TRACE-Eval adds
+  a replay-derived shortlist, replay-backed probes, confirmation of the target failure signature, a separate
+  token allowance and saved evidence; the reduction algorithm itself is established work.
+
 - Lindley, D. V. *On a measure of the information provided by an experiment.* Annals of Mathematical Statistics
   27(4): 986–1005, 1956.
   Expected information gain, the quantity the adaptive method maximises per token when it picks the next test.

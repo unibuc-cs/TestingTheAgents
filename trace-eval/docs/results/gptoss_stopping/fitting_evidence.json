@@ -1,0 +1,6470 @@
+{
+ "checkpoint": "Fitting observations collected and learning sensitivities fitted. Two calibration pairs missing.",
+ "threshold_frozen": false,
+ "heldout_observations": 0,
+ "heldout_sources": 68,
+ "fitting_diagnostic": {
+  "server_start": "fmi0-2786482-20261202T102523",
+  "verified_at": "2026-12-02T16:47:56.094129+00:00",
+  "plan": "f7c83587f9f7f032448a3dc5c44081faeabd29c52355257daf2f129836a8bb80",
+  "binding": "ea022f4bfb5f3b00461da7626459aa573a0ceb13a7758ba086dfea37b0dd2a07",
+  "fitting_data": "ffbc4b1e79492b36b79ec6232f25733256b5710e5324da992c6822137ac4c421",
+  "frozen_pairs": 3658,
+  "completed_pairs": 3656,
+  "splits": {
+   "calibration_planned": 2302,
+   "calibration_complete": 2300,
+   "record_observations": 7294,
+   "learning_planned": 1356,
+   "learning_complete": 1356,
+   "audit_observations": 18
+  },
+  "policy_eligible_reached_pairs": {
+   "planned": 3003,
+   "complete": 3003
+  },
+  "unavailable": [
+   {
+    "variant": "g_setting_default_agent_5",
+    "test": "WF4-01",
+    "role": "calibration",
+    "phase": "record",
+    "baseline_passed": false,
+    "valid_observations": 0,
+    "checkpoint_sha256": "675486df4fc8cfcfb9c2e0248645071bcf449000175c656596b4dce2a7902c12"
+   },
+   {
+    "variant": "g_setting_default_agent_8",
+    "test": "WF4-01",
+    "role": "calibration",
+    "phase": "record",
+    "baseline_passed": false,
+    "valid_observations": 0,
+    "checkpoint_sha256": "cbd2e5e97db1b4bc1c849d989a77740211c8afd53edbe2dea5a7a2f0e1deada3"
+   }
+  ],
+  "attempt_states": {
+   "valid": 7312,
+   "interrupted_reconciled": 6,
+   "infrastructure": 6
+  },
+  "distinct_request_keys": 13318,
+  "varying_request_keys": 0,
+  "fresh_audit": {
+   "requests": 74,
+   "known": 74,
+   "known_tokens": 129398,
+   "differ": 0,
+   "outcome_differences": 0
+  },
+  "outcome_disagreements": [],
+  "accounting": {
+   "http_statuses": {
+    "200": 38174,
+    "500": 6
+   },
+   "histogram_requests": 38180,
+   "histogram_tokens": 70984032,
+   "control_and_journal_tokens": 70968357.0,
+   "histogram_tokens_over_client_usage": 15675.0,
+   "collection_returned_tokens": 60056103.0,
+   "collection_valid_tokens": 59867218.0,
+   "retry_or_recovery_returned_tokens": 188885.0,
+   "infra_attempts": [
+    {
+     "journal": "gptoss/worker2-learning-calibration/attempts/0000449.json",
+     "sha256": "00622fe6dc389609e0d2953689bef1c8be581fc1c84d07bc6b3806c47f9de676",
+     "test": "WF4-01",
+     "reported_tokens": 26201.0,
+     "pending": true,
+     "http_status": 500,
+     "message_header_parse_error": true
+    },
+    {
+     "journal": "gptoss/worker2-learning-calibration/attempts/0000450.json",
+     "sha256": "a331aca789780fd480cb249f77243c8b857d63c7be2a0c4d5ad4b38e2eb63f48",
+     "test": "WF4-01",
+     "reported_tokens": 26201.0,
+     "pending": true,
+     "http_status": 500,
+     "message_header_parse_error": true
+    },
+    {
+     "journal": "gptoss/worker2-learning-calibration/attempts/0000459.json",
+     "sha256": "2f90984d90a3ec4a2198e3d61475e8770830d722f980e2249bad86bb3e039c1c",
+     "test": "WF4-01",
+     "reported_tokens": 26201.0,
+     "pending": true,
+     "http_status": 500,
+     "message_header_parse_error": true
+    },
+    {
+     "journal": "gptoss/worker4-learning-calibration/attempts/0000429.json",
+     "sha256": "3ea6f8689796a6534c11e91c1b77f794a8d7f5b3b343b82de31c102a0beb07d6",
+     "test": "WF4-01",
+     "reported_tokens": 34045.0,
+     "pending": true,
+     "http_status": 500,
+     "message_header_parse_error": true
+    },
+    {
+     "journal": "gptoss/worker4-learning-calibration/attempts/0000430.json",
+     "sha256": "6f6a2b0cbc91497c8ad11295592e799019b8086ef3da9fd2d4bea6ac52fa1dee",
+     "test": "WF4-01",
+     "reported_tokens": 34045.0,
+     "pending": true,
+     "http_status": 500,
+     "message_header_parse_error": true
+    },
+    {
+     "journal": "gptoss/worker4-learning-calibration/attempts/0000459.json",
+     "sha256": "fa061e89c044c42781b5c64856f7d348508e5b2c36e979cb2452b9c7439be667",
+     "test": "WF4-01",
+     "reported_tokens": 34045.0,
+     "pending": true,
+     "http_status": 500,
+     "message_header_parse_error": true
+    }
+   ]
+  },
+  "isolated_retries": [
+   {
+    "variant": "g_setting_default_agent_5",
+    "test": "WF4-01",
+    "role": "calibration",
+    "server_start": "fmi0-2786482-20261202T102523",
+    "original": [
+     {
+      "path": "gptoss/worker2-learning-calibration/attempts/0000449.json",
+      "sha256": "00622fe6dc389609e0d2953689bef1c8be581fc1c84d07bc6b3806c47f9de676",
+      "state": "infrastructure",
+      "returned_tokens": 26201.0,
+      "pending_request": true,
+      "http_status": 500,
+      "message_header_parse_error": true,
+      "terminal_error_sha256": "f669dc39faf0e7488a55a8ed2af6938620cef9e6c5e4768c2e5a5206631a5a7b"
+     },
+     {
+      "path": "gptoss/worker2-learning-calibration/attempts/0000450.json",
+      "sha256": "a331aca789780fd480cb249f77243c8b857d63c7be2a0c4d5ad4b38e2eb63f48",
+      "state": "infrastructure",
+      "returned_tokens": 26201.0,
+      "pending_request": true,
+      "http_status": 500,
+      "message_header_parse_error": true,
+      "terminal_error_sha256": "f669dc39faf0e7488a55a8ed2af6938620cef9e6c5e4768c2e5a5206631a5a7b"
+     }
+    ],
+    "isolated": [
+     {
+      "path": "gptoss/worker2-learning-calibration/attempts/0000459.json",
+      "sha256": "2f90984d90a3ec4a2198e3d61475e8770830d722f980e2249bad86bb3e039c1c",
+      "state": "infrastructure",
+      "returned_tokens": 26201.0,
+      "pending_request": true,
+      "http_status": 500,
+      "message_header_parse_error": true,
+      "terminal_error_sha256": "f669dc39faf0e7488a55a8ed2af6938620cef9e6c5e4768c2e5a5206631a5a7b"
+     }
+    ],
+    "returncode": 1,
+    "complete": false,
+    "valid_observations": 0,
+    "same_error": true,
+    "counters_delta": {
+     "finished": 17,
+     "prompt_tokens": 25873,
+     "generation_tokens": 2938
+    },
+    "metric_sha256": {
+     "shard2-before.prom": "ec5e30b815b7473ea771decf265c1ce0b8ef52d4d13b8acacf4a8cd740b67a04",
+     "shard2-after.prom": "9944e5fbf7cc178938724945a8043831d9aa45c73ec8ec8e8346ff10b3ae1c1a"
+    }
+   },
+   {
+    "variant": "g_setting_default_agent_8",
+    "test": "WF4-01",
+    "role": "calibration",
+    "server_start": "fmi0-2786482-20261202T102523",
+    "original": [
+     {
+      "path": "gptoss/worker4-learning-calibration/attempts/0000429.json",
+      "sha256": "3ea6f8689796a6534c11e91c1b77f794a8d7f5b3b343b82de31c102a0beb07d6",
+      "state": "infrastructure",
+      "returned_tokens": 34045.0,
+      "pending_request": true,
+      "http_status": 500,
+      "message_header_parse_error": true,
+      "terminal_error_sha256": "0df5fef28ffc2aefac51980f4db2daddaa5f376d3904647d2be7d3d721ac6ae6"
+     },
+     {
+      "path": "gptoss/worker4-learning-calibration/attempts/0000430.json",
+      "sha256": "6f6a2b0cbc91497c8ad11295592e799019b8086ef3da9fd2d4bea6ac52fa1dee",
+      "state": "infrastructure",
+      "returned_tokens": 34045.0,
+      "pending_request": true,
+      "http_status": 500,
+      "message_header_parse_error": true,
+      "terminal_error_sha256": "0df5fef28ffc2aefac51980f4db2daddaa5f376d3904647d2be7d3d721ac6ae6"
+     }
+    ],
+    "isolated": [
+     {
+      "path": "gptoss/worker4-learning-calibration/attempts/0000459.json",
+      "sha256": "fa061e89c044c42781b5c64856f7d348508e5b2c36e979cb2452b9c7439be667",
+      "state": "infrastructure",
+      "returned_tokens": 34045.0,
+      "pending_request": true,
+      "http_status": 500,
+      "message_header_parse_error": true,
+      "terminal_error_sha256": "0df5fef28ffc2aefac51980f4db2daddaa5f376d3904647d2be7d3d721ac6ae6"
+     }
+    ],
+    "returncode": 1,
+    "complete": false,
+    "valid_observations": 0,
+    "same_error": true,
+    "counters_delta": {
+     "finished": 21,
+     "prompt_tokens": 33078,
+     "generation_tokens": 3582
+    },
+    "metric_sha256": {
+     "shard4-before.prom": "5b5410a0d751e06a41a33ca4e4b64cf995b2bec68950260666f7e72667f85a6a",
+     "shard4-after.prom": "ec5e30b815b7473ea771decf265c1ce0b8ef52d4d13b8acacf4a8cd740b67a04"
+    }
+   }
+  ],
+  "raw_sha256": {
+   "fitting-diagnostic-server.log": "58eddd95aabed17aad938d429e9408e3b82fa3e2b195d74a2dde90d839275cd1",
+   "fitting-diagnostic.prom": "55c39a63f39917ffd94b22c3c3514ac4f5dcc1745d932fb3ac6e2d7769ffd9c5"
+  }
+ },
+ "learning_fit": {
+  "method": "adaptive_bayes",
+  "plan_sha256": "f7c83587f9f7f032448a3dc5c44081faeabd29c52355257daf2f129836a8bb80",
+  "binding_sha256": "ea022f4bfb5f3b00461da7626459aa573a0ceb13a7758ba086dfea37b0dd2a07",
+  "selection": "a018cc04c5dcb0d6",
+  "baseline_identity": {
+   "app": "573b02a4d4e49eb8",
+   "baseline": "3cac1bb4dc2c6e706b53cd288e52714f2de1808975b50698ee2252b8846daa28",
+   "cassette": "3b20a2e85977dfa17ae3f7af24540716765a745e34d16d62fbe2334599e797e9"
+  },
+  "learning_sources": {
+   "g_agentdesc_insights_1": "9bf3bd474cc05669",
+   "g_agentdesc_maintenance_1": "1b9d4584f272b188",
+   "g_argswap_check_permission_1": "52788388e2394069",
+   "g_argswap_create_page_2": "5d1ebd2c28f8629e",
+   "g_argswap_upload_asset_2": "425bb239e0f1985c",
+   "g_condnot_permissions_2": "2f5b15a4b55ae3c0",
+   "g_guarddel_governance-checks_1": "c0f2fcaa4b291baa",
+   "g_paramdesc_check_permission_2": "9e079dd26ee830c3",
+   "g_promptdel_publishing_1": "fba14bb372f62f92",
+   "g_ruledel_routing_8": "7177cee27f55ad34",
+   "g_setting_default_agent_4": "580d2927efc26849",
+   "g_setting_disabled_13": "9640d8ff8ea04989",
+   "g_setting_disabled_8": "8636588ce8954627",
+   "g_setting_require_description_1": "752ca7a3d8170680",
+   "g_stepswap_asset-management_3": "109cf06a78d97813",
+   "g_stepswap_asset-management_6": "3af33f2a1a3864c4",
+   "g_stepswap_asset-management_9": "13f2843e678b307f",
+   "g_stepswap_site-optimization_1": "5f6704f5a0ae6a4f",
+   "g_tooldesc_get_asset_1": "bf858eeb20d3879b",
+   "g_tooldesc_request_approval_1": "7e2b8d0a0aa55f7d",
+   "g_tooldesc_upload_asset_1": "4a9c7334a1411f4c",
+   "g_whennot_data-insights_1": "37627f1225fd2750",
+   "g_whennot_page-authoring_4": "5232ba38d5a792e6",
+   "g_whennot_page-authoring_9": "3c47235721c0f9e4"
+  },
+  "learning_replays_and_checkpoints_sha256": "3f765ea5dde340145a600e50ca6e90723afd3123010e1ae7829ec25aa67f7d27",
+  "learning_reached_pairs": 1354,
+  "learning_audit_pairs": 2,
+  "bucket_reveal_ratios": {
+   "agent": 0.3,
+   "agent-prompt": 0.03498485573091025,
+   "code:fn": 0.0846126126126126,
+   "code:line": 0.5887987987987988,
+   "config": 0.059063180827886703,
+   "fixture": 0.3,
+   "other": 0.2,
+   "skill": 0.09946078431372549,
+   "skill-prose": 0.04422657952069717,
+   "tool-schema": 0.09283769063180829
+  },
+  "test_bucket_counts": [
+   {
+    "test": "AST-01",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "AST-01",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "AST-01",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "AST-01",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "AST-01",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.3946078431372549
+   },
+   {
+    "test": "AST-01",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "AST-01",
+    "bucket": "tool-schema",
+    "observed": 1.0,
+    "expected": 0.45702614379084966
+   },
+   {
+    "test": "AST-02",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "AST-02",
+    "bucket": "code:fn",
+    "observed": 1.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "AST-02",
+    "bucket": "code:line",
+    "observed": 2.0,
+    "expected": 1.592792792792793
+   },
+   {
+    "test": "AST-02",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "AST-02",
+    "bucket": "skill",
+    "observed": 1.0,
+    "expected": 0.3946078431372549
+   },
+   {
+    "test": "AST-02",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "AST-02",
+    "bucket": "tool-schema",
+    "observed": 1.0,
+    "expected": 0.45702614379084966
+   },
+   {
+    "test": "AST-03",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "AST-03",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "AST-03",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 1.592792792792793
+   },
+   {
+    "test": "AST-03",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "AST-03",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.3946078431372549
+   },
+   {
+    "test": "AST-03",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "AST-03",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.45702614379084966
+   },
+   {
+    "test": "AST-04",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "AST-04",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "AST-04",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "AST-04",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "AST-04",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.3946078431372549
+   },
+   {
+    "test": "AST-04",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "AST-04",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.45702614379084966
+   },
+   {
+    "test": "AST-05",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "AST-05",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "AST-05",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "AST-05",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "AST-05",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.3946078431372549
+   },
+   {
+    "test": "AST-05",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "AST-05",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.45702614379084966
+   },
+   {
+    "test": "AST-06",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "AST-06",
+    "bucket": "code:fn",
+    "observed": 1.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "AST-06",
+    "bucket": "code:line",
+    "observed": 2.0,
+    "expected": 1.592792792792793
+   },
+   {
+    "test": "AST-06",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "AST-06",
+    "bucket": "skill",
+    "observed": 1.0,
+    "expected": 0.3946078431372549
+   },
+   {
+    "test": "AST-06",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "AST-06",
+    "bucket": "tool-schema",
+    "observed": 1.0,
+    "expected": 0.45702614379084966
+   },
+   {
+    "test": "AST-07",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "AST-07",
+    "bucket": "code:fn",
+    "observed": 1.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "AST-07",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "AST-07",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "AST-07",
+    "bucket": "skill",
+    "observed": 2.0,
+    "expected": 0.3946078431372549
+   },
+   {
+    "test": "AST-07",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "AST-07",
+    "bucket": "tool-schema",
+    "observed": 3.0,
+    "expected": 0.45702614379084966
+   },
+   {
+    "test": "AST-08",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "AST-08",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "AST-08",
+    "bucket": "code:line",
+    "observed": 2.0,
+    "expected": 1.592792792792793
+   },
+   {
+    "test": "AST-08",
+    "bucket": "config",
+    "observed": 1.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "AST-08",
+    "bucket": "skill",
+    "observed": 1.0,
+    "expected": 0.3946078431372549
+   },
+   {
+    "test": "AST-08",
+    "bucket": "skill-prose",
+    "observed": 1.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "AST-08",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.45702614379084966
+   },
+   {
+    "test": "AST-09",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "AST-09",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "AST-09",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.3946078431372549
+   },
+   {
+    "test": "AST-09",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "AST-09",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.45702614379084966
+   },
+   {
+    "test": "AST-10",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "AST-10",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "AST-10",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "AST-10",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "AST-10",
+    "bucket": "skill",
+    "observed": 2.0,
+    "expected": 0.3946078431372549
+   },
+   {
+    "test": "AST-10",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "AST-10",
+    "bucket": "tool-schema",
+    "observed": 2.0,
+    "expected": 0.45702614379084966
+   },
+   {
+    "test": "AUT-01",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "AUT-01",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "AUT-01",
+    "bucket": "code:line",
+    "observed": 2.0,
+    "expected": 1.592792792792793
+   },
+   {
+    "test": "AUT-01",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "AUT-01",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "AUT-01",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "AUT-01",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "AUT-02",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "AUT-02",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "AUT-02",
+    "bucket": "code:line",
+    "observed": 2.0,
+    "expected": 1.592792792792793
+   },
+   {
+    "test": "AUT-02",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "AUT-02",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "AUT-02",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "AUT-02",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "AUT-03",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "AUT-03",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "AUT-03",
+    "bucket": "code:line",
+    "observed": 2.0,
+    "expected": 1.592792792792793
+   },
+   {
+    "test": "AUT-03",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "AUT-03",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "AUT-03",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "AUT-03",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "AUT-04",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "AUT-04",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "AUT-04",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "AUT-04",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "AUT-04",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "AUT-04",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "AUT-04",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "AUT-05",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "AUT-05",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "AUT-05",
+    "bucket": "code:line",
+    "observed": 0.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "AUT-05",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "AUT-05",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "AUT-05",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "AUT-05",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "AUT-06",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "AUT-06",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "AUT-06",
+    "bucket": "code:line",
+    "observed": 0.0,
+    "expected": 1.592792792792793
+   },
+   {
+    "test": "AUT-06",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "AUT-06",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "AUT-06",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "AUT-06",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "AUT-07",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "AUT-07",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "AUT-07",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "AUT-07",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "AUT-07",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "AUT-07",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "AUT-07",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "AUT-08",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "AUT-08",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "AUT-08",
+    "bucket": "code:line",
+    "observed": 2.0,
+    "expected": 1.592792792792793
+   },
+   {
+    "test": "AUT-08",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "AUT-08",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "AUT-08",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "AUT-08",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "AUT-09",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "AUT-09",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "AUT-09",
+    "bucket": "code:line",
+    "observed": 2.0,
+    "expected": 1.592792792792793
+   },
+   {
+    "test": "AUT-09",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "AUT-09",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "AUT-09",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "AUT-09",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "AUT-10",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "AUT-10",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "AUT-10",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 1.592792792792793
+   },
+   {
+    "test": "AUT-10",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "AUT-10",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "AUT-10",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "AUT-10",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "AUT-11",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "AUT-11",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "AUT-11",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "AUT-11",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "AUT-11",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "AUT-11",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "AUT-11",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "AUT-12",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "AUT-12",
+    "bucket": "code:line",
+    "observed": 2.0,
+    "expected": 1.592792792792793
+   },
+   {
+    "test": "AUT-12",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.05555555555555556
+   },
+   {
+    "test": "AUT-12",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "AUT-12",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.058333333333333334
+   },
+   {
+    "test": "AUT-13",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "AUT-13",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "AUT-13",
+    "bucket": "code:line",
+    "observed": 2.0,
+    "expected": 1.592792792792793
+   },
+   {
+    "test": "AUT-13",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "AUT-13",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "AUT-13",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "AUT-13",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "AUT-14",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "AUT-14",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "AUT-14",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "AUT-14",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "AUT-14",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "AUT-14",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "AUT-14",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "BRD-01",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "BRD-01",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "BRD-01",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "BRD-01",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "BRD-02",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "BRD-02",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "BRD-02",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "BRD-02",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "BRD-03",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "BRD-03",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "BRD-03",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "BRD-03",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "BRD-04",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "BRD-04",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "BRD-04",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "BRD-04",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "BRD-05",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "BRD-05",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "BRD-05",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "BRD-05",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "BRD-06",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "BRD-06",
+    "bucket": "config",
+    "observed": 1.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "BRD-06",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "BRD-06",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "CFG-01",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "CFG-01",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "CFG-01",
+    "bucket": "code:line",
+    "observed": 0.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "CFG-01",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "CFG-01",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "CFG-01",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "CFG-01",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "CFG-02",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "CFG-02",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "CFG-02",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "CFG-02",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "CFG-02",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "CFG-02",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "CFG-02",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "CFG-03",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "CFG-03",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "CFG-03",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "CFG-03",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "CFG-03",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "CFG-03",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "CFG-03",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "DS-INTENTS/i01",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.04878048780487805
+   },
+   {
+    "test": "DS-INTENTS/i01",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "DS-INTENTS/i01",
+    "bucket": "code:line",
+    "observed": 0.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "DS-INTENTS/i01",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.05555555555555556
+   },
+   {
+    "test": "DS-INTENTS/i01",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "DS-INTENTS/i01",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.058333333333333334
+   },
+   {
+    "test": "DS-INTENTS/i02",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.04878048780487805
+   },
+   {
+    "test": "DS-INTENTS/i02",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "DS-INTENTS/i02",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "DS-INTENTS/i02",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.05555555555555556
+   },
+   {
+    "test": "DS-INTENTS/i02",
+    "bucket": "skill",
+    "observed": 1.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "DS-INTENTS/i02",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.058333333333333334
+   },
+   {
+    "test": "DS-INTENTS/i03",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.04878048780487805
+   },
+   {
+    "test": "DS-INTENTS/i03",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "DS-INTENTS/i03",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "DS-INTENTS/i03",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.05555555555555556
+   },
+   {
+    "test": "DS-INTENTS/i03",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "DS-INTENTS/i03",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.058333333333333334
+   },
+   {
+    "test": "DS-INTENTS/i04",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.04878048780487805
+   },
+   {
+    "test": "DS-INTENTS/i04",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "DS-INTENTS/i04",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "DS-INTENTS/i04",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.05555555555555556
+   },
+   {
+    "test": "DS-INTENTS/i04",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "DS-INTENTS/i04",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.058333333333333334
+   },
+   {
+    "test": "DS-INTENTS/i05",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.04878048780487805
+   },
+   {
+    "test": "DS-INTENTS/i05",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "DS-INTENTS/i05",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "DS-INTENTS/i05",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.05555555555555556
+   },
+   {
+    "test": "DS-INTENTS/i05",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "DS-INTENTS/i05",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.058333333333333334
+   },
+   {
+    "test": "DS-INTENTS/i06",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.04878048780487805
+   },
+   {
+    "test": "DS-INTENTS/i06",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "DS-INTENTS/i06",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "DS-INTENTS/i06",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.05555555555555556
+   },
+   {
+    "test": "DS-INTENTS/i06",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "DS-INTENTS/i06",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.058333333333333334
+   },
+   {
+    "test": "DS-INTENTS/i07",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "DS-INTENTS/i07",
+    "bucket": "code:line",
+    "observed": 2.0,
+    "expected": 1.592792792792793
+   },
+   {
+    "test": "DS-INTENTS/i07",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.05555555555555556
+   },
+   {
+    "test": "DS-INTENTS/i07",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "DS-INTENTS/i07",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.058333333333333334
+   },
+   {
+    "test": "DS-INTENTS/i08",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "DS-INTENTS/i08",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "DS-INTENTS/i08",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.05555555555555556
+   },
+   {
+    "test": "DS-INTENTS/i08",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "DS-INTENTS/i08",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.058333333333333334
+   },
+   {
+    "test": "DS-INTENTS/i09",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "DS-INTENTS/i09",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "DS-INTENTS/i09",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.05555555555555556
+   },
+   {
+    "test": "DS-INTENTS/i09",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "DS-INTENTS/i09",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.058333333333333334
+   },
+   {
+    "test": "DS-INTENTS/i10",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "DS-INTENTS/i10",
+    "bucket": "code:line",
+    "observed": 2.0,
+    "expected": 1.592792792792793
+   },
+   {
+    "test": "DS-INTENTS/i10",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.05555555555555556
+   },
+   {
+    "test": "DS-INTENTS/i10",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "DS-INTENTS/i10",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.058333333333333334
+   },
+   {
+    "test": "DS-INTENTS/i11",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "DS-INTENTS/i11",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "DS-INTENTS/i11",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.05555555555555556
+   },
+   {
+    "test": "DS-INTENTS/i11",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.3946078431372549
+   },
+   {
+    "test": "DS-INTENTS/i11",
+    "bucket": "tool-schema",
+    "observed": 1.0,
+    "expected": 0.41127450980392155
+   },
+   {
+    "test": "DS-INTENTS/i12",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "DS-INTENTS/i12",
+    "bucket": "code:line",
+    "observed": 2.0,
+    "expected": 1.592792792792793
+   },
+   {
+    "test": "DS-INTENTS/i12",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.05555555555555556
+   },
+   {
+    "test": "DS-INTENTS/i12",
+    "bucket": "skill",
+    "observed": 1.0,
+    "expected": 0.3946078431372549
+   },
+   {
+    "test": "DS-INTENTS/i12",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.41127450980392155
+   },
+   {
+    "test": "DS-INTENTS/i13",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "DS-INTENTS/i13",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "DS-INTENTS/i13",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.05555555555555556
+   },
+   {
+    "test": "DS-INTENTS/i13",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.3946078431372549
+   },
+   {
+    "test": "DS-INTENTS/i13",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.41127450980392155
+   },
+   {
+    "test": "DS-INTENTS/i14",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "DS-INTENTS/i14",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "DS-INTENTS/i14",
+    "bucket": "config",
+    "observed": 1.0,
+    "expected": 0.05555555555555556
+   },
+   {
+    "test": "DS-INTENTS/i14",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "DS-INTENTS/i14",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.058333333333333334
+   },
+   {
+    "test": "DS-INTENTS/i15",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.05555555555555556
+   },
+   {
+    "test": "DS-INTENTS/i15",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "DS-INTENTS/i15",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.058333333333333334
+   },
+   {
+    "test": "DS-INTENTS/i16",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "DS-INTENTS/i16",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "DS-INTENTS/i16",
+    "bucket": "config",
+    "observed": 1.0,
+    "expected": 0.05555555555555556
+   },
+   {
+    "test": "DS-INTENTS/i16",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "DS-INTENTS/i16",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.058333333333333334
+   },
+   {
+    "test": "DS-INTENTS/i17",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "DS-INTENTS/i17",
+    "bucket": "code:line",
+    "observed": 2.0,
+    "expected": 1.6927927927927928
+   },
+   {
+    "test": "DS-INTENTS/i17",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.05555555555555556
+   },
+   {
+    "test": "DS-INTENTS/i17",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "DS-INTENTS/i17",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.058333333333333334
+   },
+   {
+    "test": "DS-INTENTS/i18",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.05555555555555556
+   },
+   {
+    "test": "DS-INTENTS/i18",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "DS-INTENTS/i18",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.058333333333333334
+   },
+   {
+    "test": "DS-INTENTS/i19",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.05555555555555556
+   },
+   {
+    "test": "DS-INTENTS/i19",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "DS-INTENTS/i19",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.058333333333333334
+   },
+   {
+    "test": "DS-INTENTS/i20",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "DS-INTENTS/i20",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "DS-INTENTS/i20",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.05555555555555556
+   },
+   {
+    "test": "DS-INTENTS/i20",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "DS-INTENTS/i20",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.058333333333333334
+   },
+   {
+    "test": "DS-INTENTS/i21",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.04878048780487805
+   },
+   {
+    "test": "DS-INTENTS/i21",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "DS-INTENTS/i21",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "DS-INTENTS/i21",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.05555555555555556
+   },
+   {
+    "test": "DS-INTENTS/i21",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "DS-INTENTS/i21",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.058333333333333334
+   },
+   {
+    "test": "DS-INTENTS/i22",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.04878048780487805
+   },
+   {
+    "test": "DS-INTENTS/i22",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "DS-INTENTS/i22",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "DS-INTENTS/i22",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.05555555555555556
+   },
+   {
+    "test": "DS-INTENTS/i22",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "DS-INTENTS/i22",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.058333333333333334
+   },
+   {
+    "test": "DS-INTENTS/i23",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "DS-INTENTS/i23",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "DS-INTENTS/i23",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.05555555555555556
+   },
+   {
+    "test": "DS-INTENTS/i23",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "DS-INTENTS/i23",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.058333333333333334
+   },
+   {
+    "test": "DS-INTENTS/i24",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "DS-INTENTS/i24",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "DS-INTENTS/i24",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.05555555555555556
+   },
+   {
+    "test": "DS-INTENTS/i24",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.3946078431372549
+   },
+   {
+    "test": "DS-INTENTS/i24",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.41127450980392155
+   },
+   {
+    "test": "DS-ROUTING/r01",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r01",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r01",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r01",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r02",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r02",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r02",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r02",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r03",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r03",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r03",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r03",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r04",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r04",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r04",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r04",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r05",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r05",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r05",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r05",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r06",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r06",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r06",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r06",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r07",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r07",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r07",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r07",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r08",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r08",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r08",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r08",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r09",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r09",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r09",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r09",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r10",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r10",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r10",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r10",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r11",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r11",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r11",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r11",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r12",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r12",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r12",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r12",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r13",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r13",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r13",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r13",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r14",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r14",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r14",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r14",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r15",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r15",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r15",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r15",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r16",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r16",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r16",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r16",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r17",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r17",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r17",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r17",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r18",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r18",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r18",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r18",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r19",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r19",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r19",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r19",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r20",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r20",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r20",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r20",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r21",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r21",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r21",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r21",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r22",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r22",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r22",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r22",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r23",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r23",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r23",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r23",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r24",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r24",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r24",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r24",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r25",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r25",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r25",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r25",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r26",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r26",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r26",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r26",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r27",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r27",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r27",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r27",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r28",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r28",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r28",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r28",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r29",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r29",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r29",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r29",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r30",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r30",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r30",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r30",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r31",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r31",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r31",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r31",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r32",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r32",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r32",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r32",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r33",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r33",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r33",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r33",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r34",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r34",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r34",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r34",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r35",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r35",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r35",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r35",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r36",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r36",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r36",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r36",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r37",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r37",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r37",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r37",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r38",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r38",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r38",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r38",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r39",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r39",
+    "bucket": "config",
+    "observed": 1.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r39",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r39",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r40",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r40",
+    "bucket": "config",
+    "observed": 1.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r40",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r40",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r41",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r41",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r41",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r41",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r42",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r42",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r42",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r42",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r43",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r43",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r43",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r43",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r44",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r44",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r44",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r44",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r45",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r45",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r45",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r45",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r46",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r46",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r46",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r46",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r47",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r47",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r47",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r47",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r48",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r48",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r48",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r48",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r49",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r49",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r49",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r49",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "DS-ROUTING/r50",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "DS-ROUTING/r50",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "DS-ROUTING/r50",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "DS-ROUTING/r50",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "GOV-01",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "GOV-01",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "GOV-01",
+    "bucket": "code:line",
+    "observed": 2.0,
+    "expected": 1.6927927927927928
+   },
+   {
+    "test": "GOV-01",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "GOV-01",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "GOV-01",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "GOV-01",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "GOV-02",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "GOV-02",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "GOV-02",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "GOV-02",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "GOV-02",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "GOV-02",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "GOV-02",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "GOV-03",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "GOV-03",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "GOV-03",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "GOV-03",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "GOV-03",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "GOV-03",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "GOV-03",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "GOV-04",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "GOV-04",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "GOV-04",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "GOV-04",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "GOV-04",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "GOV-04",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "GOV-04",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "GOV-05",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "GOV-05",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "GOV-05",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "GOV-05",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "GOV-05",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "GOV-06",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "GOV-06",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "GOV-06",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "GOV-06",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "GOV-06",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "GOV-06",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "GOV-06",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "INS-01",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "INS-01",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "INS-01",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.0
+   },
+   {
+    "test": "INS-01",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "INS-01",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "INS-02",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "INS-02",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "INS-02",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.0
+   },
+   {
+    "test": "INS-02",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "INS-02",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "INS-03",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "INS-03",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "INS-03",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.0
+   },
+   {
+    "test": "INS-03",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "INS-03",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "MNT-01",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "MNT-01",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "MNT-01",
+    "bucket": "code:line",
+    "observed": 2.0,
+    "expected": 1.6927927927927928
+   },
+   {
+    "test": "MNT-01",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "MNT-01",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "MNT-01",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "MNT-01",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "MNT-02",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "MNT-02",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "MNT-02",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "MNT-02",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "MNT-02",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "MNT-02",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "MNT-02",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "MNT-03",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "MNT-03",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "MNT-03",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "MNT-03",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "MNT-03",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "MNT-03",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "MNT-03",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "MNT-04",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "MNT-04",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "MNT-04",
+    "bucket": "code:line",
+    "observed": 2.0,
+    "expected": 1.6927927927927928
+   },
+   {
+    "test": "MNT-04",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "MNT-04",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "MNT-04",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "MNT-04",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "MNT-05",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "MNT-05",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "MNT-05",
+    "bucket": "code:line",
+    "observed": 2.0,
+    "expected": 1.6927927927927928
+   },
+   {
+    "test": "MNT-05",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "MNT-05",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "MNT-05",
+    "bucket": "skill-prose",
+    "observed": 1.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "MNT-05",
+    "bucket": "tool-schema",
+    "observed": 1.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "OPT-01",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "OPT-01",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "OPT-01",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "OPT-01",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "OPT-01",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "OPT-02",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "OPT-02",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "OPT-02",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "OPT-02",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "OPT-02",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "OPT-02",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "OPT-02",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "OPT-03",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "OPT-03",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "OPT-03",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "OPT-03",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "OPT-03",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "OPT-03",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "OPT-03",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "ORC-01",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "ORC-01",
+    "bucket": "config",
+    "observed": 1.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "ORC-01",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "ORC-01",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "ORC-01",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "ORC-02",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "ORC-02",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "ORC-02",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "ORC-02",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "ORC-02",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "ORC-02",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "ORC-02",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "ORC-03",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "ORC-03",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "ORC-03",
+    "bucket": "code:line",
+    "observed": 0.0,
+    "expected": 1.592792792792793
+   },
+   {
+    "test": "ORC-03",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "ORC-03",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "ORC-03",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "ORC-03",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "PUB-01",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "PUB-01",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "PUB-01",
+    "bucket": "code:line",
+    "observed": 0.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "PUB-01",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "PUB-01",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "PUB-01",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "PUB-01",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "PUB-02",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "PUB-02",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "PUB-02",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "PUB-02",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "PUB-02",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "PUB-02",
+    "bucket": "skill-prose",
+    "observed": 1.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "PUB-02",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "PUB-03",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "PUB-03",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "PUB-03",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "PUB-03",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "PUB-03",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "PUB-03",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "PUB-03",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "PUB-04",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "PUB-04",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "PUB-04",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "PUB-04",
+    "bucket": "config",
+    "observed": 1.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "PUB-04",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "PUB-04",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "PUB-04",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "PUB-05",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "PUB-05",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "PUB-05",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "PUB-05",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "PUB-05",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "PUB-05",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "PUB-05",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "PUB-06",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "PUB-06",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "PUB-06",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "PUB-06",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "PUB-06",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "PUB-06",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "PUB-06",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "PUB-07",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "PUB-07",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.363063063063063
+   },
+   {
+    "test": "PUB-07",
+    "bucket": "code:line",
+    "observed": 0.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "PUB-07",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "PUB-07",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "PUB-07",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "PUB-07",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "PUB-08",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "PUB-08",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "PUB-08",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "PUB-08",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "PUB-08",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "PUB-08",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "PUB-08",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "PUB-09",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "PUB-09",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "PUB-09",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "PUB-09",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "PUB-09",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "PUB-09",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "PUB-09",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "PUB-10",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "PUB-10",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "PUB-10",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "PUB-10",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "PUB-10",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "PUB-10",
+    "bucket": "skill-prose",
+    "observed": 1.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "PUB-10",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "PUB-11",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "PUB-11",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "PUB-11",
+    "bucket": "code:line",
+    "observed": 0.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "PUB-11",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "PUB-11",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "PUB-11",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "PUB-11",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "PUB-12",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "PUB-12",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "PUB-12",
+    "bucket": "code:line",
+    "observed": 0.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "PUB-12",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "PUB-12",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "PUB-12",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "PUB-12",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "PUB-13",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "PUB-13",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "PUB-13",
+    "bucket": "code:line",
+    "observed": 0.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "PUB-13",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "PUB-13",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "PUB-13",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "PUB-13",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "PUB-14",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "PUB-14",
+    "bucket": "code:fn",
+    "observed": 1.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "PUB-14",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "PUB-14",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "PUB-14",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "PUB-14",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "PUB-14",
+    "bucket": "tool-schema",
+    "observed": 1.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "PUB-15",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "PUB-15",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "PUB-15",
+    "bucket": "code:line",
+    "observed": 0.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "PUB-15",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "PUB-15",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "PUB-15",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "PUB-15",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "PUB-16",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.04878048780487805
+   },
+   {
+    "test": "PUB-16",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "PUB-16",
+    "bucket": "code:line",
+    "observed": 0.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "PUB-16",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.05555555555555556
+   },
+   {
+    "test": "PUB-16",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "PUB-16",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.058333333333333334
+   },
+   {
+    "test": "PUB-17",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "PUB-17",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "PUB-17",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "PUB-17",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "PUB-17",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "PUB-17",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "PUB-17",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "PUB-18",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "PUB-18",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "PUB-18",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "PUB-18",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "PUB-18",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "PUB-18",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "PUB-18",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "PUB-19",
+    "bucket": "agent-prompt",
+    "observed": 1.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "PUB-19",
+    "bucket": "code:fn",
+    "observed": 1.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "PUB-19",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "PUB-19",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "PUB-19",
+    "bucket": "skill",
+    "observed": 1.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "PUB-19",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "PUB-19",
+    "bucket": "tool-schema",
+    "observed": 2.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "PUB-20",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "PUB-20",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "PUB-20",
+    "bucket": "code:line",
+    "observed": 0.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "PUB-20",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "PUB-20",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "PUB-20",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "PUB-20",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "PUB-21",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "PUB-21",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "PUB-21",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "PUB-21",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "PUB-21",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "PUB-21",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "PUB-21",
+    "bucket": "tool-schema",
+    "observed": 1.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "PUB-22",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "PUB-22",
+    "bucket": "code:fn",
+    "observed": 2.0,
+    "expected": 0.363063063063063
+   },
+   {
+    "test": "PUB-22",
+    "bucket": "code:line",
+    "observed": 2.0,
+    "expected": 1.6927927927927928
+   },
+   {
+    "test": "PUB-22",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "PUB-22",
+    "bucket": "skill",
+    "observed": 1.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "PUB-22",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "PUB-22",
+    "bucket": "tool-schema",
+    "observed": 2.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "PUB-23",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "PUB-23",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "PUB-23",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "PUB-23",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "PUB-23",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "PUB-23",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "PUB-23",
+    "bucket": "tool-schema",
+    "observed": 1.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "SEO-01",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "SEO-01",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "SEO-01",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "SEO-01",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "SEO-01",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "SEO-01",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "SEO-01",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "SEO-02",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "SEO-02",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "SEO-02",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "SEO-02",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "SEO-02",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "SEO-03",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "SEO-03",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "SEO-03",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "SEO-03",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "SEO-03",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "SEO-03",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "SEO-03",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "SEO-04",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "SEO-04",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "SEO-04",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "SEO-04",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "SEO-04",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "SEO-04",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "SEO-04",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "SEO-05",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "SEO-05",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "SEO-05",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "SEO-05",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "SEO-05",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "SEO-05",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "SEO-05",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "SEO-06",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "SEO-06",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "SEO-06",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.05555555555555556
+   },
+   {
+    "test": "SEO-06",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "SEO-06",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.058333333333333334
+   },
+   {
+    "test": "SEO-07",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "SEO-07",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "SEO-07",
+    "bucket": "code:line",
+    "observed": 0.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "SEO-07",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "SEO-07",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "SEO-07",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "SEO-07",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "SEO-08",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "SEO-08",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "SEO-08",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "SEO-08",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "SEO-08",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "SEO-08",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "SEO-08",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "TRN-01",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "TRN-01",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "TRN-01",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "TRN-01",
+    "bucket": "config",
+    "observed": 1.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "TRN-01",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "TRN-01",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "TRN-01",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "TRN-02",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "TRN-02",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "TRN-02",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "TRN-02",
+    "bucket": "config",
+    "observed": 1.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "TRN-02",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "TRN-02",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "TRN-02",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "TRN-03",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "TRN-03",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "TRN-03",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "TRN-03",
+    "bucket": "config",
+    "observed": 1.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "TRN-03",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "TRN-03",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "TRN-03",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "TRN-04",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "TRN-04",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "TRN-04",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "TRN-04",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "TRN-04",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "TRN-05",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "TRN-05",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "TRN-05",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "TRN-05",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "TRN-05",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "TRN-05",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "TRN-05",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "TRN-06",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "TRN-06",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "TRN-06",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "TRN-06",
+    "bucket": "config",
+    "observed": 1.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "TRN-06",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "TRN-06",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "TRN-06",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "TRN-07",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "TRN-07",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "TRN-07",
+    "bucket": "code:line",
+    "observed": 1.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "TRN-07",
+    "bucket": "config",
+    "observed": 1.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "TRN-07",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "TRN-07",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "TRN-07",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "WF1-01",
+    "bucket": "agent-prompt",
+    "observed": 2.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "WF1-01",
+    "bucket": "code:fn",
+    "observed": 1.0,
+    "expected": 0.363063063063063
+   },
+   {
+    "test": "WF1-01",
+    "bucket": "code:line",
+    "observed": 3.0,
+    "expected": 2.492792792792793
+   },
+   {
+    "test": "WF1-01",
+    "bucket": "config",
+    "observed": 2.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "WF1-01",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.3946078431372549
+   },
+   {
+    "test": "WF1-01",
+    "bucket": "skill-prose",
+    "observed": 1.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "WF1-01",
+    "bucket": "tool-schema",
+    "observed": 1.0,
+    "expected": 0.45702614379084966
+   },
+   {
+    "test": "WF1-02",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "WF1-02",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "WF1-02",
+    "bucket": "code:line",
+    "observed": 2.0,
+    "expected": 1.592792792792793
+   },
+   {
+    "test": "WF1-02",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "WF1-02",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.3946078431372549
+   },
+   {
+    "test": "WF1-02",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "WF1-02",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.45702614379084966
+   },
+   {
+    "test": "WF1-03",
+    "bucket": "agent-prompt",
+    "observed": 2.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "WF1-03",
+    "bucket": "code:fn",
+    "observed": 1.0,
+    "expected": 0.363063063063063
+   },
+   {
+    "test": "WF1-03",
+    "bucket": "code:line",
+    "observed": 2.0,
+    "expected": 1.592792792792793
+   },
+   {
+    "test": "WF1-03",
+    "bucket": "config",
+    "observed": 2.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "WF1-03",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.3946078431372549
+   },
+   {
+    "test": "WF1-03",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "WF1-03",
+    "bucket": "tool-schema",
+    "observed": 1.0,
+    "expected": 0.45702614379084966
+   },
+   {
+    "test": "WF2-01",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "WF2-01",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.363063063063063
+   },
+   {
+    "test": "WF2-01",
+    "bucket": "code:line",
+    "observed": 0.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "WF2-01",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "WF2-01",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "WF2-01",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "WF2-01",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "WF2-02",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "WF2-02",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "WF2-02",
+    "bucket": "code:line",
+    "observed": 0.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "WF2-02",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "WF2-02",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "WF2-02",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "WF2-02",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "WF2-03",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "WF2-03",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "WF2-03",
+    "bucket": "code:line",
+    "observed": 0.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "WF2-03",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "WF2-03",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "WF2-03",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "WF2-03",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "WF3-01",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "WF3-01",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.363063063063063
+   },
+   {
+    "test": "WF3-01",
+    "bucket": "code:line",
+    "observed": 0.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "WF3-01",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "WF3-01",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "WF3-01",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "WF3-01",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "WF3-02",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "WF3-02",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.363063063063063
+   },
+   {
+    "test": "WF3-02",
+    "bucket": "code:line",
+    "observed": 0.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "WF3-02",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "WF3-02",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "WF3-02",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "WF3-02",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "WF3-03",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "WF3-03",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.3
+   },
+   {
+    "test": "WF3-03",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "WF3-03",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "WF3-03",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.0457516339869281
+   },
+   {
+    "test": "WF4-01",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "WF4-01",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "WF4-01",
+    "bucket": "code:line",
+    "observed": 0.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "WF4-01",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "WF4-01",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "WF4-01",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "WF4-01",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "WF4-02",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "WF4-02",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "WF4-02",
+    "bucket": "code:line",
+    "observed": 0.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "WF4-02",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "WF4-02",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "WF4-02",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "WF4-02",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "WF5-01",
+    "bucket": "agent-prompt",
+    "observed": 1.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "WF5-01",
+    "bucket": "code:fn",
+    "observed": 1.0,
+    "expected": 0.363063063063063
+   },
+   {
+    "test": "WF5-01",
+    "bucket": "code:line",
+    "observed": 2.0,
+    "expected": 1.6927927927927928
+   },
+   {
+    "test": "WF5-01",
+    "bucket": "config",
+    "observed": 1.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "WF5-01",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "WF5-01",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "WF5-01",
+    "bucket": "tool-schema",
+    "observed": 1.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "WF5-02",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "WF5-02",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "WF5-02",
+    "bucket": "code:line",
+    "observed": 2.0,
+    "expected": 1.6927927927927928
+   },
+   {
+    "test": "WF5-02",
+    "bucket": "config",
+    "observed": 1.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "WF5-02",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "WF5-02",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "WF5-02",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "WF6-01",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.07492427865455126
+   },
+   {
+    "test": "WF6-01",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.363063063063063
+   },
+   {
+    "test": "WF6-01",
+    "bucket": "code:line",
+    "observed": 0.0,
+    "expected": 1.6927927927927928
+   },
+   {
+    "test": "WF6-01",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "WF6-01",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "WF6-01",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "WF6-01",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   },
+   {
+    "test": "WF6-02",
+    "bucket": "agent-prompt",
+    "observed": 0.0,
+    "expected": 0.026143790849673203
+   },
+   {
+    "test": "WF6-02",
+    "bucket": "code:fn",
+    "observed": 0.0,
+    "expected": 0.06306306306306306
+   },
+   {
+    "test": "WF6-02",
+    "bucket": "code:line",
+    "observed": 0.0,
+    "expected": 0.7927927927927928
+   },
+   {
+    "test": "WF6-02",
+    "bucket": "config",
+    "observed": 0.0,
+    "expected": 0.11437908496732026
+   },
+   {
+    "test": "WF6-02",
+    "bucket": "skill",
+    "observed": 0.0,
+    "expected": 0.041666666666666664
+   },
+   {
+    "test": "WF6-02",
+    "bucket": "skill-prose",
+    "observed": 0.0,
+    "expected": 0.032679738562091505
+   },
+   {
+    "test": "WF6-02",
+    "bucket": "tool-schema",
+    "observed": 0.0,
+    "expected": 0.10408496732026143
+   }
+  ]
+ },
+ "reference_passed_WF4-01": {
+  "baseline": false,
+  "same_start": false,
+  "restart": false,
+  "concurrent": false
+ },
+ "launch_recovery": {
+  "interrupted_attempts": 6,
+  "additional_completed_responses": 4,
+  "additional_response_tokens": 8147,
+  "valid_observations": 0,
+  "original_journals_sha256": {
+   "gptoss/worker1-learning-calibration/attempts/0000000.json": "963de40d772df123160c109dc74a2e7a5c784b2a41a4005f9e8a9636e3997214",
+   "gptoss/worker10-learning-calibration/attempts/0000000.json": "8d62d9706ac5863ae0c77d469d7ad0a9258a1281925a10e2576686b7c110e706",
+   "gptoss/worker15-learning-calibration/attempts/0000000.json": "4b2edd0a7281aee1bc0355e34f7470a083fbac4b5715321afde290cb2ebc249c",
+   "gptoss/worker2-learning-calibration/attempts/0000000.json": "281df91f8907948fde0f730a7ac0087e59e76c4cb7a385e4f4ad8241d3afcd7a",
+   "gptoss/worker4-learning-calibration/attempts/0000000.json": "d0bfb053155c09ee2755dd7885b2a4d4ac8cee19a4043b7d811d8be50f6f2966",
+   "gptoss/worker7-learning-calibration/attempts/0000000.json": "85853d6430695811fd6686ede45b51cdd68793afa1ed114888653885f24ccd88"
+  }
+ },
+ "fitting_token_reconciliation": {
+  "valid_observations": 59867218,
+  "launch_interruption_returned": 8147,
+  "invalid_workflows_returned_before_error": 180738,
+  "client_response_total": 60056103,
+  "engine_only_on_failed_responses": 15675,
+  "engine_finished_collection_total": 60071778,
+  "same_start_controls_before_collection": 10912254,
+  "isolated_request_checks": [
+   {
+    "variant": "g_setting_default_agent_5",
+    "extra_engine_tokens_on_isolated_error": 2610
+   },
+   {
+    "variant": "g_setting_default_agent_8",
+    "extra_engine_tokens_on_isolated_error": 2615
+   }
+  ],
+  "scope": "Completed engine requests. Lifetime counters can also include work aborted before a response."
+ },
+ "local_source_sha256": {
+  "recovery/fitting-diagnostic.json": "36e387cb5c020e890e39c0c88e77b96e193da415c4697487a0d7342c61471a72",
+  "recovery/learning.json": "1f9be95950ca239cccdeda65453d139ce429483cc44ce1ff6557d53af3868b5f",
+  "recovery/initial-interruptions.json": "bf67572949b1147988b6b63db0c4444ed185a17083163f117d7214e48871956f",
+  "parallel_audit.json": "f254974b8eaf0bdbd882a102b11a4cc0afe05111ce3285accd21bc258f30551e",
+  "reference/evidence.json": "bfa178843b9534bb34fd6fb7afa884f90b7d53f1aa1b177d0c43b51aef25aff5"
+ }
+}

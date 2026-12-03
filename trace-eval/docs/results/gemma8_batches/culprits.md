@@ -17,8 +17,8 @@ each test the batch reaches.
   reveals, so the map points at the gap in the suite before anything runs.
 - **A culprit known before any run:** in 2 batches a member fails a test in its own replay, both times
   `code_termination_off_by_six` (WF4-01, WF4-02 and WF6-01).
-- **One owner:** 1,505 of the 2,766 reached tests are reached by one member, so a failure there names its member
-  with no further run; 1,261 by several.
+- **One owner:** 1,505 of the 2,766 reached tests are reached by one member, giving one candidate for a standalone
+  culprit, still to be confirmed; 1,261 by several. A member that passes alone may participate in an interaction.
 - **Checked once for the day:** the reached tests are 2,766 runs for the batches, 4,309 if each member were
   checked alone, and 55% of the tokens (whole tests, before the replay's savings and any stop).
 
@@ -58,16 +58,15 @@ that the test reveals in the member's own recording; a pair with none is one onl
   culprit alone, 5 that only the members together fail.
 - **Every culprit is a suspect:** 273 of 273. The suspects are 1.94 members on average, of 5.67, and the one
   suspect is the culprit in 85 of the 273.
-- **Fewer runs to find the culprit:** halving the suspects finds one in 0.92 runs of the failing test on average,
-  halving all the members in 2.53.
+- **Estimated halving depth:** 0.92 among the suspects on average, against 2.53 among all members. This is the
+  idealized `ceil(log2(n))` calculation, not live diagnosis; it omits confirmation and interaction handling.
 - **Only together:** each of the 5 such pairs has suspects, members that reach the test alone without failing it;
   halving them ends with no single culprit, which is how the batch's interaction shows.
 - **Live:** of the 18 batches whose live check failed on a test with a culprit alone, the suspects hold every
   culprit in all 18 and are that culprit alone in 9. The component the check blamed most belongs to a culprit in
   13.
 
-"Runs to find it" is the mean number of runs of the failing test that find one culprit by halving, among the
-suspects and among all the members.
+"Runs to find it" in the original table below is that idealized halving-depth estimate.
 
 | batch | members | revealing tests | with a culprit alone | culprit among the suspects | one suspect, the culprit | runs to find it: suspects, all members |
 |---|---|---|---|---|---|---|

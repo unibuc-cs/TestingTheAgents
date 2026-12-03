@@ -1,10 +1,7 @@
-"""Two more baselines of the default comparison.
+"""Additional comparison strategies: observed_diverse and history_ml.
 
-observed_diverse  observed selection with "additional"-greedy breadth over distinct behaviours
-history_ml        predictive test selection: logistic regression on affinity/cost/risk features,
-                  trained on the outcomes of the *other* changes; the one baseline that learns from the same
-                  history as the proposed method
-"""
+observed_diverse favors coverage of distinct behaviors. history_ml fits a logistic failure predictor
+from the allowed earlier changes, using affinity, risk and cost features."""
 
 import math
 from collections import defaultdict

@@ -1,46 +1,21 @@
-"""Check one change live, as a developer would before merging it: the prototype.
+"""Check a changed application by replaying saved answers, then running the tests that need new answers.
 
-The check has two phases.
+A failure can be confirmed by repetition and a failing batch can be reduced to a reproducing subset.
+An early clean stop uses either a fixed risk threshold or a threshold calibrated by stopping.py;
+only the calibrated rule has a miss-rate guarantee, subject to its exchangeability assumption.
 
-1. Replay (``replay_first.py``): every test runs on the changed app with the model's calls answered from the
-   answers recorded on the original app. A test that replays to the end has its outcome for no tokens; if one of
-   those fails that passes on the original app, the change is a regression and the check ends there. The other
-   tests diverge: they send the model something the original app never sent.
-2. The adaptive method (``selection/adaptive_bayes.py``) picks among the diverged tests, one at a time. Each runs
-   at once with the real model, behind the same recorded answers, so only the requests from its divergence on are
-   paid for, and its outcome decides what runs next. The check stops at the first failure, when every diverged
-   test has passed, when the method is confident nothing broke, or when the budget is spent. One failing run of
-   a long test can be the minority of its runs, so a failure can first be confirmed (``confirm``): the test is
-   run again, and a third time when the second run passes; two failures of three count.
+Legacy histories must match the workspace application. Versioned histories use their sealed source snapshot
+and require compatible serving metadata. Optional check receipts save covered observations for refresh;
+diagnostic subset runs are kept separate. The command also reports coverage of the checked change."""
 
-For a batch (a day's changes checked as one), each member is also replayed alone after phase 1, still with no
-model: which tests each member reaches, the members that reach none, and, when a test fails, the members that can
-make it fail on their own (``culprits.py``).
-
-"Confident" is a threshold on the method's probability that something broke. By default it is the method's
-constant. With a target miss rate (``miss_rate``) it is set on the history's own changes, per group of changes, so
-that a regression is called clean at most that often (``stopping.py``); the method then learns from the half of
-the recorded changes the threshold was not set on, and goes on through every test the change reaches unless the
-threshold stops it.
-
-What is known beforehand comes from a recorded experiment (``--history``): the answers of the original app (its
-cassette), each test's cost and the code it exercises there, and how earlier changes of each kind showed up in the
-tests. Record it with the same model and the same version of the app (``traceeval experiment``), since code is
-matched by line number and answers by the exact request: the check refuses a history whose copy of the app is not
-``traceeval/sut`` as it is now (``manifest.py::drift``).
-
-After the verdict it prints the change coverage (``coverage.change_coverage``) of the tests whose outcome is now
-known, replayed or run: the share of the changed components they exercised, the share of the properties the change
-may affect that they checked, and the affected properties left unchecked.
-"""
-
+import json
+import math
 import random
 import tempfile
 import time
 from pathlib import Path
 
 from traceeval.catalog import load_catalog, load_properties
-from traceeval.llm.chat import new_client
 from traceeval.mutation import compute_changeset, get_mutation, materialize_variant
 from traceeval.selection import SelectionContext, get_strategy
 from traceeval.selection.adaptive_bayes import AdaptiveBayes
@@ -54,14 +29,17 @@ from .coverage import (
     affected_properties,
     affected_workflows,
     change_coverage,
+    enforce_floor_verdict,
     features,
     invoked,
     tools_called,
 )
 from .culprits import day_map, member_replays
-from .executor import run_case
+from .generations import fresh_learning, resolve_history
 from .history import History
-from .manifest import drift
+from .isolation import failure_signature, isolate_failure
+from .live import CaseRunner, confirm_case
+from .manifest import baseline_copy, drift, load_manifest
 from .replay_first import cassette_client, cassette_path, in_front, recording_engine, replay_suite, write_cassette
 from .stopping import clean_threshold
 from .sutloader import load_sut
@@ -75,18 +53,48 @@ def check(
     confirm: bool = False,
     miss_rate: float | None = None,
     floor: bool = False,
+    isolate: bool = False,
+    isolation_budget: float = 0.05,
+    isolation_output: Path | None = None,
+    check_evidence: Path | None = None,
+    serving_id: str | None = None,
+    strategy: str = "adaptive_bayes",
+    no_early_stop: bool = False,
 ):
-    """Check ``change``, a mutation id or the folder of a changed copy of ``traceeval/sut``, spending at most
-    ``budget`` (a fraction of the full suite's tokens) on the model. Prints the replay's result and each test as
+    """Check ``change``, a mutation id or the folder of a changed copy of ``traceeval/sut``, with a nominal
+    ``budget`` fraction of the full suite's tokens; actual test cost and confirmation may overrun it.
+    Prints the replay's result and each test as
     it runs, then the verdict and the change coverage; returns the execution log. With ``confirm`` a test that
     fails is run again before its failure ends the check. With ``miss_rate`` the clean verdict's threshold is set
     on the history's changes, for that miss rate at most. With ``floor`` no clean verdict is given before the
     coverage floor has run: the cheapest reached tests that cover every changed component and every affected
-    mandatory property (``coverage.coverage_floor``)."""
-    # The change is compared with traceeval/sut as it is now, and what is known beforehand was recorded on the app
-    # as it was. If the two differ, even by a comment, the recorded line numbers and answers no longer fit: refuse.
-    if "app" in (differs := drift(history_dir)):
+    mandatory property (``coverage.coverage_floor``). ``isolate`` diagnoses the first failing test of a named
+    batch, with a separate ``isolation_budget`` fraction of the suite; ``isolation_output`` saves its evidence.
+    ``no_early_stop`` disables clean-risk thresholds while retaining first-failure and budget stopping."""
+    if not math.isfinite(isolation_budget) or isolation_budget < 0:
+        raise ValueError("isolation_budget must be finite and nonnegative")
+    if no_early_stop and miss_rate is not None:
+        raise ValueError("choose either no_early_stop or miss_rate")
+    method_class = type(get_strategy(strategy))
+    if not issubclass(method_class, AdaptiveBayes):
+        raise ValueError("check requires an adaptive Bayesian strategy")
+    history_dir = resolve_history(history_dir)
+    manifest = load_manifest(history_dir)
+    if manifest.get("generation"):
+        from .refresh import serving_identity
+
+        if serving_identity(backend, manifest["serving"]["id"]) != manifest["serving"]:
+            raise ValueError("check needs the baseline generation's model, judge and serving setup; refresh first")
+    if isolate and (Path(change).is_dir() or not get_mutation(change).members):
+        raise ValueError("--isolate needs a catalog batch with named members")
+    # Legacy experiments are anchored to the workspace app. Generations are anchored to their immutable snapshot;
+    # the catalog must still match because checks read its current test definitions.
+    differs = drift(history_dir)
+    if "catalog" in differs:
+        raise SystemExit(f"{differs['catalog']}. Refresh the baseline before checking this catalog")
+    if "app" in differs and not manifest.get("generation"):
         raise SystemExit(f"{differs['app']}. Record the history again: traceeval experiment --workdir <new folder>")
+    original = baseline_copy(history_dir) if manifest.get("generation") else SUT_ROOT
     history = History.load(history_dir)
     catalog = {c.id: c for c in load_catalog()}
     cases = [catalog[t] for t in history.test_ids() if t in catalog]
@@ -101,11 +109,11 @@ def check(
         members = []  # for a batch, the catalog changes it bundles: the method does not learn from them
         if Path(change).is_dir():
             sut_dir = Path(change)
-            cs = compute_changeset(SUT_ROOT, sut_dir, name=sut_dir.name)
+            cs = compute_changeset(original, sut_dir, name=sut_dir.name)
         else:
             mutation = get_mutation(change)
             members = mutation.members
-            sut_dir, cs = materialize_variant(mutation, Path(tmp))
+            sut_dir, cs = materialize_variant(mutation, Path(tmp), baseline=original)
         sut = load_sut(sut_dir)
         print(f"{cs.variant}: changed {', '.join(sorted(cs.ids())) or 'nothing but comments or formatting'}")
 
@@ -133,41 +141,27 @@ def check(
             _print_day(day, diverged, time.perf_counter() - started)
 
         # ---- phase 2, the diverged tests, live: the recorded answers stay in front of the model
-        seconds = [0.0]  # wall time of the tests run so far
+        runner = CaseRunner(history_dir, backend, verbose=True)
+        if check_evidence is not None:
+            from .receipts import CheckRecorder
 
-        def run_once(test_id: str, again: bool = False) -> tuple[bool, float]:
-            """Run the test now, on the changed app, with the real model behind the recorded answers. A run the
-            environment broke (the model server did not answer) is tried once more; if it breaks again, the check
-            stops rather than read the failure as the change's. The cost is the tokens the model was asked for."""
-            for _ in range(2):
-                client.begin()
-                rec = run_case(sut, catalog[test_id], backend=backend, variant=cs.variant)
-                seconds[0] += rec["latency_ms"] / 1000
-                if rec["classification"] != "INFRA_INVALID":
-                    break
-            else:
-                cause = (rec["error"] or "").strip().splitlines()[-1]
-                raise SystemExit(f"stopped: the model did not answer while {test_id} ran ({cause}); no verdict")
-            spent = max(0.0, float(rec["tokens"] - client.served_tokens))  # without what the cassette answered
-            outcome = "pass" if rec["passed"] else f"FAIL {','.join(rec['failed_checks']) or rec['classification']}"
-            whole = f" ({rec['tokens']:,} with its replayed part)" if client.served_tokens else ""
-            label = f"{test_id} (again)" if again else test_id
-            print(f"  {label:22s} {outcome:40s} {spent:>7,.0f} tokens{whole}", flush=True)
-            return rec["passed"], spent
+            runner = CheckRecorder(sut_dir, history_dir, backend, serving_id, check_evidence)
+        failures = {}
 
         def oracle(test_id: str) -> tuple[bool, float]:
             """What the method is told about a test: the outcome of one run. With ``confirm`` a failure is not
             taken at its word: the test is run again, and a third time when the second run passes. Two failures
             of three are a failure; one that does not repeat counts as a pass. Every run made is paid for."""
-            passed, spent = run_once(test_id)
-            if passed or not confirm:
-                return passed, spent
-            passed, more = run_once(test_id, again=True)
-            spent += more
-            if passed:  # one failure and one pass: a third run decides
-                passed, more = run_once(test_id, again=True)
-                spent += more
-            return passed, spent
+            answer = confirm_case(
+                lambda again: runner.once(sut, catalog[test_id], cs.variant, again),
+                lambda rec: not rec["passed"],
+                confirm=confirm,
+            )
+            if answer.matched is None:
+                raise SystemExit(f"stopped: {answer.reason} while {test_id} ran; no verdict")
+            if answer.matched:
+                failures[test_id] = next(o.record for o in answer.observations if not o.record["passed"])
+            return not answer.matched, answer.cost
 
         if found:
             log = ExecutionLog("replay", steps=[(t, False, 0.0) for t in found], stop_reason="regression")
@@ -179,18 +173,27 @@ def check(
             # The method reasons about the components of the change set. A change that reaches the model without
             # leaving one (a re-wrapped prompt, say) gives it nothing to reason about: the diverged tests then run
             # cheapest first.
-            method = get_strategy("adaptive_bayes" if cs.components else "cheapest")
+            method = method_class() if cs.components else get_strategy("cheapest")
             if not cs.components:
                 print("the change set is empty, yet tests diverge: they run cheapest first")
+            elif manifest.get("generation") and (not fresh_learning(manifest) or miss_rate is None):
+                print(
+                    "new baseline: no calibrated early stop; run every reached test unless a failure or budget stops it"
+                )
+                learn = learn if fresh_learning(manifest) else []
+                method = method_class(eps_clean=-math.inf, exhaustive=True, cover_floor=floor)
+            elif no_early_stop:
+                print("early clean stopping disabled; run every reached test unless a failure or budget stops it")
+                method = method_class(eps_clean=-math.inf, exhaustive=True, cover_floor=floor)
             elif miss_rate is not None:
                 # The clean threshold set on the recorded changes instead of the method's constant. The method
                 # then learns from the half of them the threshold was not set on, and runs every reached test
                 # unless the threshold stops it.
-                tau, learn, basis = clean_threshold(history_dir, history, catalog, cs, miss_rate, learn)
+                tau, learn, basis = clean_threshold(history_dir, history, catalog, cs, miss_rate, learn, strategy)
                 print(basis)
-                method = AdaptiveBayes(eps_clean=tau, exhaustive=True, cover_floor=floor)
+                method = method_class(eps_clean=tau, exhaustive=True, cover_floor=floor)
             elif floor:
-                method = AdaptiveBayes(cover_floor=True)
+                method = method_class(cover_floor=True)
             ctx = SelectionContext(
                 change=cs,
                 catalog=catalog,
@@ -201,9 +204,9 @@ def check(
                 replayed=replayed,
                 prefix={t: float(replay[t]["tokens"]) for t in diverged},
             )
-            client.live = new_client(backend)
-            with in_front(backend, client):
-                log = method.run(ctx, oracle)
+            log = method.run(ctx, oracle)
+            if floor:
+                enforce_floor_verdict(ctx, log)
         sut.unload()
 
     failed = sorted({t for t, ok, _ in log.steps if not ok})
@@ -231,9 +234,10 @@ def check(
     live = len(log.steps) if not found else 0  # the failures the replay found were not run
     share = log.cost / history.total_cost()
     spent = (
-        f"{live} tests run with the model, {log.cost:,.0f} tokens ({share:.0%} of the suite), "
-        f"{seconds[0]:.0f} s (the whole suite takes about {history.total_seconds():.0f} s, one test at a time)"
+        f"{live} tests run with the model, {log.cost:,.0f} tokens ({share:.0%} of the suite), {runner.seconds:.0f} s"
     )
+    if not manifest.get("generation"):
+        spent += f" (the whole suite takes about {history.total_seconds():.0f} s, one test at a time)"
     p = f"; P(something broke) = {log.p_broken:.2f}" if log.p_broken is not None else ""
     print(f"{verdict}\n{spent}{p}")
     # The components the posterior holds responsible: for a batch of changes, which of them the failure points at.
@@ -250,6 +254,31 @@ def check(
     # original app (one that fails there checks nothing)
     known = log.executed + sorted(t for t in replayed if passes[t] and t not in log.executed)
     _print_coverage(cs, known, history, catalog)
+    if isolate and failed:
+        # Diagnose the first failed test. Detection and diagnosis have separate costs and verdicts.
+        test = failed[0]
+        target = failure_signature(replay[test] if test in found else failures[test])
+        diagnosis = isolate_failure(
+            members,
+            suspected[test],
+            catalog[test],
+            target,
+            history_dir,
+            backend,
+            isolation_budget * history.total_cost(),
+            confirm=confirm,
+            batch_id=cs.variant,
+            verbose=True,
+        )
+        log.isolation = diagnosis.to_dict()
+        print(
+            f"isolation: {diagnosis.status}: {', '.join(diagnosis.members)}"
+            f"{'; ' + diagnosis.reason if diagnosis.reason else ''}; {diagnosis.tokens:,.0f} extra tokens"
+        )
+        if isolation_output is not None:
+            isolation_output = Path(isolation_output)
+            isolation_output.parent.mkdir(parents=True, exist_ok=True)
+            isolation_output.write_text(json.dumps(log.isolation, indent=2) + "\n", encoding="utf-8")
     return log
 
 

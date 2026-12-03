@@ -146,31 +146,73 @@ flowchart LR
 Each vLLM server listens only on the GPU server's own localhost, so nobody on the network can reach it. Your
 PC gets in through one SSH tunnel per model, which uses the same key you log in with.
 
-Runs are repeatable, with one caveat. Decoding is greedy (temperature 0), so the same prompt gives the same answer;
-on vLLM nearly rather than bit-exactly. Two settings of the server enter the arithmetic, and once in a while flip a
-token and with it the rest of the run ([RESEARCH_PLAN.md](RESEARCH_PLAN.md) §5.2):
+Decoding is greedy (temperature 0), but that alone does not establish repeatability. Two settings of the server
+can change its arithmetic and occasionally flip a token and the rest of the run
+([RESEARCH_PLAN.md](RESEARCH_PLAN.md) §5.2):
 
 | setting | what it does to an answer | how to take it out |
 |---|---|---|
 | the batch a request lands in | a test's runs differ from each other | one test at a time per server: `--workers` as many as servers |
 | the server's prefix cache | the answer depends on what the server was sent before | `TRACEEVAL_VLLM_ARGS="--no-enable-prefix-caching" scripts/gpu_remote.sh up gemma` |
 
-With both taken out, Gemma and Qwen answer every request the same way again, also after a restart of the server:
+In the measured controls with both taken out, Gemma and Qwen answer every request the same way again,
+also after a restart of the server:
 no request is answered otherwise, of 11,010 for Gemma (`runs/gemma8_exact`) and of 5,310 for Qwen
 (`runs/qwen8_exact`). A pass of the suite then takes six minutes instead of half a minute with Gemma, and 20
 instead of 16 with Qwen, which was recorded one test at a time already.
 
-How much the default setting matters depends on the model. A change that alters nothing, recorded again and again
-against the baseline, measures it ([RESEARCH_PLAN.md](RESEARCH_PLAN.md) §5.8 has the numbers):
+The current GPT-OSS control study uses the same restrictions, with one copy spanning two H100 80 GB GPUs.
+It records three full passes for a reference, a same-start control and a restart control: all 1,620 runs are
+valid, every one of the 6,150 control requests matches the reference, and all test outcomes agree. The
+reference covers 913 distinct request keys. See [the repeatability report](results/gptoss8_exact/repeatability.md)
+and the commands in [the analysis guide](../scripts/analysis/README.md). These observations support the
+measured configuration; they do not establish that future requests or different settings will repeat.
+
+The follow-up freezes all 43 changes and records each of their 1,406 reached test pairs three times:
+4,218 valid fresh observations, with no variation in complete outcomes. The other 6,334 pairs are marked
+replay stand-ins. All 11,766 known requests among 29,985 fresh calls match the reference; none of 5,757
+distinct keys across changed runs has multiple visible answers. Twenty-seven changes regress, including
+three intended benign edits. At a nominal 20% budget, the offline replay-first comparison finds all 27
+with `observed_diverse` and `risk_aware_ts`, for mean new-request costs of 1.50% and 1.64% of a suite.
+Default `adaptive_bayes` calls three regressions clean even at a full budget in this 43-change
+comparison. See the [complete report](results/gptoss8_exact/report.md) and its separate
+`comparison_evidence.json`. The controls cost 16,614,693 tokens and changed-run collection 54,752,505;
+neither is part of the per-check strategy cost.
+
+A later server start fails compatibility with that reference despite matching captured model revision,
+GPU identities, software versions and serving flags: 540 valid observations contain 429 different answers
+among 1,572 known requests, 1,332 novel requests, 17 pass/fail flips and 24 complete-outcome differences.
+Within that start, repeated answers and outcomes agree. The original measurements remain evidence for their
+own starts; their changed-run outcomes cannot be reused under the incompatible start.
+
+The stopping study freezes 160 new source snapshots before observing their outcomes: 24 for learning,
+68 for calibration and 68 for evaluation. Its fresh batch-invariant reference agrees on 1,620 sequential
+observations; a further 540 observations agree under sixteen concurrent workers on fmi0, with peak load
+verified in the server log. Both GPU pairs were used for controls,
+but the HPC endpoint failed compatibility: its eight-worker audit had 426 different known answers and
+11 pass/fail flips; sequential and eager diagnostics also differed. Those observations and costs are
+retained separately. Each collection worker is bound to its audited server start. All 24 learning changes
+supplied the fitted sensitivities. Two calibration pairs on a baseline-failing test lack valid observations.
+An amendment recorded before held-out collection retains both as missing and requires complete
+selectable pairs and fresh audits. The thresholds were then frozen. All 2,391 selectable held-out pairs
+and 11 fresh audits were valid. One further baseline-failing `WF4-01` outcome remained missing.
+Of 44 observed held-out regressions, fixed 0.05 detected 39, calibrated stopping detected 40 and disabling
+early clean stopping detected 44 at both the 20% and unlimited budgets. Mean costs per change were
+49,887, 52,347 and 55,188 live tokens, respectively. [Held-out results](results/gptoss_stopping/report.md).
+The exact backend versions, flags and commands
+are in [the analysis guide](../scripts/analysis/README.md); successful startup is not evidence of repeatability.
+
+How much the default setting matters depends on the model. Earlier unchanged controls on the previous
+application, with prefix caching enabled, found ([RESEARCH_PLAN.md](RESEARCH_PLAN.md) §5.8):
 
 - Gemma: the outcomes agree, one test at a time and in batches;
 - Qwen: they agree one test at a time, not in batches;
 - gpt-oss: they agree in neither, and change with a restart of the server.
 
-So a ground truth comes from several repetitions and a majority vote (`--reps 3`) and, for a model served like
-Qwen, from changed copies recorded one test at a time; for a model like gpt-oss, the baseline and the changes would
-also have to come from one start of the server. vLLM's batch-invariant mode would take the batch out of the
-arithmetic, but neither Qwen3.8 nor Gemma 4 can be served in it
+Repeated runs and a majority vote (`--reps 3`) describe the observed outcomes, but cannot establish answer
+repeatability. Measure fresh controls within a server start and across a restart under the intended settings;
+keeping everything in one start is not sufficient when answers still vary within it. In the earlier
+batch-invariant-mode probe, neither Qwen3.8 nor Gemma 4 could be served in that mode
 ([results/gemma7/batch_invariant.md](results/gemma7/batch_invariant.md)).
 
 ## 4. The GPU server, step by step
@@ -382,11 +424,11 @@ traceeval report --workdir runs/gemma8_gen
   answer, and the app has no limit on model calls. The recorder prints a line per run; when none comes for a long
   while, stop it and take the recording up again with `--resume --only <the remaining ids>`, that change left out.
 
-`--reps 1` is good for a first look. For a ground truth you'll rely on, `--reps 3` is enough for Gemma (section 7);
-the recording the results come from used 5. The majority vote over the repetitions absorbs the one-off differences
-of section 3; for a model whose answers vary more, no number of repetitions settles it
-([RESEARCH_PLAN.md](RESEARCH_PLAN.md) §5.8). Served so that every answer repeats (section 3), one run is the ground
-truth: Qwen's generated changes are recorded with `--reps 1`.
+`--reps 1` is useful for a first look. Gemma's measured majority outcomes stabilize at three repetitions
+(section 7); the main recording used five. This is separate from checking whether the individual answers
+repeat: a stable majority can hide answer variation ([RESEARCH_PLAN.md](RESEARCH_PLAN.md) §5.8).
+Qwen's generated changes use `--reps 1` under the serving setup whose fresh controls found no differing answers
+(section 3). Those controls support reuse on the measured requests, without guaranteeing future agreement.
 
 The work folder is git-ignored ([USER_GUIDE.md](USER_GUIDE.md) §1 shows its layout); to keep a run, copy its
 `results/` into `docs/results/`.
@@ -424,6 +466,7 @@ traceeval check my-sut-copy --history runs/qwen8 --backend llm                  
 traceeval check benign_orchestrator_prompt_wording --history runs/gemma8 --confirm   # a failure is run again first
 traceeval check skill_seo_drop_length_guard --history runs/gemma8_gen --miss-rate 0.1   # "clean" at a miss rate
 traceeval check skill_seo_drop_length_guard --history runs/gemma8_gen --miss-rate 0.1 --floor   # and covered
+traceeval check batch_nightly --history runs/gemma8 --confirm --isolate --isolation-output runs/diagnosis.json
 ```
 
 `--confirm` is for the test whose runs disagree: one failing run of a long test can be the minority of its runs.
@@ -480,12 +523,14 @@ It prints how many tests replay and how many diverge, then each test of the loop
   with its probability for each, most likely first; and for each test that failed, its suspects from the map: the
   members whose own replay reaches it or fails it.
 
-`--history` is a recording made with the same model (the README) and on the app as it is now;
+For a legacy experiment, `--history` is a recording made with the same model (the README) and on the app as it is now;
 `traceeval experiment --reps 1` is enough for it.
 
 - The check refuses a recording whose copy of the app (`variants/baseline/sut`) differs from `traceeval/sut`, even
   by a comment: recorded answers are found by the exact request and code by line number.
 - A changed copy of the app is compared with `traceeval/sut`, so copy that folder before editing it.
+- A versioned generation instead compares against its sealed snapshot, and checks its catalog and observed
+  serving provenance. An active store can be passed as `--history` (see below).
 - Should a change leave the change set empty and still make tests diverge, the method has nothing to reason about,
   and the diverged tests run cheapest first.
 
@@ -505,6 +550,29 @@ other GPUs than the recording's ([results/gemma8/live_checks.md](results/gemma8/
 The same 43 checks with `--miss-rate 0.1 --confirm`, no budget and `runs/gemma8_gen` as the history find all 28
 regressions and raise no false alarm, for 2.8% of the suite's tokens per check
 ([results/gemma8_gen/live_checks_miss_rate.md](results/gemma8_gen/live_checks_miss_rate.md)).
+
+### Refreshing the next day's baseline
+
+`traceeval refresh --source <final-sut> --history <parent> --store runs/daily --generation day1
+--serving-id <weights-and-settings-id>` replays the final accepted app and records only missing model requests.
+It refreshes all baseline outcomes, traces, dependencies and token-cost estimates, verifies the resulting
+cassette, then audits a seeded sample using uncached live calls. Three repetitions of reached tests and two
+fresh runs of 20 replayed tests are the defaults. Model, catalog or serving changes require a full recording;
+`--full --budget 4` also requests one explicitly.
+
+A generation is activated only after a complete suite, no newly failing test and an agreeing audit. Interrupted
+generations resume with `--resume`, keeping the previous baseline active. The next check accepts `--history
+runs/daily`; old training variants and thresholds are not inherited. Optional `check --check-evidence <file>
+--serving-id <id>` and `refresh --from-check <file>` reuse valid covered results only for the identical final app
+and provenance. Full commands, storage layout, token limits and recalibration are in
+[USER_GUIDE.md §9](USER_GUIDE.md#9-rolling-baselines-and-repeatability-audits).
+
+`scripts/analysis/refresh_live.py` compares a two-day incremental sequence with a fresh recording of the same
+final source. Each process uses a dedicated GPU endpoint, one test at a time, with prefix caching off. It
+retains failed audits and never promotes an unresolved candidate. In the four-GPU measurement, the warm
+endpoints later helped complete cold cases through `scripts/analysis/refresh_parallel.py`, still with one test
+at a time per endpoint. The protocol, scheduling details and audited costs are in
+[`results/refresh_live/report.md`](results/refresh_live/report.md).
 
 ### Recorded answers: running without a model
 
@@ -611,6 +679,7 @@ judge. The first is the recording of record. The others start from its baseline 
 | `runs/qwen8`, report in `docs/results/qwen8/` | Qwen | fmi0's GPU1 | seventeen hours, one test at a time throughout: 78 minutes for the baseline, 77 for the empty change, and fifteen hours for the 43 changes (the tests each reaches) |
 | `runs/qwen8_exact`, `runs/qwen8_exact_restart`, report in `docs/results/qwen8_exact/` | Qwen without its prefix cache, two starts | fmi0's GPU1, then both of its GPUs for the changes | five hours, one test at a time: 100 minutes for the baseline, with a cassette of its own, and 100 for each empty change, under the same start and under another from a copy of that baseline; then two hours for the 43 changes (the tests each reaches, one run each), a server on each GPU and one test at a time on each |
 | `runs/qwen8_gen`, report in `docs/results/qwen8_gen/` | Qwen without its prefix cache, a server on each GPU | both of fmi0's GPUs | seven hours: 691 of the 692 generated changes for the tests each reaches, one run each, 22,763 runs, one test at a time on each GPU, from `runs/qwen8_exact`'s baseline and cassette; then half an hour for the 86 live checks |
+| `runs/gptoss8_exact`, controls and comparison in `docs/results/gptoss8_exact/` | GPT-OSS-120B without prefix caching, tensor parallelism 2, two server starts | both fmi0 GPUs | about 35 minutes per control phase, then 5 hours 54 minutes for the frozen 43 changes: 4,218 fresh reached-pair observations plus 6,334 marked replay stand-ins. All fresh answers and repeated outcomes agree; 27 changes regress. HPC startup was blocked by another process on an assigned GPU, so it contributed no observations. Owned servers and jobs were released afterward |
 
 On the original app 172 of 180 tests pass, 28 of the 34 regressions are revealed and no benign change is, so the
 report's sanity line says VIOLATED for the six changes below. They stay in the set:
@@ -660,6 +729,7 @@ Qwen's come from `runs/qwen8`, which was recorded one test at a time.
 | [`traceeval/experiment/runner.py`](../traceeval/experiment/runner.py) | runs the suite on the original app, under the empty change and on each change, sequentially or in parallel |
 | [`traceeval/experiment/manifest.py`](../traceeval/experiment/manifest.py) | what a recording was made from and with, and what differs from the files of today (`drift`) |
 | [`traceeval/experiment/check.py`](../traceeval/experiment/check.py), [`stopping.py`](../traceeval/experiment/stopping.py) | one change checked live: the replay, then the method over the tests that diverge; the threshold of its clean verdict for a miss rate |
+| [`traceeval/experiment/refresh.py`](../traceeval/experiment/refresh.py), [`generations.py`](../traceeval/experiment/generations.py), [`receipts.py`](../traceeval/experiment/receipts.py) | resumable baseline refresh, fresh repeatability audits, immutable generations and provenance-checked reuse of check observations |
 | [`traceeval/cli.py`](../traceeval/cli.py) | the `traceeval` command |
 
 For the rest of the repository (strategies, report, SDD), see [USER_GUIDE.md](USER_GUIDE.md) and

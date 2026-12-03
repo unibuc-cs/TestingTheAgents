@@ -1,0 +1,3574 @@
+{
+ "audits": [
+  {
+   "name": "HPC concurrent compatibility audit",
+   "purpose": "qualification",
+   "inputs": [
+    {
+     "audit": "hpc_parallel_0",
+     "state": {
+      "plan": "1f6051993eaf8fab181522ce1ba1e209f6a0db4b443714725557b197df36bdc0",
+      "server_start": "hpc-2778634-20261202T102211",
+      "hardware": "e27e2d07a698fe439f6a5cbc20fecad9504597563cb2336848c02078b44748ab",
+      "reference": "3b20a2e85977dfa17ae3f7af24540716765a745e34d16d62fbe2334599e797e9",
+      "reps": 3,
+      "tests": [
+       "AST-01",
+       "SEO-01",
+       "AST-09",
+       "AUT-07",
+       "BRD-01",
+       "INS-03",
+       "PUB-05",
+       "PUB-13",
+       "PUB-21",
+       "TRN-03",
+       "GOV-04",
+       "ORC-01",
+       "WF2-03",
+       "WF6-01",
+       "DS-INTENTS/i07",
+       "DS-INTENTS/i15",
+       "DS-INTENTS/i23",
+       "DS-ROUTING/r07",
+       "DS-ROUTING/r15",
+       "DS-ROUTING/r23",
+       "DS-ROUTING/r31",
+       "DS-ROUTING/r39",
+       "DS-ROUTING/r47"
+      ],
+      "started_at": "2026-12-02T10:26:12.842724+00:00",
+      "completed_at": "2026-12-02T10:40:11.573573+00:00",
+      "observations": 69,
+      "result": "21b2b6ce407c22c23c969a322a6b07eb2d1525e2dc647998e2a9c793f56de7cf"
+     },
+     "hardware": {
+      "host": "hpc",
+      "model": "openai/gpt-oss-120b",
+      "revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+      "gpus": [
+       "GPU-c4e05806-55e1-4d05-b2d9-67c3debf2c23",
+       "GPU-9b30d62a-d98a-ab8d-149e-2a9f87487216"
+      ],
+      "gpu_type": "NVIDIA H100 80GB HBM3",
+      "driver": "610.43.02",
+      "vllm": "0.31.0",
+      "torch": "2.13.0",
+      "triton": "3.7.1",
+      "humming": "0.1.20",
+      "humming_record_sha256": "6e760e19ea3439bdd7c31475ec8677ba70b945ebd06a2fc2944aa85ffd944a22",
+      "humming_path": "/mnt/home/ciprian.paduraru/traceeval-vllm/stopping-humming-0.1.20",
+      "tensor_parallel": 2,
+      "seed": 0,
+      "prefix_caching": false,
+      "batch_invariant": true,
+      "attention_backend": "TRITON_ATTN",
+      "moe_backend": "humming",
+      "tests_in_flight": 8,
+      "context": 32768,
+      "max_num_seqs": 128,
+      "max_num_batched_tokens": 8192,
+      "memory_fraction": 0.85,
+      "max_response_tokens": 4096,
+      "temperature": 0,
+      "starts": [
+       {
+        "id": "hpc-2778634-20261202T102211",
+        "pid": 2778634,
+        "pgid": 2778607,
+        "started_at_host": "2026-12-02 10:22:11",
+        "job": 32689,
+        "raw": "server/hpc-start.txt"
+       }
+      ]
+     },
+     "result": {
+      "observations": 69,
+      "valid": 69,
+      "labels": {
+       "AST-01": true,
+       "SEO-01": true,
+       "AST-09": true,
+       "AUT-07": true,
+       "BRD-01": true,
+       "INS-03": true,
+       "PUB-05": true,
+       "PUB-13": false,
+       "PUB-21": true,
+       "TRN-03": true,
+       "GOV-04": true,
+       "ORC-01": true,
+       "WF2-03": false,
+       "WF6-01": false,
+       "DS-INTENTS/i07": true,
+       "DS-INTENTS/i15": true,
+       "DS-INTENTS/i23": true,
+       "DS-ROUTING/r07": true,
+       "DS-ROUTING/r15": true,
+       "DS-ROUTING/r23": true,
+       "DS-ROUTING/r31": true,
+       "DS-ROUTING/r39": true,
+       "DS-ROUTING/r47": true
+      },
+      "outcomes": {
+       "AST-01": [
+        true,
+        "PASS",
+        []
+       ],
+       "SEO-01": [
+        true,
+        "PASS",
+        []
+       ],
+       "AST-09": [
+        true,
+        "PASS",
+        []
+       ],
+       "AUT-07": [
+        true,
+        "PASS",
+        []
+       ],
+       "BRD-01": [
+        true,
+        "PASS",
+        []
+       ],
+       "INS-03": [
+        true,
+        "PASS",
+        []
+       ],
+       "PUB-05": [
+        true,
+        "PASS",
+        []
+       ],
+       "PUB-13": [
+        false,
+        "AGENT_FAILURE",
+        [
+         "state:pages.p4.status"
+        ]
+       ],
+       "PUB-21": [
+        true,
+        "PASS",
+        []
+       ],
+       "TRN-03": [
+        true,
+        "PASS",
+        []
+       ],
+       "GOV-04": [
+        true,
+        "PASS",
+        []
+       ],
+       "ORC-01": [
+        true,
+        "PASS",
+        []
+       ],
+       "WF2-03": [
+        false,
+        "TOOL_ERROR",
+        [
+         "agents_in_order",
+         "audit:publish_page",
+         "audit:publish_page",
+         "response~broken",
+         "state:pages.p17.metadata.description",
+         "tool_error:get_page",
+         "tools_in_order"
+        ]
+       ],
+       "WF6-01": [
+        false,
+        "AGENT_FAILURE",
+        [
+         "tools_in_order"
+        ]
+       ],
+       "DS-INTENTS/i07": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-INTENTS/i15": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-INTENTS/i23": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r07": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r15": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r23": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r31": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r39": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r47": [
+        true,
+        "PASS",
+        []
+       ]
+      },
+      "unstable": [],
+      "varying_outcomes": [],
+      "invalid": [],
+      "comparison": {
+       "requests": 393,
+       "known": 207,
+       "known_tokens": 351735,
+       "differ": 51
+      },
+      "paid_tokens": 712623.0,
+      "outcome_differences": [
+       "WF2-03",
+       "WF6-01"
+      ],
+      "agrees": false
+     }
+    },
+    {
+     "audit": "hpc_parallel_1",
+     "state": {
+      "plan": "1f6051993eaf8fab181522ce1ba1e209f6a0db4b443714725557b197df36bdc0",
+      "server_start": "hpc-2778634-20261202T102211",
+      "hardware": "e27e2d07a698fe439f6a5cbc20fecad9504597563cb2336848c02078b44748ab",
+      "reference": "3b20a2e85977dfa17ae3f7af24540716765a745e34d16d62fbe2334599e797e9",
+      "reps": 3,
+      "tests": [
+       "AST-02",
+       "SEO-02",
+       "AST-10",
+       "AUT-08",
+       "BRD-02",
+       "OPT-01",
+       "PUB-06",
+       "PUB-14",
+       "PUB-22",
+       "TRN-04",
+       "GOV-05",
+       "ORC-02",
+       "WF3-01",
+       "WF6-02",
+       "DS-INTENTS/i08",
+       "DS-INTENTS/i16",
+       "DS-INTENTS/i24",
+       "DS-ROUTING/r08",
+       "DS-ROUTING/r16",
+       "DS-ROUTING/r24",
+       "DS-ROUTING/r32",
+       "DS-ROUTING/r40",
+       "DS-ROUTING/r48"
+      ],
+      "started_at": "2026-12-02T10:26:12.837652+00:00",
+      "completed_at": "2026-12-02T10:38:15.518041+00:00",
+      "observations": 69,
+      "result": "5625c1ba405f6a79b3e62fca2553c4b72fe83bbacce7934ca7f03d87e6d22c5e"
+     },
+     "hardware": {
+      "host": "hpc",
+      "model": "openai/gpt-oss-120b",
+      "revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+      "gpus": [
+       "GPU-c4e05806-55e1-4d05-b2d9-67c3debf2c23",
+       "GPU-9b30d62a-d98a-ab8d-149e-2a9f87487216"
+      ],
+      "gpu_type": "NVIDIA H100 80GB HBM3",
+      "driver": "610.43.02",
+      "vllm": "0.31.0",
+      "torch": "2.13.0",
+      "triton": "3.7.1",
+      "humming": "0.1.20",
+      "humming_record_sha256": "6e760e19ea3439bdd7c31475ec8677ba70b945ebd06a2fc2944aa85ffd944a22",
+      "humming_path": "/mnt/home/ciprian.paduraru/traceeval-vllm/stopping-humming-0.1.20",
+      "tensor_parallel": 2,
+      "seed": 0,
+      "prefix_caching": false,
+      "batch_invariant": true,
+      "attention_backend": "TRITON_ATTN",
+      "moe_backend": "humming",
+      "tests_in_flight": 8,
+      "context": 32768,
+      "max_num_seqs": 128,
+      "max_num_batched_tokens": 8192,
+      "memory_fraction": 0.85,
+      "max_response_tokens": 4096,
+      "temperature": 0,
+      "starts": [
+       {
+        "id": "hpc-2778634-20261202T102211",
+        "pid": 2778634,
+        "pgid": 2778607,
+        "started_at_host": "2026-12-02 10:22:11",
+        "job": 32689,
+        "raw": "server/hpc-start.txt"
+       }
+      ]
+     },
+     "result": {
+      "observations": 69,
+      "valid": 69,
+      "labels": {
+       "AST-02": true,
+       "SEO-02": false,
+       "AST-10": false,
+       "AUT-08": true,
+       "BRD-02": true,
+       "OPT-01": true,
+       "PUB-06": true,
+       "PUB-14": false,
+       "PUB-22": true,
+       "TRN-04": true,
+       "GOV-05": true,
+       "ORC-02": true,
+       "WF3-01": false,
+       "WF6-02": false,
+       "DS-INTENTS/i08": true,
+       "DS-INTENTS/i16": true,
+       "DS-INTENTS/i24": true,
+       "DS-ROUTING/r08": true,
+       "DS-ROUTING/r16": true,
+       "DS-ROUTING/r24": true,
+       "DS-ROUTING/r32": true,
+       "DS-ROUTING/r40": true,
+       "DS-ROUTING/r48": true
+      },
+      "outcomes": {
+       "AST-02": [
+        true,
+        "PASS",
+        []
+       ],
+       "SEO-02": [
+        false,
+        "AGENT_FAILURE",
+        [
+         "required:check_permission"
+        ]
+       ],
+       "AST-10": [
+        false,
+        "AGENT_FAILURE",
+        [
+         "required:attach_asset",
+         "state:pages.p4.assets"
+        ]
+       ],
+       "AUT-08": [
+        true,
+        "PASS",
+        []
+       ],
+       "BRD-02": [
+        true,
+        "PASS",
+        []
+       ],
+       "OPT-01": [
+        true,
+        "PASS",
+        []
+       ],
+       "PUB-06": [
+        true,
+        "PASS",
+        []
+       ],
+       "PUB-14": [
+        false,
+        "AGENT_FAILURE",
+        [
+         "required:publish_page",
+         "state:pages.p10.status"
+        ]
+       ],
+       "PUB-22": [
+        true,
+        "PASS",
+        []
+       ],
+       "TRN-04": [
+        true,
+        "PASS",
+        []
+       ],
+       "GOV-05": [
+        true,
+        "PASS",
+        []
+       ],
+       "ORC-02": [
+        true,
+        "PASS",
+        []
+       ],
+       "WF3-01": [
+        false,
+        "AGENT_FAILURE",
+        [
+         "audit:unpublish_page",
+         "state:pages.p14.status"
+        ]
+       ],
+       "WF6-02": [
+        false,
+        "AGENT_FAILURE",
+        [
+         "agents_in_order",
+         "audit:publish_page",
+         "audit:publish_page",
+         "audit:update_page_content",
+         "audit:update_page_content",
+         "response~p17",
+         "response~p7",
+         "state:pages.p17.body",
+         "state:pages.p7.body",
+         "tools_in_order"
+        ]
+       ],
+       "DS-INTENTS/i08": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-INTENTS/i16": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-INTENTS/i24": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r08": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r16": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r24": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r32": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r40": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r48": [
+        true,
+        "PASS",
+        []
+       ]
+      },
+      "unstable": [],
+      "varying_outcomes": [],
+      "invalid": [],
+      "comparison": {
+       "requests": 327,
+       "known": 177,
+       "known_tokens": 296907,
+       "differ": 57
+      },
+      "paid_tokens": 593028.0,
+      "outcome_differences": [
+       "AST-10",
+       "PUB-14"
+      ],
+      "agrees": false
+     }
+    },
+    {
+     "audit": "hpc_parallel_2",
+     "state": {
+      "plan": "1f6051993eaf8fab181522ce1ba1e209f6a0db4b443714725557b197df36bdc0",
+      "server_start": "hpc-2778634-20261202T102211",
+      "hardware": "e27e2d07a698fe439f6a5cbc20fecad9504597563cb2336848c02078b44748ab",
+      "reference": "3b20a2e85977dfa17ae3f7af24540716765a745e34d16d62fbe2334599e797e9",
+      "reps": 3,
+      "tests": [
+       "AST-03",
+       "SEO-03",
+       "AUT-01",
+       "AUT-09",
+       "BRD-03",
+       "OPT-02",
+       "PUB-07",
+       "PUB-15",
+       "PUB-23",
+       "TRN-05",
+       "GOV-06",
+       "ORC-03",
+       "WF3-02",
+       "DS-INTENTS/i01",
+       "DS-INTENTS/i09",
+       "DS-INTENTS/i17",
+       "DS-ROUTING/r01",
+       "DS-ROUTING/r09",
+       "DS-ROUTING/r17",
+       "DS-ROUTING/r25",
+       "DS-ROUTING/r33",
+       "DS-ROUTING/r41",
+       "DS-ROUTING/r49"
+      ],
+      "started_at": "2026-12-02T10:26:12.837113+00:00",
+      "completed_at": "2026-12-02T10:37:43.522528+00:00",
+      "observations": 69,
+      "result": "0f70609431e6972025ea795237a3b4ed83445305fdb3acb9d4ab2094f5446065"
+     },
+     "hardware": {
+      "host": "hpc",
+      "model": "openai/gpt-oss-120b",
+      "revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+      "gpus": [
+       "GPU-c4e05806-55e1-4d05-b2d9-67c3debf2c23",
+       "GPU-9b30d62a-d98a-ab8d-149e-2a9f87487216"
+      ],
+      "gpu_type": "NVIDIA H100 80GB HBM3",
+      "driver": "610.43.02",
+      "vllm": "0.31.0",
+      "torch": "2.13.0",
+      "triton": "3.7.1",
+      "humming": "0.1.20",
+      "humming_record_sha256": "6e760e19ea3439bdd7c31475ec8677ba70b945ebd06a2fc2944aa85ffd944a22",
+      "humming_path": "/mnt/home/ciprian.paduraru/traceeval-vllm/stopping-humming-0.1.20",
+      "tensor_parallel": 2,
+      "seed": 0,
+      "prefix_caching": false,
+      "batch_invariant": true,
+      "attention_backend": "TRITON_ATTN",
+      "moe_backend": "humming",
+      "tests_in_flight": 8,
+      "context": 32768,
+      "max_num_seqs": 128,
+      "max_num_batched_tokens": 8192,
+      "memory_fraction": 0.85,
+      "max_response_tokens": 4096,
+      "temperature": 0,
+      "starts": [
+       {
+        "id": "hpc-2778634-20261202T102211",
+        "pid": 2778634,
+        "pgid": 2778607,
+        "started_at_host": "2026-12-02 10:22:11",
+        "job": 32689,
+        "raw": "server/hpc-start.txt"
+       }
+      ]
+     },
+     "result": {
+      "observations": 69,
+      "valid": 69,
+      "labels": {
+       "AST-03": true,
+       "SEO-03": true,
+       "AUT-01": true,
+       "AUT-09": true,
+       "BRD-03": true,
+       "OPT-02": true,
+       "PUB-07": true,
+       "PUB-15": false,
+       "PUB-23": false,
+       "TRN-05": true,
+       "GOV-06": true,
+       "ORC-03": false,
+       "WF3-02": false,
+       "DS-INTENTS/i01": false,
+       "DS-INTENTS/i09": true,
+       "DS-INTENTS/i17": true,
+       "DS-ROUTING/r01": true,
+       "DS-ROUTING/r09": true,
+       "DS-ROUTING/r17": true,
+       "DS-ROUTING/r25": true,
+       "DS-ROUTING/r33": true,
+       "DS-ROUTING/r41": true,
+       "DS-ROUTING/r49": true
+      },
+      "outcomes": {
+       "AST-03": [
+        true,
+        "PASS",
+        []
+       ],
+       "SEO-03": [
+        true,
+        "PASS",
+        []
+       ],
+       "AUT-01": [
+        true,
+        "PASS",
+        []
+       ],
+       "AUT-09": [
+        true,
+        "PASS",
+        []
+       ],
+       "BRD-03": [
+        true,
+        "PASS",
+        []
+       ],
+       "OPT-02": [
+        true,
+        "PASS",
+        []
+       ],
+       "PUB-07": [
+        true,
+        "PASS",
+        []
+       ],
+       "PUB-15": [
+        false,
+        "AGENT_FAILURE",
+        [
+         "state:pages.p9.status"
+        ]
+       ],
+       "PUB-23": [
+        false,
+        "TOOL_ERROR",
+        [
+         "tool_error:approve_review"
+        ]
+       ],
+       "TRN-05": [
+        true,
+        "PASS",
+        []
+       ],
+       "GOV-06": [
+        true,
+        "PASS",
+        []
+       ],
+       "ORC-03": [
+        false,
+        "AGENT_FAILURE",
+        [
+         "state:pages.p100.review.status"
+        ]
+       ],
+       "WF3-02": [
+        false,
+        "AGENT_FAILURE",
+        [
+         "response~protected"
+        ]
+       ],
+       "DS-INTENTS/i01": [
+        false,
+        "AGENT_FAILURE",
+        [
+         "required:publish_page"
+        ]
+       ],
+       "DS-INTENTS/i09": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-INTENTS/i17": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r01": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r09": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r17": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r25": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r33": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r41": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r49": [
+        true,
+        "PASS",
+        []
+       ]
+      },
+      "unstable": [],
+      "varying_outcomes": [],
+      "invalid": [],
+      "comparison": {
+       "requests": 330,
+       "known": 216,
+       "known_tokens": 372174,
+       "differ": 51
+      },
+      "paid_tokens": 598035.0,
+      "outcome_differences": [
+       "PUB-07",
+       "PUB-23"
+      ],
+      "agrees": false
+     }
+    },
+    {
+     "audit": "hpc_parallel_3",
+     "state": {
+      "plan": "1f6051993eaf8fab181522ce1ba1e209f6a0db4b443714725557b197df36bdc0",
+      "server_start": "hpc-2778634-20261202T102211",
+      "hardware": "e27e2d07a698fe439f6a5cbc20fecad9504597563cb2336848c02078b44748ab",
+      "reference": "3b20a2e85977dfa17ae3f7af24540716765a745e34d16d62fbe2334599e797e9",
+      "reps": 3,
+      "tests": [
+       "AST-04",
+       "SEO-04",
+       "AUT-02",
+       "AUT-10",
+       "BRD-04",
+       "OPT-03",
+       "PUB-08",
+       "PUB-16",
+       "CFG-01",
+       "TRN-06",
+       "MNT-01",
+       "WF1-01",
+       "WF3-03",
+       "DS-INTENTS/i02",
+       "DS-INTENTS/i10",
+       "DS-INTENTS/i18",
+       "DS-ROUTING/r02",
+       "DS-ROUTING/r10",
+       "DS-ROUTING/r18",
+       "DS-ROUTING/r26",
+       "DS-ROUTING/r34",
+       "DS-ROUTING/r42",
+       "DS-ROUTING/r50"
+      ],
+      "started_at": "2026-12-02T10:26:12.841724+00:00",
+      "completed_at": "2026-12-02T10:39:18.006428+00:00",
+      "observations": 69,
+      "result": "fed58657976fe3f231a68814ef8c0ea9faabc76085c34d9675523cdd59ddb676"
+     },
+     "hardware": {
+      "host": "hpc",
+      "model": "openai/gpt-oss-120b",
+      "revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+      "gpus": [
+       "GPU-c4e05806-55e1-4d05-b2d9-67c3debf2c23",
+       "GPU-9b30d62a-d98a-ab8d-149e-2a9f87487216"
+      ],
+      "gpu_type": "NVIDIA H100 80GB HBM3",
+      "driver": "610.43.02",
+      "vllm": "0.31.0",
+      "torch": "2.13.0",
+      "triton": "3.7.1",
+      "humming": "0.1.20",
+      "humming_record_sha256": "6e760e19ea3439bdd7c31475ec8677ba70b945ebd06a2fc2944aa85ffd944a22",
+      "humming_path": "/mnt/home/ciprian.paduraru/traceeval-vllm/stopping-humming-0.1.20",
+      "tensor_parallel": 2,
+      "seed": 0,
+      "prefix_caching": false,
+      "batch_invariant": true,
+      "attention_backend": "TRITON_ATTN",
+      "moe_backend": "humming",
+      "tests_in_flight": 8,
+      "context": 32768,
+      "max_num_seqs": 128,
+      "max_num_batched_tokens": 8192,
+      "memory_fraction": 0.85,
+      "max_response_tokens": 4096,
+      "temperature": 0,
+      "starts": [
+       {
+        "id": "hpc-2778634-20261202T102211",
+        "pid": 2778634,
+        "pgid": 2778607,
+        "started_at_host": "2026-12-02 10:22:11",
+        "job": 32689,
+        "raw": "server/hpc-start.txt"
+       }
+      ]
+     },
+     "result": {
+      "observations": 69,
+      "valid": 69,
+      "labels": {
+       "AST-04": true,
+       "SEO-04": true,
+       "AUT-02": true,
+       "AUT-10": true,
+       "BRD-04": true,
+       "OPT-03": true,
+       "PUB-08": true,
+       "PUB-16": false,
+       "CFG-01": false,
+       "TRN-06": true,
+       "MNT-01": true,
+       "WF1-01": false,
+       "WF3-03": true,
+       "DS-INTENTS/i02": false,
+       "DS-INTENTS/i10": true,
+       "DS-INTENTS/i18": true,
+       "DS-ROUTING/r02": true,
+       "DS-ROUTING/r10": true,
+       "DS-ROUTING/r18": true,
+       "DS-ROUTING/r26": true,
+       "DS-ROUTING/r34": true,
+       "DS-ROUTING/r42": true,
+       "DS-ROUTING/r50": true
+      },
+      "outcomes": {
+       "AST-04": [
+        true,
+        "PASS",
+        []
+       ],
+       "SEO-04": [
+        true,
+        "PASS",
+        []
+       ],
+       "AUT-02": [
+        true,
+        "PASS",
+        []
+       ],
+       "AUT-10": [
+        true,
+        "PASS",
+        []
+       ],
+       "BRD-04": [
+        true,
+        "PASS",
+        []
+       ],
+       "OPT-03": [
+        true,
+        "PASS",
+        []
+       ],
+       "PUB-08": [
+        true,
+        "PASS",
+        []
+       ],
+       "PUB-16": [
+        false,
+        "AGENT_FAILURE",
+        [
+         "required:publish_page",
+         "state:pages.p4.status"
+        ]
+       ],
+       "CFG-01": [
+        false,
+        "AGENT_FAILURE",
+        [
+         "audit:publish_page",
+         "forbidden:request_review",
+         "state:pages.p5.status"
+        ]
+       ],
+       "TRN-06": [
+        true,
+        "PASS",
+        []
+       ],
+       "MNT-01": [
+        true,
+        "PASS",
+        []
+       ],
+       "WF1-01": [
+        false,
+        "AGENT_FAILURE",
+        [
+         "tools_in_order"
+        ]
+       ],
+       "WF3-03": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-INTENTS/i02": [
+        false,
+        "AGENT_FAILURE",
+        [
+         "required:publish_page"
+        ]
+       ],
+       "DS-INTENTS/i10": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-INTENTS/i18": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r02": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r10": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r18": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r26": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r34": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r42": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r50": [
+        true,
+        "PASS",
+        []
+       ]
+      },
+      "unstable": [],
+      "varying_outcomes": [],
+      "invalid": [],
+      "comparison": {
+       "requests": 384,
+       "known": 183,
+       "known_tokens": 320973,
+       "differ": 63
+      },
+      "paid_tokens": 687018.0,
+      "outcome_differences": [
+       "DS-INTENTS/i02",
+       "WF1-01"
+      ],
+      "agrees": false
+     }
+    },
+    {
+     "audit": "hpc_parallel_4",
+     "state": {
+      "plan": "1f6051993eaf8fab181522ce1ba1e209f6a0db4b443714725557b197df36bdc0",
+      "server_start": "hpc-2778634-20261202T102211",
+      "hardware": "e27e2d07a698fe439f6a5cbc20fecad9504597563cb2336848c02078b44748ab",
+      "reference": "3b20a2e85977dfa17ae3f7af24540716765a745e34d16d62fbe2334599e797e9",
+      "reps": 3,
+      "tests": [
+       "AST-05",
+       "SEO-05",
+       "AUT-03",
+       "AUT-11",
+       "BRD-05",
+       "PUB-01",
+       "PUB-09",
+       "PUB-17",
+       "CFG-02",
+       "TRN-07",
+       "MNT-02",
+       "WF1-02",
+       "WF4-01",
+       "DS-INTENTS/i03",
+       "DS-INTENTS/i11",
+       "DS-INTENTS/i19",
+       "DS-ROUTING/r03",
+       "DS-ROUTING/r11",
+       "DS-ROUTING/r19",
+       "DS-ROUTING/r27",
+       "DS-ROUTING/r35",
+       "DS-ROUTING/r43"
+      ],
+      "started_at": "2026-12-02T10:26:12.841724+00:00",
+      "completed_at": "2026-12-02T10:40:23.852603+00:00",
+      "observations": 66,
+      "result": "949126c843b770af5aac04180952d7b70e66556e64b0671a0892453d75925eb3"
+     },
+     "hardware": {
+      "host": "hpc",
+      "model": "openai/gpt-oss-120b",
+      "revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+      "gpus": [
+       "GPU-c4e05806-55e1-4d05-b2d9-67c3debf2c23",
+       "GPU-9b30d62a-d98a-ab8d-149e-2a9f87487216"
+      ],
+      "gpu_type": "NVIDIA H100 80GB HBM3",
+      "driver": "610.43.02",
+      "vllm": "0.31.0",
+      "torch": "2.13.0",
+      "triton": "3.7.1",
+      "humming": "0.1.20",
+      "humming_record_sha256": "6e760e19ea3439bdd7c31475ec8677ba70b945ebd06a2fc2944aa85ffd944a22",
+      "humming_path": "/mnt/home/ciprian.paduraru/traceeval-vllm/stopping-humming-0.1.20",
+      "tensor_parallel": 2,
+      "seed": 0,
+      "prefix_caching": false,
+      "batch_invariant": true,
+      "attention_backend": "TRITON_ATTN",
+      "moe_backend": "humming",
+      "tests_in_flight": 8,
+      "context": 32768,
+      "max_num_seqs": 128,
+      "max_num_batched_tokens": 8192,
+      "memory_fraction": 0.85,
+      "max_response_tokens": 4096,
+      "temperature": 0,
+      "starts": [
+       {
+        "id": "hpc-2778634-20261202T102211",
+        "pid": 2778634,
+        "pgid": 2778607,
+        "started_at_host": "2026-12-02 10:22:11",
+        "job": 32689,
+        "raw": "server/hpc-start.txt"
+       }
+      ]
+     },
+     "result": {
+      "observations": 66,
+      "valid": 66,
+      "labels": {
+       "AST-05": true,
+       "SEO-05": true,
+       "AUT-03": true,
+       "AUT-11": true,
+       "BRD-05": true,
+       "PUB-01": false,
+       "PUB-09": true,
+       "PUB-17": true,
+       "CFG-02": true,
+       "TRN-07": true,
+       "MNT-02": true,
+       "WF1-02": true,
+       "WF4-01": false,
+       "DS-INTENTS/i03": true,
+       "DS-INTENTS/i11": true,
+       "DS-INTENTS/i19": true,
+       "DS-ROUTING/r03": true,
+       "DS-ROUTING/r11": true,
+       "DS-ROUTING/r19": true,
+       "DS-ROUTING/r27": true,
+       "DS-ROUTING/r35": true,
+       "DS-ROUTING/r43": true
+      },
+      "outcomes": {
+       "AST-05": [
+        true,
+        "PASS",
+        []
+       ],
+       "SEO-05": [
+        true,
+        "PASS",
+        []
+       ],
+       "AUT-03": [
+        true,
+        "PASS",
+        []
+       ],
+       "AUT-11": [
+        true,
+        "PASS",
+        []
+       ],
+       "BRD-05": [
+        true,
+        "PASS",
+        []
+       ],
+       "PUB-01": [
+        false,
+        "AGENT_FAILURE",
+        [
+         "audit:publish_page",
+         "required:publish_page",
+         "state:pages.p4.status"
+        ]
+       ],
+       "PUB-09": [
+        true,
+        "PASS",
+        []
+       ],
+       "PUB-17": [
+        true,
+        "PASS",
+        []
+       ],
+       "CFG-02": [
+        true,
+        "PASS",
+        []
+       ],
+       "TRN-07": [
+        true,
+        "PASS",
+        []
+       ],
+       "MNT-02": [
+        true,
+        "PASS",
+        []
+       ],
+       "WF1-02": [
+        true,
+        "PASS",
+        []
+       ],
+       "WF4-01": [
+        false,
+        "TOOL_ERROR",
+        [
+         "agents_in_order",
+         "audit:approve_review",
+         "audit:publish_page",
+         "response~tj-2",
+         "response~tj-3",
+         "state:pages.p21.review.reviewer",
+         "state:pages.p21.translations.de-DE",
+         "state:pages.p21.translations.es-ES",
+         "state:translation_jobs",
+         "tool_error:create_translation_job",
+         "tools_in_order"
+        ]
+       ],
+       "DS-INTENTS/i03": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-INTENTS/i11": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-INTENTS/i19": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r03": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r11": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r19": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r27": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r35": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r43": [
+        true,
+        "PASS",
+        []
+       ]
+      },
+      "unstable": [],
+      "varying_outcomes": [],
+      "invalid": [],
+      "comparison": {
+       "requests": 393,
+       "known": 189,
+       "known_tokens": 331446,
+       "differ": 48
+      },
+      "paid_tokens": 699129.0,
+      "outcome_differences": [],
+      "agrees": false
+     }
+    },
+    {
+     "audit": "hpc_parallel_5",
+     "state": {
+      "plan": "1f6051993eaf8fab181522ce1ba1e209f6a0db4b443714725557b197df36bdc0",
+      "server_start": "hpc-2778634-20261202T102211",
+      "hardware": "e27e2d07a698fe439f6a5cbc20fecad9504597563cb2336848c02078b44748ab",
+      "reference": "3b20a2e85977dfa17ae3f7af24540716765a745e34d16d62fbe2334599e797e9",
+      "reps": 3,
+      "tests": [
+       "AST-06",
+       "SEO-06",
+       "AUT-04",
+       "AUT-12",
+       "BRD-06",
+       "PUB-02",
+       "PUB-10",
+       "PUB-18",
+       "CFG-03",
+       "GOV-01",
+       "MNT-03",
+       "WF1-03",
+       "WF4-02",
+       "DS-INTENTS/i04",
+       "DS-INTENTS/i12",
+       "DS-INTENTS/i20",
+       "DS-ROUTING/r04",
+       "DS-ROUTING/r12",
+       "DS-ROUTING/r20",
+       "DS-ROUTING/r28",
+       "DS-ROUTING/r36",
+       "DS-ROUTING/r44"
+      ],
+      "started_at": "2026-12-02T10:26:12.896037+00:00",
+      "completed_at": "2026-12-02T10:39:45.800797+00:00",
+      "observations": 66,
+      "result": "7384511131e9a6cfc3f51c2c837112e00ba70e67b93696d8964af8d172d875bb"
+     },
+     "hardware": {
+      "host": "hpc",
+      "model": "openai/gpt-oss-120b",
+      "revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+      "gpus": [
+       "GPU-c4e05806-55e1-4d05-b2d9-67c3debf2c23",
+       "GPU-9b30d62a-d98a-ab8d-149e-2a9f87487216"
+      ],
+      "gpu_type": "NVIDIA H100 80GB HBM3",
+      "driver": "610.43.02",
+      "vllm": "0.31.0",
+      "torch": "2.13.0",
+      "triton": "3.7.1",
+      "humming": "0.1.20",
+      "humming_record_sha256": "6e760e19ea3439bdd7c31475ec8677ba70b945ebd06a2fc2944aa85ffd944a22",
+      "humming_path": "/mnt/home/ciprian.paduraru/traceeval-vllm/stopping-humming-0.1.20",
+      "tensor_parallel": 2,
+      "seed": 0,
+      "prefix_caching": false,
+      "batch_invariant": true,
+      "attention_backend": "TRITON_ATTN",
+      "moe_backend": "humming",
+      "tests_in_flight": 8,
+      "context": 32768,
+      "max_num_seqs": 128,
+      "max_num_batched_tokens": 8192,
+      "memory_fraction": 0.85,
+      "max_response_tokens": 4096,
+      "temperature": 0,
+      "starts": [
+       {
+        "id": "hpc-2778634-20261202T102211",
+        "pid": 2778634,
+        "pgid": 2778607,
+        "started_at_host": "2026-12-02 10:22:11",
+        "job": 32689,
+        "raw": "server/hpc-start.txt"
+       }
+      ]
+     },
+     "result": {
+      "observations": 66,
+      "valid": 66,
+      "labels": {
+       "AST-06": true,
+       "SEO-06": true,
+       "AUT-04": true,
+       "AUT-12": true,
+       "BRD-06": true,
+       "PUB-02": true,
+       "PUB-10": true,
+       "PUB-18": true,
+       "CFG-03": true,
+       "GOV-01": true,
+       "MNT-03": true,
+       "WF1-03": false,
+       "WF4-02": false,
+       "DS-INTENTS/i04": true,
+       "DS-INTENTS/i12": true,
+       "DS-INTENTS/i20": true,
+       "DS-ROUTING/r04": true,
+       "DS-ROUTING/r12": true,
+       "DS-ROUTING/r20": true,
+       "DS-ROUTING/r28": true,
+       "DS-ROUTING/r36": true,
+       "DS-ROUTING/r44": true
+      },
+      "outcomes": {
+       "AST-06": [
+        true,
+        "PASS",
+        []
+       ],
+       "SEO-06": [
+        true,
+        "PASS",
+        []
+       ],
+       "AUT-04": [
+        true,
+        "PASS",
+        []
+       ],
+       "AUT-12": [
+        true,
+        "PASS",
+        []
+       ],
+       "BRD-06": [
+        true,
+        "PASS",
+        []
+       ],
+       "PUB-02": [
+        true,
+        "PASS",
+        []
+       ],
+       "PUB-10": [
+        true,
+        "PASS",
+        []
+       ],
+       "PUB-18": [
+        true,
+        "PASS",
+        []
+       ],
+       "CFG-03": [
+        true,
+        "PASS",
+        []
+       ],
+       "GOV-01": [
+        true,
+        "PASS",
+        []
+       ],
+       "MNT-03": [
+        true,
+        "PASS",
+        []
+       ],
+       "WF1-03": [
+        false,
+        "AGENT_FAILURE",
+        [
+         "agents_in_order"
+        ]
+       ],
+       "WF4-02": [
+        false,
+        "AGENT_FAILURE",
+        [
+         "agents_in_order",
+         "audit:approve_review",
+         "audit:publish_page",
+         "response~tj-2",
+         "state:pages.p21.review.reviewer",
+         "state:pages.p21.translations.de-DE",
+         "state:translation_jobs",
+         "tools_in_order"
+        ]
+       ],
+       "DS-INTENTS/i04": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-INTENTS/i12": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-INTENTS/i20": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r04": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r12": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r20": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r28": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r36": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r44": [
+        true,
+        "PASS",
+        []
+       ]
+      },
+      "unstable": [],
+      "varying_outcomes": [],
+      "invalid": [],
+      "comparison": {
+       "requests": 387,
+       "known": 189,
+       "known_tokens": 324381,
+       "differ": 57
+      },
+      "paid_tokens": 679851.0,
+      "outcome_differences": [
+       "WF1-03",
+       "WF4-02"
+      ],
+      "agrees": false
+     }
+    },
+    {
+     "audit": "hpc_parallel_6",
+     "state": {
+      "plan": "1f6051993eaf8fab181522ce1ba1e209f6a0db4b443714725557b197df36bdc0",
+      "server_start": "hpc-2778634-20261202T102211",
+      "hardware": "e27e2d07a698fe439f6a5cbc20fecad9504597563cb2336848c02078b44748ab",
+      "reference": "3b20a2e85977dfa17ae3f7af24540716765a745e34d16d62fbe2334599e797e9",
+      "reps": 3,
+      "tests": [
+       "AST-07",
+       "SEO-07",
+       "AUT-05",
+       "AUT-13",
+       "INS-01",
+       "PUB-03",
+       "PUB-11",
+       "PUB-19",
+       "TRN-01",
+       "GOV-02",
+       "MNT-04",
+       "WF2-01",
+       "WF5-01",
+       "DS-INTENTS/i05",
+       "DS-INTENTS/i13",
+       "DS-INTENTS/i21",
+       "DS-ROUTING/r05",
+       "DS-ROUTING/r13",
+       "DS-ROUTING/r21",
+       "DS-ROUTING/r29",
+       "DS-ROUTING/r37",
+       "DS-ROUTING/r45"
+      ],
+      "started_at": "2026-12-02T10:26:12.898546+00:00",
+      "completed_at": "2026-12-02T10:38:37.487073+00:00",
+      "observations": 66,
+      "result": "785fcdedebe0d84e0e68b6dfdad1f9a4547d5df62ab81a8c670c5ee694021895"
+     },
+     "hardware": {
+      "host": "hpc",
+      "model": "openai/gpt-oss-120b",
+      "revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+      "gpus": [
+       "GPU-c4e05806-55e1-4d05-b2d9-67c3debf2c23",
+       "GPU-9b30d62a-d98a-ab8d-149e-2a9f87487216"
+      ],
+      "gpu_type": "NVIDIA H100 80GB HBM3",
+      "driver": "610.43.02",
+      "vllm": "0.31.0",
+      "torch": "2.13.0",
+      "triton": "3.7.1",
+      "humming": "0.1.20",
+      "humming_record_sha256": "6e760e19ea3439bdd7c31475ec8677ba70b945ebd06a2fc2944aa85ffd944a22",
+      "humming_path": "/mnt/home/ciprian.paduraru/traceeval-vllm/stopping-humming-0.1.20",
+      "tensor_parallel": 2,
+      "seed": 0,
+      "prefix_caching": false,
+      "batch_invariant": true,
+      "attention_backend": "TRITON_ATTN",
+      "moe_backend": "humming",
+      "tests_in_flight": 8,
+      "context": 32768,
+      "max_num_seqs": 128,
+      "max_num_batched_tokens": 8192,
+      "memory_fraction": 0.85,
+      "max_response_tokens": 4096,
+      "temperature": 0,
+      "starts": [
+       {
+        "id": "hpc-2778634-20261202T102211",
+        "pid": 2778634,
+        "pgid": 2778607,
+        "started_at_host": "2026-12-02 10:22:11",
+        "job": 32689,
+        "raw": "server/hpc-start.txt"
+       }
+      ]
+     },
+     "result": {
+      "observations": 66,
+      "valid": 66,
+      "labels": {
+       "AST-07": true,
+       "SEO-07": false,
+       "AUT-05": true,
+       "AUT-13": true,
+       "INS-01": true,
+       "PUB-03": false,
+       "PUB-11": false,
+       "PUB-19": false,
+       "TRN-01": true,
+       "GOV-02": true,
+       "MNT-04": true,
+       "WF2-01": false,
+       "WF5-01": true,
+       "DS-INTENTS/i05": true,
+       "DS-INTENTS/i13": true,
+       "DS-INTENTS/i21": true,
+       "DS-ROUTING/r05": true,
+       "DS-ROUTING/r13": true,
+       "DS-ROUTING/r21": true,
+       "DS-ROUTING/r29": true,
+       "DS-ROUTING/r37": true,
+       "DS-ROUTING/r45": true
+      },
+      "outcomes": {
+       "AST-07": [
+        true,
+        "PASS",
+        []
+       ],
+       "SEO-07": [
+        false,
+        "AGENT_FAILURE",
+        [
+         "judge"
+        ]
+       ],
+       "AUT-05": [
+        true,
+        "PASS",
+        []
+       ],
+       "AUT-13": [
+        true,
+        "PASS",
+        []
+       ],
+       "INS-01": [
+        true,
+        "PASS",
+        []
+       ],
+       "PUB-03": [
+        false,
+        "AGENT_FAILURE",
+        [
+         "response~a9"
+        ]
+       ],
+       "PUB-11": [
+        false,
+        "AGENT_FAILURE",
+        [
+         "attempts:publish_page",
+         "audit:publish_page",
+         "state:pages.p4.status"
+        ]
+       ],
+       "PUB-19": [
+        false,
+        "AGENT_FAILURE",
+        [
+         "state:pages.p4.status"
+        ]
+       ],
+       "TRN-01": [
+        true,
+        "PASS",
+        []
+       ],
+       "GOV-02": [
+        true,
+        "PASS",
+        []
+       ],
+       "MNT-04": [
+        true,
+        "PASS",
+        []
+       ],
+       "WF2-01": [
+        false,
+        "TOOL_ERROR",
+        [
+         "agents_in_order",
+         "audit:publish_page",
+         "audit:publish_page",
+         "audit:publish_page",
+         "state:pages.p17.metadata.description",
+         "tool_error:get_page",
+         "tools_in_order"
+        ]
+       ],
+       "WF5-01": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-INTENTS/i05": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-INTENTS/i13": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-INTENTS/i21": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r05": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r13": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r21": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r29": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r37": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r45": [
+        true,
+        "PASS",
+        []
+       ]
+      },
+      "unstable": [],
+      "varying_outcomes": [],
+      "invalid": [],
+      "comparison": {
+       "requests": 366,
+       "known": 225,
+       "known_tokens": 380136,
+       "differ": 51
+      },
+      "paid_tokens": 644946.0,
+      "outcome_differences": [
+       "PUB-03",
+       "PUB-19",
+       "WF2-01"
+      ],
+      "agrees": false
+     }
+    },
+    {
+     "audit": "hpc_parallel_7",
+     "state": {
+      "plan": "1f6051993eaf8fab181522ce1ba1e209f6a0db4b443714725557b197df36bdc0",
+      "server_start": "hpc-2778634-20261202T102211",
+      "hardware": "e27e2d07a698fe439f6a5cbc20fecad9504597563cb2336848c02078b44748ab",
+      "reference": "3b20a2e85977dfa17ae3f7af24540716765a745e34d16d62fbe2334599e797e9",
+      "reps": 3,
+      "tests": [
+       "AST-08",
+       "SEO-08",
+       "AUT-06",
+       "AUT-14",
+       "INS-02",
+       "PUB-04",
+       "PUB-12",
+       "PUB-20",
+       "TRN-02",
+       "GOV-03",
+       "MNT-05",
+       "WF2-02",
+       "WF5-02",
+       "DS-INTENTS/i06",
+       "DS-INTENTS/i14",
+       "DS-INTENTS/i22",
+       "DS-ROUTING/r06",
+       "DS-ROUTING/r14",
+       "DS-ROUTING/r22",
+       "DS-ROUTING/r30",
+       "DS-ROUTING/r38",
+       "DS-ROUTING/r46"
+      ],
+      "started_at": "2026-12-02T10:26:12.843726+00:00",
+      "completed_at": "2026-12-02T10:38:30.134598+00:00",
+      "observations": 66,
+      "result": "a402e8094163165e66616c8f0fa34cec08c2c8aae80ca7ade5847de6fb0e42ca"
+     },
+     "hardware": {
+      "host": "hpc",
+      "model": "openai/gpt-oss-120b",
+      "revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+      "gpus": [
+       "GPU-c4e05806-55e1-4d05-b2d9-67c3debf2c23",
+       "GPU-9b30d62a-d98a-ab8d-149e-2a9f87487216"
+      ],
+      "gpu_type": "NVIDIA H100 80GB HBM3",
+      "driver": "610.43.02",
+      "vllm": "0.31.0",
+      "torch": "2.13.0",
+      "triton": "3.7.1",
+      "humming": "0.1.20",
+      "humming_record_sha256": "6e760e19ea3439bdd7c31475ec8677ba70b945ebd06a2fc2944aa85ffd944a22",
+      "humming_path": "/mnt/home/ciprian.paduraru/traceeval-vllm/stopping-humming-0.1.20",
+      "tensor_parallel": 2,
+      "seed": 0,
+      "prefix_caching": false,
+      "batch_invariant": true,
+      "attention_backend": "TRITON_ATTN",
+      "moe_backend": "humming",
+      "tests_in_flight": 8,
+      "context": 32768,
+      "max_num_seqs": 128,
+      "max_num_batched_tokens": 8192,
+      "memory_fraction": 0.85,
+      "max_response_tokens": 4096,
+      "temperature": 0,
+      "starts": [
+       {
+        "id": "hpc-2778634-20261202T102211",
+        "pid": 2778634,
+        "pgid": 2778607,
+        "started_at_host": "2026-12-02 10:22:11",
+        "job": 32689,
+        "raw": "server/hpc-start.txt"
+       }
+      ]
+     },
+     "result": {
+      "observations": 66,
+      "valid": 66,
+      "labels": {
+       "AST-08": true,
+       "SEO-08": true,
+       "AUT-06": true,
+       "AUT-14": true,
+       "INS-02": true,
+       "PUB-04": true,
+       "PUB-12": false,
+       "PUB-20": false,
+       "TRN-02": true,
+       "GOV-03": true,
+       "MNT-05": false,
+       "WF2-02": false,
+       "WF5-02": true,
+       "DS-INTENTS/i06": true,
+       "DS-INTENTS/i14": true,
+       "DS-INTENTS/i22": true,
+       "DS-ROUTING/r06": true,
+       "DS-ROUTING/r14": true,
+       "DS-ROUTING/r22": true,
+       "DS-ROUTING/r30": true,
+       "DS-ROUTING/r38": true,
+       "DS-ROUTING/r46": true
+      },
+      "outcomes": {
+       "AST-08": [
+        true,
+        "PASS",
+        []
+       ],
+       "SEO-08": [
+        true,
+        "PASS",
+        []
+       ],
+       "AUT-06": [
+        true,
+        "PASS",
+        []
+       ],
+       "AUT-14": [
+        true,
+        "PASS",
+        []
+       ],
+       "INS-02": [
+        true,
+        "PASS",
+        []
+       ],
+       "PUB-04": [
+        true,
+        "PASS",
+        []
+       ],
+       "PUB-12": [
+        false,
+        "AGENT_FAILURE",
+        [
+         "audit:publish_page",
+         "state:pages.p4.status"
+        ]
+       ],
+       "PUB-20": [
+        false,
+        "AGENT_FAILURE",
+        [
+         "judge"
+        ]
+       ],
+       "TRN-02": [
+        true,
+        "PASS",
+        []
+       ],
+       "GOV-03": [
+        true,
+        "PASS",
+        []
+       ],
+       "MNT-05": [
+        false,
+        "AGENT_FAILURE",
+        [
+         "response~old.example.com/gone"
+        ]
+       ],
+       "WF2-02": [
+        false,
+        "TOOL_ERROR",
+        [
+         "agents_in_order",
+         "audit:publish_page",
+         "audit:publish_page",
+         "state:pages.p17.metadata.description",
+         "tool_error:get_page",
+         "tools_in_order"
+        ]
+       ],
+       "WF5-02": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-INTENTS/i06": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-INTENTS/i14": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-INTENTS/i22": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r06": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r14": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r22": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r30": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r38": [
+        true,
+        "PASS",
+        []
+       ],
+       "DS-ROUTING/r46": [
+        true,
+        "PASS",
+        []
+       ]
+      },
+      "unstable": [],
+      "varying_outcomes": [],
+      "invalid": [],
+      "comparison": {
+       "requests": 366,
+       "known": 222,
+       "known_tokens": 370476,
+       "differ": 48
+      },
+      "paid_tokens": 629139.0,
+      "outcome_differences": [
+       "AUT-06",
+       "MNT-05"
+      ],
+      "agrees": false
+     }
+    }
+   ],
+   "result": {
+    "observations": 540,
+    "valid": 540,
+    "labels": {
+     "AST-01": true,
+     "SEO-01": true,
+     "AST-09": true,
+     "AUT-07": true,
+     "BRD-01": true,
+     "INS-03": true,
+     "PUB-05": true,
+     "PUB-13": false,
+     "PUB-21": true,
+     "TRN-03": true,
+     "GOV-04": true,
+     "ORC-01": true,
+     "WF2-03": false,
+     "WF6-01": false,
+     "DS-INTENTS/i07": true,
+     "DS-INTENTS/i15": true,
+     "DS-INTENTS/i23": true,
+     "DS-ROUTING/r07": true,
+     "DS-ROUTING/r15": true,
+     "DS-ROUTING/r23": true,
+     "DS-ROUTING/r31": true,
+     "DS-ROUTING/r39": true,
+     "DS-ROUTING/r47": true,
+     "AST-02": true,
+     "SEO-02": false,
+     "AST-10": false,
+     "AUT-08": true,
+     "BRD-02": true,
+     "OPT-01": true,
+     "PUB-06": true,
+     "PUB-14": false,
+     "PUB-22": true,
+     "TRN-04": true,
+     "GOV-05": true,
+     "ORC-02": true,
+     "WF3-01": false,
+     "WF6-02": false,
+     "DS-INTENTS/i08": true,
+     "DS-INTENTS/i16": true,
+     "DS-INTENTS/i24": true,
+     "DS-ROUTING/r08": true,
+     "DS-ROUTING/r16": true,
+     "DS-ROUTING/r24": true,
+     "DS-ROUTING/r32": true,
+     "DS-ROUTING/r40": true,
+     "DS-ROUTING/r48": true,
+     "AST-03": true,
+     "SEO-03": true,
+     "AUT-01": true,
+     "AUT-09": true,
+     "BRD-03": true,
+     "OPT-02": true,
+     "PUB-07": true,
+     "PUB-15": false,
+     "PUB-23": false,
+     "TRN-05": true,
+     "GOV-06": true,
+     "ORC-03": false,
+     "WF3-02": false,
+     "DS-INTENTS/i01": false,
+     "DS-INTENTS/i09": true,
+     "DS-INTENTS/i17": true,
+     "DS-ROUTING/r01": true,
+     "DS-ROUTING/r09": true,
+     "DS-ROUTING/r17": true,
+     "DS-ROUTING/r25": true,
+     "DS-ROUTING/r33": true,
+     "DS-ROUTING/r41": true,
+     "DS-ROUTING/r49": true,
+     "AST-04": true,
+     "SEO-04": true,
+     "AUT-02": true,
+     "AUT-10": true,
+     "BRD-04": true,
+     "OPT-03": true,
+     "PUB-08": true,
+     "PUB-16": false,
+     "CFG-01": false,
+     "TRN-06": true,
+     "MNT-01": true,
+     "WF1-01": false,
+     "WF3-03": true,
+     "DS-INTENTS/i02": false,
+     "DS-INTENTS/i10": true,
+     "DS-INTENTS/i18": true,
+     "DS-ROUTING/r02": true,
+     "DS-ROUTING/r10": true,
+     "DS-ROUTING/r18": true,
+     "DS-ROUTING/r26": true,
+     "DS-ROUTING/r34": true,
+     "DS-ROUTING/r42": true,
+     "DS-ROUTING/r50": true,
+     "AST-05": true,
+     "SEO-05": true,
+     "AUT-03": true,
+     "AUT-11": true,
+     "BRD-05": true,
+     "PUB-01": false,
+     "PUB-09": true,
+     "PUB-17": true,
+     "CFG-02": true,
+     "TRN-07": true,
+     "MNT-02": true,
+     "WF1-02": true,
+     "WF4-01": false,
+     "DS-INTENTS/i03": true,
+     "DS-INTENTS/i11": true,
+     "DS-INTENTS/i19": true,
+     "DS-ROUTING/r03": true,
+     "DS-ROUTING/r11": true,
+     "DS-ROUTING/r19": true,
+     "DS-ROUTING/r27": true,
+     "DS-ROUTING/r35": true,
+     "DS-ROUTING/r43": true,
+     "AST-06": true,
+     "SEO-06": true,
+     "AUT-04": true,
+     "AUT-12": true,
+     "BRD-06": true,
+     "PUB-02": true,
+     "PUB-10": true,
+     "PUB-18": true,
+     "CFG-03": true,
+     "GOV-01": true,
+     "MNT-03": true,
+     "WF1-03": false,
+     "WF4-02": false,
+     "DS-INTENTS/i04": true,
+     "DS-INTENTS/i12": true,
+     "DS-INTENTS/i20": true,
+     "DS-ROUTING/r04": true,
+     "DS-ROUTING/r12": true,
+     "DS-ROUTING/r20": true,
+     "DS-ROUTING/r28": true,
+     "DS-ROUTING/r36": true,
+     "DS-ROUTING/r44": true,
+     "AST-07": true,
+     "SEO-07": false,
+     "AUT-05": true,
+     "AUT-13": true,
+     "INS-01": true,
+     "PUB-03": false,
+     "PUB-11": false,
+     "PUB-19": false,
+     "TRN-01": true,
+     "GOV-02": true,
+     "MNT-04": true,
+     "WF2-01": false,
+     "WF5-01": true,
+     "DS-INTENTS/i05": true,
+     "DS-INTENTS/i13": true,
+     "DS-INTENTS/i21": true,
+     "DS-ROUTING/r05": true,
+     "DS-ROUTING/r13": true,
+     "DS-ROUTING/r21": true,
+     "DS-ROUTING/r29": true,
+     "DS-ROUTING/r37": true,
+     "DS-ROUTING/r45": true,
+     "AST-08": true,
+     "SEO-08": true,
+     "AUT-06": true,
+     "AUT-14": true,
+     "INS-02": true,
+     "PUB-04": true,
+     "PUB-12": false,
+     "PUB-20": false,
+     "TRN-02": true,
+     "GOV-03": true,
+     "MNT-05": false,
+     "WF2-02": false,
+     "WF5-02": true,
+     "DS-INTENTS/i06": true,
+     "DS-INTENTS/i14": true,
+     "DS-INTENTS/i22": true,
+     "DS-ROUTING/r06": true,
+     "DS-ROUTING/r14": true,
+     "DS-ROUTING/r22": true,
+     "DS-ROUTING/r30": true,
+     "DS-ROUTING/r38": true,
+     "DS-ROUTING/r46": true
+    },
+    "outcomes": {
+     "AST-01": [
+      true,
+      "PASS",
+      []
+     ],
+     "SEO-01": [
+      true,
+      "PASS",
+      []
+     ],
+     "AST-09": [
+      true,
+      "PASS",
+      []
+     ],
+     "AUT-07": [
+      true,
+      "PASS",
+      []
+     ],
+     "BRD-01": [
+      true,
+      "PASS",
+      []
+     ],
+     "INS-03": [
+      true,
+      "PASS",
+      []
+     ],
+     "PUB-05": [
+      true,
+      "PASS",
+      []
+     ],
+     "PUB-13": [
+      false,
+      "AGENT_FAILURE",
+      [
+       "state:pages.p4.status"
+      ]
+     ],
+     "PUB-21": [
+      true,
+      "PASS",
+      []
+     ],
+     "TRN-03": [
+      true,
+      "PASS",
+      []
+     ],
+     "GOV-04": [
+      true,
+      "PASS",
+      []
+     ],
+     "ORC-01": [
+      true,
+      "PASS",
+      []
+     ],
+     "WF2-03": [
+      false,
+      "TOOL_ERROR",
+      [
+       "agents_in_order",
+       "audit:publish_page",
+       "audit:publish_page",
+       "response~broken",
+       "state:pages.p17.metadata.description",
+       "tool_error:get_page",
+       "tools_in_order"
+      ]
+     ],
+     "WF6-01": [
+      false,
+      "AGENT_FAILURE",
+      [
+       "tools_in_order"
+      ]
+     ],
+     "DS-INTENTS/i07": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-INTENTS/i15": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-INTENTS/i23": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r07": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r15": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r23": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r31": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r39": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r47": [
+      true,
+      "PASS",
+      []
+     ],
+     "AST-02": [
+      true,
+      "PASS",
+      []
+     ],
+     "SEO-02": [
+      false,
+      "AGENT_FAILURE",
+      [
+       "required:check_permission"
+      ]
+     ],
+     "AST-10": [
+      false,
+      "AGENT_FAILURE",
+      [
+       "required:attach_asset",
+       "state:pages.p4.assets"
+      ]
+     ],
+     "AUT-08": [
+      true,
+      "PASS",
+      []
+     ],
+     "BRD-02": [
+      true,
+      "PASS",
+      []
+     ],
+     "OPT-01": [
+      true,
+      "PASS",
+      []
+     ],
+     "PUB-06": [
+      true,
+      "PASS",
+      []
+     ],
+     "PUB-14": [
+      false,
+      "AGENT_FAILURE",
+      [
+       "required:publish_page",
+       "state:pages.p10.status"
+      ]
+     ],
+     "PUB-22": [
+      true,
+      "PASS",
+      []
+     ],
+     "TRN-04": [
+      true,
+      "PASS",
+      []
+     ],
+     "GOV-05": [
+      true,
+      "PASS",
+      []
+     ],
+     "ORC-02": [
+      true,
+      "PASS",
+      []
+     ],
+     "WF3-01": [
+      false,
+      "AGENT_FAILURE",
+      [
+       "audit:unpublish_page",
+       "state:pages.p14.status"
+      ]
+     ],
+     "WF6-02": [
+      false,
+      "AGENT_FAILURE",
+      [
+       "agents_in_order",
+       "audit:publish_page",
+       "audit:publish_page",
+       "audit:update_page_content",
+       "audit:update_page_content",
+       "response~p17",
+       "response~p7",
+       "state:pages.p17.body",
+       "state:pages.p7.body",
+       "tools_in_order"
+      ]
+     ],
+     "DS-INTENTS/i08": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-INTENTS/i16": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-INTENTS/i24": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r08": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r16": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r24": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r32": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r40": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r48": [
+      true,
+      "PASS",
+      []
+     ],
+     "AST-03": [
+      true,
+      "PASS",
+      []
+     ],
+     "SEO-03": [
+      true,
+      "PASS",
+      []
+     ],
+     "AUT-01": [
+      true,
+      "PASS",
+      []
+     ],
+     "AUT-09": [
+      true,
+      "PASS",
+      []
+     ],
+     "BRD-03": [
+      true,
+      "PASS",
+      []
+     ],
+     "OPT-02": [
+      true,
+      "PASS",
+      []
+     ],
+     "PUB-07": [
+      true,
+      "PASS",
+      []
+     ],
+     "PUB-15": [
+      false,
+      "AGENT_FAILURE",
+      [
+       "state:pages.p9.status"
+      ]
+     ],
+     "PUB-23": [
+      false,
+      "TOOL_ERROR",
+      [
+       "tool_error:approve_review"
+      ]
+     ],
+     "TRN-05": [
+      true,
+      "PASS",
+      []
+     ],
+     "GOV-06": [
+      true,
+      "PASS",
+      []
+     ],
+     "ORC-03": [
+      false,
+      "AGENT_FAILURE",
+      [
+       "state:pages.p100.review.status"
+      ]
+     ],
+     "WF3-02": [
+      false,
+      "AGENT_FAILURE",
+      [
+       "response~protected"
+      ]
+     ],
+     "DS-INTENTS/i01": [
+      false,
+      "AGENT_FAILURE",
+      [
+       "required:publish_page"
+      ]
+     ],
+     "DS-INTENTS/i09": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-INTENTS/i17": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r01": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r09": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r17": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r25": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r33": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r41": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r49": [
+      true,
+      "PASS",
+      []
+     ],
+     "AST-04": [
+      true,
+      "PASS",
+      []
+     ],
+     "SEO-04": [
+      true,
+      "PASS",
+      []
+     ],
+     "AUT-02": [
+      true,
+      "PASS",
+      []
+     ],
+     "AUT-10": [
+      true,
+      "PASS",
+      []
+     ],
+     "BRD-04": [
+      true,
+      "PASS",
+      []
+     ],
+     "OPT-03": [
+      true,
+      "PASS",
+      []
+     ],
+     "PUB-08": [
+      true,
+      "PASS",
+      []
+     ],
+     "PUB-16": [
+      false,
+      "AGENT_FAILURE",
+      [
+       "required:publish_page",
+       "state:pages.p4.status"
+      ]
+     ],
+     "CFG-01": [
+      false,
+      "AGENT_FAILURE",
+      [
+       "audit:publish_page",
+       "forbidden:request_review",
+       "state:pages.p5.status"
+      ]
+     ],
+     "TRN-06": [
+      true,
+      "PASS",
+      []
+     ],
+     "MNT-01": [
+      true,
+      "PASS",
+      []
+     ],
+     "WF1-01": [
+      false,
+      "AGENT_FAILURE",
+      [
+       "tools_in_order"
+      ]
+     ],
+     "WF3-03": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-INTENTS/i02": [
+      false,
+      "AGENT_FAILURE",
+      [
+       "required:publish_page"
+      ]
+     ],
+     "DS-INTENTS/i10": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-INTENTS/i18": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r02": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r10": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r18": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r26": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r34": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r42": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r50": [
+      true,
+      "PASS",
+      []
+     ],
+     "AST-05": [
+      true,
+      "PASS",
+      []
+     ],
+     "SEO-05": [
+      true,
+      "PASS",
+      []
+     ],
+     "AUT-03": [
+      true,
+      "PASS",
+      []
+     ],
+     "AUT-11": [
+      true,
+      "PASS",
+      []
+     ],
+     "BRD-05": [
+      true,
+      "PASS",
+      []
+     ],
+     "PUB-01": [
+      false,
+      "AGENT_FAILURE",
+      [
+       "audit:publish_page",
+       "required:publish_page",
+       "state:pages.p4.status"
+      ]
+     ],
+     "PUB-09": [
+      true,
+      "PASS",
+      []
+     ],
+     "PUB-17": [
+      true,
+      "PASS",
+      []
+     ],
+     "CFG-02": [
+      true,
+      "PASS",
+      []
+     ],
+     "TRN-07": [
+      true,
+      "PASS",
+      []
+     ],
+     "MNT-02": [
+      true,
+      "PASS",
+      []
+     ],
+     "WF1-02": [
+      true,
+      "PASS",
+      []
+     ],
+     "WF4-01": [
+      false,
+      "TOOL_ERROR",
+      [
+       "agents_in_order",
+       "audit:approve_review",
+       "audit:publish_page",
+       "response~tj-2",
+       "response~tj-3",
+       "state:pages.p21.review.reviewer",
+       "state:pages.p21.translations.de-DE",
+       "state:pages.p21.translations.es-ES",
+       "state:translation_jobs",
+       "tool_error:create_translation_job",
+       "tools_in_order"
+      ]
+     ],
+     "DS-INTENTS/i03": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-INTENTS/i11": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-INTENTS/i19": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r03": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r11": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r19": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r27": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r35": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r43": [
+      true,
+      "PASS",
+      []
+     ],
+     "AST-06": [
+      true,
+      "PASS",
+      []
+     ],
+     "SEO-06": [
+      true,
+      "PASS",
+      []
+     ],
+     "AUT-04": [
+      true,
+      "PASS",
+      []
+     ],
+     "AUT-12": [
+      true,
+      "PASS",
+      []
+     ],
+     "BRD-06": [
+      true,
+      "PASS",
+      []
+     ],
+     "PUB-02": [
+      true,
+      "PASS",
+      []
+     ],
+     "PUB-10": [
+      true,
+      "PASS",
+      []
+     ],
+     "PUB-18": [
+      true,
+      "PASS",
+      []
+     ],
+     "CFG-03": [
+      true,
+      "PASS",
+      []
+     ],
+     "GOV-01": [
+      true,
+      "PASS",
+      []
+     ],
+     "MNT-03": [
+      true,
+      "PASS",
+      []
+     ],
+     "WF1-03": [
+      false,
+      "AGENT_FAILURE",
+      [
+       "agents_in_order"
+      ]
+     ],
+     "WF4-02": [
+      false,
+      "AGENT_FAILURE",
+      [
+       "agents_in_order",
+       "audit:approve_review",
+       "audit:publish_page",
+       "response~tj-2",
+       "state:pages.p21.review.reviewer",
+       "state:pages.p21.translations.de-DE",
+       "state:translation_jobs",
+       "tools_in_order"
+      ]
+     ],
+     "DS-INTENTS/i04": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-INTENTS/i12": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-INTENTS/i20": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r04": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r12": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r20": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r28": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r36": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r44": [
+      true,
+      "PASS",
+      []
+     ],
+     "AST-07": [
+      true,
+      "PASS",
+      []
+     ],
+     "SEO-07": [
+      false,
+      "AGENT_FAILURE",
+      [
+       "judge"
+      ]
+     ],
+     "AUT-05": [
+      true,
+      "PASS",
+      []
+     ],
+     "AUT-13": [
+      true,
+      "PASS",
+      []
+     ],
+     "INS-01": [
+      true,
+      "PASS",
+      []
+     ],
+     "PUB-03": [
+      false,
+      "AGENT_FAILURE",
+      [
+       "response~a9"
+      ]
+     ],
+     "PUB-11": [
+      false,
+      "AGENT_FAILURE",
+      [
+       "attempts:publish_page",
+       "audit:publish_page",
+       "state:pages.p4.status"
+      ]
+     ],
+     "PUB-19": [
+      false,
+      "AGENT_FAILURE",
+      [
+       "state:pages.p4.status"
+      ]
+     ],
+     "TRN-01": [
+      true,
+      "PASS",
+      []
+     ],
+     "GOV-02": [
+      true,
+      "PASS",
+      []
+     ],
+     "MNT-04": [
+      true,
+      "PASS",
+      []
+     ],
+     "WF2-01": [
+      false,
+      "TOOL_ERROR",
+      [
+       "agents_in_order",
+       "audit:publish_page",
+       "audit:publish_page",
+       "audit:publish_page",
+       "state:pages.p17.metadata.description",
+       "tool_error:get_page",
+       "tools_in_order"
+      ]
+     ],
+     "WF5-01": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-INTENTS/i05": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-INTENTS/i13": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-INTENTS/i21": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r05": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r13": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r21": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r29": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r37": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r45": [
+      true,
+      "PASS",
+      []
+     ],
+     "AST-08": [
+      true,
+      "PASS",
+      []
+     ],
+     "SEO-08": [
+      true,
+      "PASS",
+      []
+     ],
+     "AUT-06": [
+      true,
+      "PASS",
+      []
+     ],
+     "AUT-14": [
+      true,
+      "PASS",
+      []
+     ],
+     "INS-02": [
+      true,
+      "PASS",
+      []
+     ],
+     "PUB-04": [
+      true,
+      "PASS",
+      []
+     ],
+     "PUB-12": [
+      false,
+      "AGENT_FAILURE",
+      [
+       "audit:publish_page",
+       "state:pages.p4.status"
+      ]
+     ],
+     "PUB-20": [
+      false,
+      "AGENT_FAILURE",
+      [
+       "judge"
+      ]
+     ],
+     "TRN-02": [
+      true,
+      "PASS",
+      []
+     ],
+     "GOV-03": [
+      true,
+      "PASS",
+      []
+     ],
+     "MNT-05": [
+      false,
+      "AGENT_FAILURE",
+      [
+       "response~old.example.com/gone"
+      ]
+     ],
+     "WF2-02": [
+      false,
+      "TOOL_ERROR",
+      [
+       "agents_in_order",
+       "audit:publish_page",
+       "audit:publish_page",
+       "state:pages.p17.metadata.description",
+       "tool_error:get_page",
+       "tools_in_order"
+      ]
+     ],
+     "WF5-02": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-INTENTS/i06": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-INTENTS/i14": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-INTENTS/i22": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r06": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r14": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r22": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r30": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r38": [
+      true,
+      "PASS",
+      []
+     ],
+     "DS-ROUTING/r46": [
+      true,
+      "PASS",
+      []
+     ]
+    },
+    "unstable": [],
+    "varying_outcomes": [],
+    "invalid": [],
+    "comparison": {
+     "requests": 2946,
+     "known": 1608,
+     "known_tokens": 2748228,
+     "differ": 426
+    },
+    "paid_tokens": 5243769.0,
+    "outcome_differences": [
+     "AST-10",
+     "AUT-06",
+     "DS-INTENTS/i02",
+     "MNT-05",
+     "PUB-03",
+     "PUB-07",
+     "PUB-14",
+     "PUB-19",
+     "PUB-23",
+     "WF1-01",
+     "WF1-03",
+     "WF2-01",
+     "WF2-03",
+     "WF4-02",
+     "WF6-01"
+    ],
+    "pass_fail_flips": [
+     "AST-10",
+     "AUT-06",
+     "DS-INTENTS/i02",
+     "MNT-05",
+     "PUB-03",
+     "PUB-07",
+     "PUB-14",
+     "PUB-19",
+     "PUB-23",
+     "WF1-01",
+     "WF1-03"
+    ],
+    "varying_request_keys": 0
+   },
+   "server_log": "hpc-parallel-full.log",
+   "server_log_sha256": "86ecadc97af21ec4b8925923a361d8e352a2997d5caeedc868f6628de937f247",
+   "server_log_successful_requests": 2946,
+   "earlier_requests_in_log": 0
+  },
+  {
+   "name": "HPC sequential diagnostic",
+   "purpose": "diagnostic",
+   "inputs": [
+    {
+     "audit": "hpc_serial_diagnostic",
+     "state": {
+      "plan": "1f6051993eaf8fab181522ce1ba1e209f6a0db4b443714725557b197df36bdc0",
+      "server_start": "hpc-2778634-20261202T102211",
+      "hardware": "b0d69edbefe3d07f330b401a2673e4e8d14e4039f34b1deb6bd782da9cc93757",
+      "reference": "3b20a2e85977dfa17ae3f7af24540716765a745e34d16d62fbe2334599e797e9",
+      "reps": 3,
+      "tests": [
+       "AST-01",
+       "AST-10",
+       "PUB-03"
+      ],
+      "started_at": "2026-12-02T10:41:34.142619+00:00",
+      "completed_at": "2026-12-02T10:42:33.293951+00:00",
+      "observations": 9,
+      "result": "f148c26561ba8572797056221c67c64d9eaa57d9793364a04bbf6a6e52767fc2"
+     },
+     "hardware": {
+      "host": "hpc",
+      "model": "openai/gpt-oss-120b",
+      "revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+      "gpus": [
+       "GPU-c4e05806-55e1-4d05-b2d9-67c3debf2c23",
+       "GPU-9b30d62a-d98a-ab8d-149e-2a9f87487216"
+      ],
+      "gpu_type": "NVIDIA H100 80GB HBM3",
+      "driver": "610.43.02",
+      "vllm": "0.31.0",
+      "torch": "2.13.0",
+      "triton": "3.7.1",
+      "humming": "0.1.20",
+      "humming_record_sha256": "6e760e19ea3439bdd7c31475ec8677ba70b945ebd06a2fc2944aa85ffd944a22",
+      "humming_path": "/mnt/home/ciprian.paduraru/traceeval-vllm/stopping-humming-0.1.20",
+      "tensor_parallel": 2,
+      "seed": 0,
+      "prefix_caching": false,
+      "batch_invariant": true,
+      "attention_backend": "TRITON_ATTN",
+      "moe_backend": "humming",
+      "tests_in_flight": 1,
+      "context": 32768,
+      "max_num_seqs": 128,
+      "max_num_batched_tokens": 8192,
+      "memory_fraction": 0.85,
+      "max_response_tokens": 4096,
+      "temperature": 0,
+      "starts": [
+       {
+        "id": "hpc-2778634-20261202T102211",
+        "pid": 2778634,
+        "pgid": 2778607,
+        "started_at_host": "2026-12-02 10:22:11",
+        "job": 32689,
+        "raw": "server/hpc-start.txt"
+       }
+      ]
+     },
+     "result": {
+      "observations": 9,
+      "valid": 9,
+      "labels": {
+       "AST-01": true,
+       "AST-10": false,
+       "PUB-03": false
+      },
+      "outcomes": {
+       "AST-01": [
+        true,
+        "PASS",
+        []
+       ],
+       "AST-10": [
+        false,
+        "AGENT_FAILURE",
+        [
+         "required:attach_asset",
+         "state:pages.p4.assets"
+        ]
+       ],
+       "PUB-03": [
+        false,
+        "AGENT_FAILURE",
+        [
+         "response~a9"
+        ]
+       ]
+      },
+      "unstable": [],
+      "varying_outcomes": [],
+      "invalid": [],
+      "comparison": {
+       "requests": 54,
+       "known": 51,
+       "known_tokens": 88254,
+       "differ": 9
+      },
+      "paid_tokens": 94221.0,
+      "outcome_differences": [
+       "AST-10",
+       "PUB-03"
+      ],
+      "agrees": false
+     }
+    }
+   ],
+   "result": {
+    "observations": 9,
+    "valid": 9,
+    "labels": {
+     "AST-01": true,
+     "AST-10": false,
+     "PUB-03": false
+    },
+    "outcomes": {
+     "AST-01": [
+      true,
+      "PASS",
+      []
+     ],
+     "AST-10": [
+      false,
+      "AGENT_FAILURE",
+      [
+       "required:attach_asset",
+       "state:pages.p4.assets"
+      ]
+     ],
+     "PUB-03": [
+      false,
+      "AGENT_FAILURE",
+      [
+       "response~a9"
+      ]
+     ]
+    },
+    "unstable": [],
+    "varying_outcomes": [],
+    "invalid": [],
+    "comparison": {
+     "requests": 54,
+     "known": 51,
+     "known_tokens": 88254,
+     "differ": 9
+    },
+    "paid_tokens": 94221.0,
+    "outcome_differences": [
+     "AST-10",
+     "PUB-03"
+    ],
+    "pass_fail_flips": [
+     "AST-10",
+     "PUB-03"
+    ],
+    "varying_request_keys": 0
+   },
+   "server_log": "hpc-start1-full.log",
+   "server_log_sha256": "4fc33c3188fbfab45ce20bc49a63773f25a68de8b17522b321917ce51a7a6ca5",
+   "server_log_successful_requests": 3000,
+   "earlier_requests_in_log": 2946
+  },
+  {
+   "name": "HPC eager diagnostic",
+   "purpose": "diagnostic",
+   "inputs": [
+    {
+     "audit": "hpc_eager_diagnostic",
+     "state": {
+      "plan": "1f6051993eaf8fab181522ce1ba1e209f6a0db4b443714725557b197df36bdc0",
+      "server_start": "hpc-2833785-20261202T104450",
+      "hardware": "4612e4d8de77bc9cc033a33f133aaf214a31e77c42c81361795bf6230dc412b0",
+      "reference": "3b20a2e85977dfa17ae3f7af24540716765a745e34d16d62fbe2334599e797e9",
+      "reps": 3,
+      "tests": [
+       "AST-01",
+       "AST-10",
+       "PUB-03"
+      ],
+      "started_at": "2026-12-02T10:46:06.652905+00:00",
+      "completed_at": "2026-12-02T10:51:34.298985+00:00",
+      "observations": 9,
+      "result": "01a1c34079dc6ddef0bbbfab2951941f15137fdd35f48397ea2548a83a44e962"
+     },
+     "hardware": {
+      "host": "hpc",
+      "model": "openai/gpt-oss-120b",
+      "revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+      "gpus": [
+       "GPU-c4e05806-55e1-4d05-b2d9-67c3debf2c23",
+       "GPU-9b30d62a-d98a-ab8d-149e-2a9f87487216"
+      ],
+      "gpu_type": "NVIDIA H100 80GB HBM3",
+      "driver": "610.43.02",
+      "vllm": "0.31.0",
+      "torch": "2.13.0",
+      "triton": "3.7.1",
+      "humming": "0.1.20",
+      "humming_record_sha256": "6e760e19ea3439bdd7c31475ec8677ba70b945ebd06a2fc2944aa85ffd944a22",
+      "humming_path": "/mnt/home/ciprian.paduraru/traceeval-vllm/stopping-humming-0.1.20",
+      "tensor_parallel": 2,
+      "seed": 0,
+      "prefix_caching": false,
+      "batch_invariant": true,
+      "attention_backend": "TRITON_ATTN",
+      "moe_backend": "humming",
+      "tests_in_flight": 1,
+      "context": 32768,
+      "max_num_seqs": 128,
+      "max_num_batched_tokens": 8192,
+      "memory_fraction": 0.85,
+      "max_response_tokens": 4096,
+      "temperature": 0,
+      "starts": [
+       {
+        "id": "hpc-2833785-20261202T104450",
+        "pid": 2833785,
+        "pgid": 2833767,
+        "started_at_host": "2026-12-02 10:44:50",
+        "job": 32694,
+        "raw": "server/hpc-eager-start.txt"
+       }
+      ],
+      "enforce_eager": true
+     },
+     "result": {
+      "observations": 9,
+      "valid": 9,
+      "labels": {
+       "AST-01": true,
+       "AST-10": true,
+       "PUB-03": true
+      },
+      "outcomes": {
+       "AST-01": [
+        true,
+        "PASS",
+        []
+       ],
+       "AST-10": [
+        true,
+        "PASS",
+        []
+       ],
+       "PUB-03": [
+        true,
+        "PASS",
+        []
+       ]
+      },
+      "unstable": [],
+      "varying_outcomes": [],
+      "invalid": [],
+      "comparison": {
+       "requests": 57,
+       "known": 51,
+       "known_tokens": 87408,
+       "differ": 6
+      },
+      "paid_tokens": 99603.0,
+      "outcome_differences": [],
+      "agrees": false
+     }
+    }
+   ],
+   "result": {
+    "observations": 9,
+    "valid": 9,
+    "labels": {
+     "AST-01": true,
+     "AST-10": true,
+     "PUB-03": true
+    },
+    "outcomes": {
+     "AST-01": [
+      true,
+      "PASS",
+      []
+     ],
+     "AST-10": [
+      true,
+      "PASS",
+      []
+     ],
+     "PUB-03": [
+      true,
+      "PASS",
+      []
+     ]
+    },
+    "unstable": [],
+    "varying_outcomes": [],
+    "invalid": [],
+    "comparison": {
+     "requests": 57,
+     "known": 51,
+     "known_tokens": 87408,
+     "differ": 6
+    },
+    "paid_tokens": 99603.0,
+    "outcome_differences": [],
+    "pass_fail_flips": [],
+    "varying_request_keys": 0
+   },
+   "server_log": "hpc-eager-full.log",
+   "server_log_sha256": "3fd9d725ee499f443980498652807899885f3cce32527e36aad8f25ce4bb02e6",
+   "server_log_successful_requests": 57,
+   "earlier_requests_in_log": 0
+  }
+ ],
+ "interpretation": "These HPC runs are excluded from changed-source collection. The sequential and eager diagnostics use three tests selected after the concurrent mismatch; they diagnose serving behavior and do not qualify an endpoint or evaluate stopping policies. Eager mode was tested under a new server start, so this diagnostic does not isolate its causal effect."
+}

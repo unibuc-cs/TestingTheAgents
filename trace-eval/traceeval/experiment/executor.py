@@ -1,9 +1,7 @@
-"""Execute eval cases against a loaded SUT variant and produce history records.
+"""Run one evaluation case against a loaded application and build its history record.
 
-A history record is the unit the strategies learn from and the replay evaluator samples from:
-    test_id, dataset, variant, rep, backend, passed, classification, checks, tokens (agent + judge),
-    latency_ms, steps, deps (observed components), trace summary.
-"""
+Records contain the outcome, checks, agent and judge token costs, latency, trace summary and dependencies.
+The recording layer attaches code coverage when requested."""
 
 import copy
 import json
@@ -231,5 +229,5 @@ def write_jsonl(path: Path, records: list[dict]):
 
 def read_jsonl(path: Path) -> list[dict]:
     """Read the records back; blank lines are skipped."""
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         return [json.loads(line) for line in fh if line.strip()]

@@ -1,25 +1,12 @@
-"""Replay-first: which tests can a change reach, found without a model.
+"""Find which tests a change reaches by executing it with the baseline's saved model answers.
 
-The models decode greedily and the app has no clock and no randomness, so a model call is a function of its
-request. The answers recorded on the original app (the recording's cassette, ``history/cassette.jsonl``) can then
-stand in for the model on a changed copy for as long as the copy sends requests the original app sent. Every test
-is run that way on every changed copy, and either
+A test that finishes using only saved answers is replayed. A request missing from the cassette marks
+divergence: the test needs a live answer from that point. The replay-first command makes no live model calls.
+replay_first writes history/replay_first.jsonl; Replays exposes the results to checks and evaluation.
 
-    replays to the end   every request it made is one the original app made: its outcome on the changed copy is
-                         known, for no tokens;
-    diverges             at the first request the original app never made: the change reaches the model there,
-                         and only from there on does the test need the model.
-
-``replay_first`` writes the result to ``history/replay_first.jsonl``, one line per (change, test), and ``Replays``
-reads it back. Three places use it:
-- the evaluator (``evaluate.py``) lets a strategy run the diverged tests only, and ends a run for no tokens when
-  a replayed test fails;
-- the report (``report.py``) says what the replay settles alone and checks it against the recorded ground truth;
-- ``traceeval check`` (``check.py``) does the same live, with the cassette in front of the model.
-
-The condition all of it rests on, a model call being a function of its request, is the serving setup's to keep.
-The report measures it on a recording: the recorded runs of the pairs that replay to the end, against the replay.
-"""
+Using a replayed outcome as a live outcome requires repeatable model answers (condition R) and
+deterministic application execution (condition D). Greedy decoding alone does not establish R.
+Recorded comparisons and fresh audits measure agreement under the chosen serving setup."""
 
 import json
 import os
@@ -199,9 +186,10 @@ class Replays:
     """``history/replay_first.jsonl`` as the evaluator, the report and the check read it: per changed copy and
     test, what the replay found."""
 
-    def __init__(self, rows: list[dict]):
+    def __init__(self, rows: list[dict], *, baseline_passed: set[str] | None = None):
         # variant -> test id -> its row
         self.rows: dict[str, dict[str, dict]] = {}
+        self._baseline_passed = baseline_passed
         for r in rows:
             self.rows.setdefault(r["variant"], {})[r["test_id"]] = r
 
@@ -226,9 +214,8 @@ class Replays:
     def new_failures(self, variant: str) -> list[str]:
         """The tests that replay to a failure on the changed copy and to a pass on the original app: the change
         broke them, and no model was needed to see it."""
-        base = self.rows.get("baseline", {})
-        return [
-            t
-            for t, r in self.rows.get(variant, {}).items()
-            if r["replayed"] and not r["passed"] and base.get(t, {}).get("passed")
-        ]
+        # A frozen batch study records the original app separately from the changed-source replays.
+        passing = self._baseline_passed
+        if passing is None:
+            passing = {t for t, row in self.rows.get("baseline", {}).items() if row.get("passed")}
+        return [t for t, r in self.rows.get(variant, {}).items() if r["replayed"] and not r["passed"] and t in passing]

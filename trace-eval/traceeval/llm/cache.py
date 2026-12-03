@@ -1,27 +1,12 @@
-"""A cache of model answers, keyed by exactly what the model was sent.
+"""Record, replay and compare model answers using exact request keys.
 
-Each chat-completions call is identified by a hash of its whole request: the model, the messages, the tools,
-the temperature and the length limit. The first time a request is seen, the wrapped client answers it and
-the answer is appended to a JSON-lines file; after that it is answered from the file. Decoding is greedy and
-the app has no clock and no randomness, so a run that starts from recorded answers builds the same prompts
-again and replays exactly, tool-call ids and token counts included.
+CachedClient saves new answers and reuses saved ones; without a live client, a missing key raises CacheMiss.
+Tee records all answers without answering from its own cache. ReplayFirstClient uses a fixed cassette
+and sends missing requests to an optional live client. Compare always calls its client and measures
+agreement with the cassette.
 
-Without a wrapped client the cache only replays: a request it has not recorded raises ``CacheMiss``. That is
-how the test suite and ``--backend replay`` run without a model (``tests/cassettes/``). Answers that a later
-version of the app no longer asks for stay in the file; to drop them, record into a new file.
-
-A server that makes up the ids of the tool calls (vLLM's chat API, which serves Qwen and gpt-oss) puts other ids
-in the next start's answers, and the app sends them back in later prompts. With ``canonical_ids`` the key
-replaces every tool-call id by its order of appearance in the conversation, so the recorded answers are found
-again whatever the ids; the answers keep the ids the server gave.
-
-Three more clients serve replay-first testing (``experiment/replay_first.py``). ``Tee`` stands in front of the
-model while the original app is recorded and keeps every answer, which becomes the recording's own cassette.
-``ReplayFirstClient`` answers from that cassette on a changed copy of the app, counts what it could answer, and
-passes the requests the original app never made on to the model, or reports them when there is none.
-``Compare`` stands in front of the model while the changed copies are recorded, and counts the requests the model
-answers otherwise than the cassette does.
-"""
+Optional canonicalization replaces arbitrary tool-call ids in request keys with their conversation order.
+Replaying a stored answer is deterministic; agreement with a fresh model call must be checked separately."""
 
 import hashlib
 import json
@@ -81,7 +66,6 @@ class CachedClient:
                     if line.strip():
                         entry = json.loads(line)
                         self.answers[entry["key"]] = entry["answer"]  # a later answer to the same request wins
-        # The shape the LLM backend calls: client.chat.completions.create(...)
         self.chat = SimpleNamespace(completions=SimpleNamespace(create=self.create))
 
     def create(self, **request):
@@ -140,17 +124,20 @@ class Tee:
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
         with open(path, "w", encoding="utf-8") as fh:
-            for key, answers in self.seen.items():
-                # the first of the most frequent: a dict keeps its order, and max returns the first of equals
-                kept, _ = max(answers.values(), key=lambda answer: answer[1])
-                entry = {
-                    "key": key,
-                    "answer": kept,
-                    "asked": sum(times for _, times in answers.values()),
-                    "distinct": len(answers),
-                }
+            for entry in self.entries():
                 fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
         return path
+
+    def entries(self):
+        """The cassette entries in memory, also used by resumable per-test recording checkpoints."""
+        for key, answers in self.seen.items():
+            kept, _ = max(answers.values(), key=lambda answer: answer[1])
+            yield {
+                "key": key,
+                "answer": kept,
+                "asked": sum(times for _, times in answers.values()),
+                "distinct": len(answers),
+            }
 
 
 class ReplayFirstClient(CachedClient):
