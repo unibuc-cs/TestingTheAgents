@@ -1,11 +1,13 @@
-"""Load recorded outcomes, costs and dependencies for selection and offline evaluation.
+"""Load a recording's outcomes, costs and dependencies, for the strategies and the offline evaluation.
 
-The baseline describes the original application. The unchanged control reruns that application under
-the settings used for changed copies. Variant runs establish each change's observed outcomes;
-strategies may learn from other variants, never the change under evaluation or overlapping batch members.
+A recording holds the runs of every test on the original app (the baseline), on the original app run as the
+changed copies are (the empty change, ``unchanged``), and on each changed copy (a variant: the app with one change
+or a batch applied). A strategy may learn from the other variants, never from the one under evaluation nor from
+those that share a change with it (``training_variants``).
 
-With reached-only recording, unreached tests have one replayed record marked stand_in. No model was called
-for that record. Infrastructure-invalid runs are excluded from valid outcomes."""
+A run the environment broke (INFRA_INVALID) is not valid and gives no outcome. A copy recorded with
+``--reached-only`` has, for each test its change does not reach, one record: the replayed run, marked
+``stand_in``, for which no model was called."""
 
 import json
 import statistics
@@ -59,20 +61,22 @@ class TestStats:
 
     @cached_property
     def dep_frequency(self) -> dict[str, float]:
-        """For each component, the share of the valid runs that exercised it: how often the test depends on it."""
+        """For each dependency (a component a run was sent or used), the share of the valid runs that had it: how
+        often the test depends on it."""
         runs = self.valid_runs or self.runs
         counts = Counter(d for r in runs for d in set(r.get("deps", [])))
         return {d: c / len(runs) for d, c in counts.items()}
 
     @cached_property
     def deps(self) -> set[str]:
-        """Every component exercised in at least one run."""
+        """Every dependency of at least one run."""
         return set(self.dep_frequency)
 
 
 class History:
     """A recording (``runs/<name>``) as the strategies and the evaluator read it: the runs of every test on the
-    original app and on each changed copy, the change set of each copy, and the mutation's label."""
+    original app, under the empty change and on each changed copy, the change set of each copy, and the mutation's
+    label."""
 
     def __init__(self):
         self.baseline: dict[str, TestStats] = {}  # test id -> its runs on the original app
@@ -133,7 +137,7 @@ class History:
         return sum(self.seconds(t) for t in self.baseline)
 
     def deps(self, test_id: str) -> set[str]:
-        """The observed dependencies of a test: every component its baseline runs exercised."""
+        """The observed dependencies of a test: every component its baseline runs were sent or used."""
         return self.baseline[test_id].deps
 
     def baseline_pass_rate(self, test_id: str) -> float:

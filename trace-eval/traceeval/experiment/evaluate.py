@@ -1,11 +1,14 @@
-"""Evaluate test-selection strategies offline using recorded outcomes and token costs.
+"""Evaluate test-selection strategies offline, on a recording's outcomes and token costs.
 
-For each change, budget and seed, an oracle samples a recorded repetition of each selected test.
-Strategies learn only from permitted earlier changes and follow the common rules in selection/base.py.
-Seeds control sampling; changes, rather than seeds, are the units of the reported comparison.
+For each change, budget and seed, a strategy runs under the rules of selection/base.py, and the oracle answers
+each test it runs with one of the test's recorded runs on the changed copy, drawn with the seed. A strategy learns
+only from the other changes that share no change with this one (``History.training_variants``). Changes, not
+seeds, are the units of the reported comparison: the seeds only vary the draws.
 
-When replay results exist, also evaluate strategies over reached tests. Charge recorded uncached tokens
-when available, otherwise use the tokens after the first divergent request as an upper bound."""
+With ``replay_first``, a run starts from what the replay of the changed copy gave: a test it settled is not run,
+and a diverged test costs its tokens after its divergence point. Two more columns give what the same tests cost
+run whole, and what they cost when the cassette also answers the requests it knows after the divergence point,
+as ``traceeval check`` does."""
 
 import random
 from concurrent.futures import ProcessPoolExecutor
@@ -24,7 +27,7 @@ from .history import History
 from .metrics import apfd, apfdc, evaluate_log
 from .replay_first import Replays
 
-DEFAULT_BUDGETS = (0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 1.0)
+DEFAULT_BUDGETS = (0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 1.0)  # shares of the full suite's tokens
 
 
 def _resolve(strategies, replay_first: bool = False):
@@ -117,8 +120,8 @@ def _rows(job: tuple) -> list[dict]:
         # the tests the recording cannot answer for on this copy: no strategy is given them to run
         missing = history.missing(variant)
         # Replay-first: what the replay of this copy gave, before any test runs. ``replayed``: the tests whose
-        # outcome is known; ``prefix``: per diverged test, the tokens that replay before the divergence; ``found``:
-        # the tests that pass on the original app and replay to a failure, which is a regression for no tokens.
+        # outcome is known; ``prefix``: per diverged test, the tokens that replay before its divergence point;
+        # ``found``: the tests that pass on the original app and replay to a failure, a regression for no tokens.
         replayed, prefix, found = frozenset(), {}, []
         if replays and variant not in replays.rows:
             raise SystemExit(f"{variant} is not in the replay of {workdir}: run traceeval replay-first again")
@@ -179,8 +182,9 @@ def evaluate(
     train: list[str] | None = None,
     jobs: int = 1,
 ) -> pd.DataFrame:
-    """The replay: one row of results/replay.csv per (change, strategy, budget, seed). The strategy sees the change
-    set and the baseline facts, picks tests, and the oracle answers from the recorded runs of the changed copy.
+    """The offline evaluation: one row of results/replay.csv per (change, strategy, budget, seed). The strategy sees
+    the change set, the recording's baseline and the changes it may learn from, picks tests, and the oracle answers
+    from the recorded runs of the changed copy.
     ``variants`` names the changes to evaluate (all by default) and ``train`` those a strategy may learn from (all
     the others by default). With ``jobs`` > 1 the changes are shared out among that many processes, each of which
     loads the recording: worth it for several hundred changes.

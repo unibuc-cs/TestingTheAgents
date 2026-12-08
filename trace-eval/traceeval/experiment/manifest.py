@@ -1,10 +1,11 @@
-"""Record the source, catalog, model and execution settings behind an experiment.
+"""Record what a recording was made from and with, in ``history/manifest.json``: fingerprints of the app and the
+catalog, the model, the judge and the servers, the commit, and how the baseline and the changed copies were run.
+Recorded answers are found by the exact request and code dependencies by line number, so both hold only for these
+inputs.
 
-history/manifest.json holds source and catalog digests, model/judge and server metadata, repository state,
-and settings for baseline and changed runs. Request keys and code-line dependencies depend on these inputs.
-
-drift compares a recording with the workspace. Live checks reject a mismatching legacy baseline;
-versioned generations use sealed snapshots. Offline commands report drift and can still read old evidence."""
+``drift`` says what differs between a recording and today's files. ``traceeval check`` refuses a legacy recording
+whose app differs; a versioned generation brings its own sealed copy of the app. Offline commands report drift
+and still read the old evidence."""
 
 import hashlib
 import json
@@ -44,7 +45,8 @@ def catalog_digest() -> str:
 def selection_digest() -> str:
     """A fingerprint of the strategies' code (``traceeval/selection``), constants included. A recording of changed
     copies keeps it, as it was when the first of them was recorded: a strategy evaluated on those copies with the
-    same digest was not tuned on them."""
+    same digest was not tuned on them. The frozen studies in scripts/analysis refuse to run when it differs from
+    the one they were frozen with."""
     return tree_digest(Path(__file__).resolve().parents[1] / "selection", suffixes={".py"})
 
 
@@ -90,7 +92,9 @@ def _servers(backend: str) -> list[dict]:
 def write_manifest(workdir: Path, part: str, **how) -> dict:
     """Write or update a recording's manifest. ``part`` is "baseline" or "changes" and ``how`` says how that part
     was run (backend, repetitions, cases in parallel, settings). The baseline's call starts the manifest anew: it
-    fixes the app, the catalog, the commit and the model; the changed copies' call only adds its part."""
+    fixes the app, the catalog, the commit and the model; the changed copies' call only adds its part. In a
+    versioned generation the changed copies must be run as its baseline was (serving id, backend, model, catalog,
+    judge, servers, one test at a time, no other settings); anything else is refused."""
     path = manifest_path(workdir)
     manifest = json.loads(path.read_text()) if part != "baseline" and path.exists() else {}
     if part == "baseline":
@@ -109,6 +113,8 @@ def write_manifest(workdir: Path, part: str, **how) -> dict:
             "python": platform.python_version(),
         }
     elif manifest.get("generation"):
+        # the changed copies of a versioned generation: its learning evidence must come from the setup its
+        # baseline was recorded with
         from traceeval.llm.chat import model_name
 
         from .generations import learning_basis, resolve_history

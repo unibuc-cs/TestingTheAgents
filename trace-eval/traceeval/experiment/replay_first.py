@@ -1,12 +1,14 @@
-"""Find which tests a change reaches by executing it with the baseline's saved model answers.
+"""Find which tests a change reaches, by running the changed copy against the answers the original app got (the
+recording's cassette), with no model.
 
-A test that finishes using only saved answers is replayed. A request missing from the cassette marks
-divergence: the test needs a live answer from that point. The replay-first command makes no live model calls.
-replay_first writes history/replay_first.jsonl; Replays exposes the results to checks and evaluation.
+A test whose every request is in the cassette replays to the end, and the replay gives its outcome on the changed
+copy. The first request the cassette lacks is the test's divergence point: from there it needs the model, and the
+change reaches it. ``replay_first`` writes ``history/replay_first.jsonl``; ``Replays`` gives the results to the
+check and the evaluation.
 
-Using a replayed outcome as a live outcome requires repeatable model answers (condition R) and
-deterministic application execution (condition D). Greedy decoding alone does not establish R.
-Recorded comparisons and fresh audits measure agreement under the chosen serving setup."""
+Taking a replayed outcome for a live one needs the model's answers to repeat (condition R) and the app to run the
+same way given those answers (condition D). Greedy decoding alone does not establish R: recorded comparisons and
+fresh audits measure agreement under the chosen serving setup."""
 
 import json
 import os
@@ -189,6 +191,7 @@ class Replays:
     def __init__(self, rows: list[dict], *, baseline_passed: set[str] | None = None):
         # variant -> test id -> its row
         self.rows: dict[str, dict[str, dict]] = {}
+        # the tests that pass when the original app replays; None: read them from the "baseline" rows
         self._baseline_passed = baseline_passed
         for r in rows:
             self.rows.setdefault(r["variant"], {})[r["test_id"]] = r
@@ -208,13 +211,14 @@ class Replays:
         return [t for t, r in self.rows.get(variant, {}).items() if not r["replayed"]]
 
     def prefix(self, variant: str) -> dict[str, float]:
-        """For each diverged test, the tokens of the requests that replay before the divergence."""
+        """For each diverged test, the tokens of the requests that replay before its divergence point."""
         return {t: float(r["tokens"]) for t, r in self.rows.get(variant, {}).items() if not r["replayed"]}
 
     def new_failures(self, variant: str) -> list[str]:
         """The tests that replay to a failure on the changed copy and to a pass on the original app: the change
         broke them, and no model was needed to see it."""
-        # A frozen batch study records the original app separately from the changed-source replays.
+        # a frozen batch study keeps the replay of the original app apart from those of its changed copies, and
+        # passes its passing tests in
         passing = self._baseline_passed
         if passing is None:
             passing = {t for t, row in self.rows.get("baseline", {}).items() if row.get("passed")}

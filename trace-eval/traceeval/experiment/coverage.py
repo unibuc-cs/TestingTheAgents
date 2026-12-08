@@ -1,12 +1,17 @@
-"""Measure suite coverage, measure coverage of a change, and select a coverage floor.
+"""Coverage of the app by the suite, coverage of one change by the tests run or replayed, and the coverage floor.
 
-Suite coverage compares catalog declarations and recorded traces with the application's components.
-Change coverage reports which changed components and affected properties the selected tests exercise.
-Affected properties, workflows and features are inferred from the catalog and baseline evidence.
+- Suite coverage (``suite_coverage``): per dimension (agents, features, skills, tools, refusals, settings,
+  properties, workflows), how many of the app's components the tests declare, and how many their recorded runs on
+  the original app invoked.
+- Change coverage (``change_coverage``): what the tests run or replayed cover of one change: its changed
+  components, the properties, workflows and features it may affect, and the refusals in its code. What a change
+  may affect is read off the catalog and the baseline's runs (the tests that exercised a changed component).
+- The coverage floor (``coverage_floor``): the cheapest tests that cover every changed component and every
+  affected mandatory property, by a greedy weighted set cover (an approximation of the cheapest set). The tests
+  already run or replayed count as covering.
 
-The coverage floor uses weighted greedy set cover over changed components and mandatory properties.
-Already replayed tests count as covered. The selected set is a cost-conscious approximation, not a
-guaranteed minimum-cost set. Error-path coverage comes from the baseline's executed source lines."""
+A refusal (``ErrorPath``) is a statement where the app turns a tool call down; a run reached it when it executed
+one of its lines."""
 
 import ast
 import json
@@ -24,7 +29,8 @@ from traceeval.sut import SUT_ROOT
 
 
 def changed_components(change) -> list:
-    """The changed components a change is reasoned about by: line and tool ids are other views of a code change."""
+    """The changed components a change is reasoned about by. Its line and tool components are left out: they are
+    other views of a code change (the lines it changed, the tool whose adapter it changed)."""
     return [c for c in change.components if c.kind not in ("line", "tool")]
 
 
@@ -84,10 +90,10 @@ def tools_called(history, tests) -> set[str]:
 def change_coverage(
     change, executed, history, catalog, props, affected: set | None = None, affected_wf: set | None = None
 ) -> dict:
-    """What the executed tests cover of the change: shares of the changed components, of the affected properties,
-    of the affected workflows, of the affected features and of the refusals in the changed code, and whether every
-    affected mandatory property has at least one executed test. ``affected`` and ``affected_wf`` may be passed when
-    they are already known (they depend on the change only)."""
+    """What the ``executed`` tests (those whose outcome is known: run, or replayed) cover of the change: shares of
+    the changed components, of the affected properties, of the affected workflows, of the affected features and of
+    the refusals in the changed code, and whether every affected mandatory property has at least one executed test.
+    ``affected`` and ``affected_wf`` may be passed when they are already known (they depend on the change only)."""
     comps = changed_components(change)
     # every component the executed tests exercised on the original app, and the properties they check
     deps = set().union(*(history.deps(t) for t in executed)) if executed else set()
@@ -152,7 +158,9 @@ def coverage_floor(change, history, catalog, props, candidates, known=(), cost=N
 
 
 def enforce_floor_verdict(ctx, log):
-    """An early risk stop is inconclusive when the budget leaves attainable coverage unfinished."""
+    """A clean stop with part of the coverage floor still unrun is no clean verdict: it becomes a budget stop,
+    inconclusive. The method runs the floor before it stops clean (``cover_floor``), so a test of the floor is left
+    only when the budget kept it out."""
     if log.stop_reason != "clean":
         return
     known = set(log.executed) | set(ctx.replayed)
@@ -247,8 +255,8 @@ def _refusal(stmt, codes: dict[str, str]) -> str | None:
 
 
 def affected_error_paths(change, sut_dir: Path = SUT_ROOT) -> list[ErrorPath]:
-    """The refusals in the code a change touches: in a changed function, or anywhere in a file changed outside its
-    functions."""
+    """The refusals in the code a change touches, as ``sut_dir`` has them (traceeval/sut unless given): in a
+    changed function, or anywhere in a file changed outside its functions."""
     ids = {c.id for c in change.components}
     return [p for p in error_paths(sut_dir) if f"code:{p.file}::{p.function}" in ids or f"code:{p.file}" in ids]
 

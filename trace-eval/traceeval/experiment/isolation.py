@@ -1,8 +1,11 @@
-"""Reduce a batch to one change or a combination that reproduces a specific failed assertion.
+"""Find which members of a failing batch make one of its tests fail: one member (a culprit) or several together
+(a combination). Used by ``traceeval check --isolate``.
 
-The replay's suspects only prioritize probes: a member that passes alone may participate in an interaction.
-Every retained subset must actually reproduce the target. Completed results are one-removal minimal, not
-necessarily the smallest possible or the only explanation. Limits and invalid subsets leave an unresolved result.
+The failure to reproduce is the test's classification and failed checks (``failure_signature``). A subset of the
+members is kept only if a live run of the test on it reproduces that failure. The suspects of the day's map
+(culprits.py) are only tried first: a member that passes alone may still take part in a combination. A completed
+result is minimal: removing any one of its members stops the failure. It need not be the smallest such subset,
+nor the only explanation. A limit, or a run with no outcome, leaves the result unresolved.
 """
 
 import hashlib
@@ -22,7 +25,8 @@ from .sutloader import load_sut
 
 
 def failure_signature(record):
-    """The failed assertions and classification to reproduce, excluding invalid observations."""
+    """What a failure is, for isolation: the run's classification and failed checks, and the last line of its
+    error when no check failed. None for a run that passed or is invalid (INFRA_INVALID)."""
     if record.get("passed") or record.get("classification") == "INFRA_INVALID":
         return None
     checks = sorted(record.get("failed_checks") or [])
@@ -37,7 +41,8 @@ def failure_signature(record):
 
 @dataclass
 class Probe:
-    """One subset evaluated against the same target; None means no valid decision."""
+    """One subset of the members tried: whether the test reproduced the failure on it (None: no outcome,
+    ``reason`` says why), the tokens it took and the runner's events."""
 
     members: tuple[str, ...]
     reproduced: bool | None
@@ -48,7 +53,9 @@ class Probe:
 
 @dataclass
 class Isolation:
-    """The search result and the evidence needed to inspect it."""
+    """What isolation found: ``status`` "culprit" (one member), "combination" (several) or "unresolved"
+    (``reason`` says why); the members; whether they are ``minimal``; and every probe made, the evidence. The rest
+    says what was isolated (``test``, ``batch``, ``target``) and under what limits."""
 
     status: str
     members: list[str]
@@ -64,6 +71,7 @@ class Isolation:
 
     @property
     def tokens(self):
+        """The tokens of every probe."""
         return sum(p.tokens for p in self.probes)
 
     def to_dict(self):
@@ -71,10 +79,19 @@ class Isolation:
 
 
 def reduce_batch(members, suspects, evaluate):
-    """Probe the baseline and full batch, then subsets and complements until no single removal still fails.
+    """A minimal subset of ``members`` on which the failure reproduces; ``evaluate(subset)`` tries one subset and
+    returns its ``Probe``.
 
-    ``evaluate`` returns a Probe. Results are memoized for this search only. A stop cannot discard the last
-    confirmed reproducer. Testing both halves avoids inferring that a passing half makes the other one fail.
+    First the original app (no member) must not reproduce the failure, and the whole batch must. Then the
+    ``suspects`` alone are tried, when they are fewer. Then a delta-debugging search (a variant of ddmin): the
+    current subset is split into n parts, each part and each complement is tried, the first that reproduces the
+    failure becomes the current subset, and the split gets finer when none does. Every candidate is tried: that one
+    half does not reproduce the failure says nothing of the other. Last, no one-member removal may reproduce it,
+    which makes the result minimal. Each subset is tried once per search.
+
+    A limit or an invalid run (INFRA_INVALID) ends the search as unresolved, with the last subset that reproduced
+    the failure. A subset that cannot be built counts as not reproducing it, except in the last step, where it
+    leaves the result unresolved.
     """
     original = tuple(members)
     if not original or len(set(original)) != len(original):
@@ -82,6 +99,7 @@ def reduce_batch(members, suspects, evaluate):
     probes, cache = [], {}
 
     def probe(part):
+        # the members in the batch's order, so that the same subset is the same key
         part = tuple(m for m in original if m in part)
         if part not in cache:
             result = evaluate(part)
@@ -92,6 +110,7 @@ def reduce_batch(members, suspects, evaluate):
     def result(status, current, minimal=False, reason=None):
         return Isolation(status, list(current), minimal, reason, probes)
 
+    # the original app must not reproduce the failure, and the whole batch must
     baseline = probe(())
     if baseline.reproduced is not False:
         return result("unresolved", original, reason=baseline.reason or "baseline_reproduces")
@@ -99,6 +118,7 @@ def reduce_batch(members, suspects, evaluate):
     if full.reproduced is not True:
         return result("unresolved", original, reason=full.reason or "failure_not_reproduced")
     current = original
+    # the suspects first (culprits.py): when they alone reproduce the failure, the search starts from them
     shortlist = tuple(m for m in original if m in suspects)
     if shortlist and shortlist != current:
         candidate = probe(shortlist)
@@ -106,6 +126,7 @@ def reduce_batch(members, suspects, evaluate):
             current = shortlist
         elif candidate.reason in ("budget", "call_limit", "infrastructure"):
             return result("unresolved", current, reason=candidate.reason)
+    # delta debugging: the current subset in n parts; each part, then each complement, until one reproduces
     n = 2
     while len(current) > 1:
         size = math.ceil(len(current) / n)
@@ -123,9 +144,9 @@ def reduce_batch(members, suspects, evaluate):
                 return result("unresolved", current, reason=answer.reason)
         if reduced:
             continue
-        if n >= len(current):
+        if n >= len(current):  # the parts were single members: no finer split is left
             break
-        n = min(len(current), n * 2)
+        n = min(len(current), n * 2)  # none reproduced the failure: split finer
     # Minimality needs a valid negative observation for every one-member deletion, including the empty set.
     deletions = [probe(tuple(m for m in current if m != member)) for member in current]
     if any(p.reproduced is not False for p in deletions):
@@ -147,10 +168,14 @@ def isolate_failure(
     batch_id=None,
     verbose=False,
 ):
-    """Diagnose one failing test on catalog members, from the recording's immutable baseline copy.
+    """Find which ``members`` of a batch make ``case`` fail with ``target`` (``reduce_batch``). Each subset is
+    applied to the recording's copy of the original app, and the test runs on it behind the recording's cassette
+    (``live.CaseRunner``); with ``confirm`` each answer, a pass included, takes two agreeing runs
+    (``live.confirm_case``).
 
-    The allowance is in live tokens. It is checked before each request, so an in-flight request may overrun it.
-    No new request is started after that. Replays still work with a zero allowance.
+    ``budget`` is in tokens of the model, checked before each request: the request in flight can take the tokens
+    past it, and no request starts after that. A run that replays to the end costs nothing, so it still runs with a
+    budget of zero.
     """
     if not math.isfinite(budget) or budget < 0 or max_calls < 1:
         raise ValueError("isolation needs a finite nonnegative budget and a positive call limit")
@@ -161,6 +186,10 @@ def isolate_failure(
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
 
         def evaluate(part):
+            """One subset tried: its members applied together to a fresh copy of the original app (none: the
+            original app itself), and the test run on it until ``confirm_case`` says whether the failure
+            reproduces."""
+            # the subset's name: the same members give the same name
             key = hashlib.sha256(json.dumps(part).encode()).hexdigest()[:16]
             name = f"isolate_{key}"
             start = len(runner.events)
@@ -177,8 +206,10 @@ def isolate_failure(
                     confirm_passes=True,
                 )
                 probe = Probe(part, answer.matched, answer.reason)
+                # the original app must pass the test: a failure of another kind there leaves nothing to isolate
                 if not part and answer.matched is False and any(not o.record["passed"] for o in answer.observations):
                     probe = Probe(part, None, "baseline_fails")
+            # a subset that cannot be built or loaded (its members' edits clash, say) has no outcome
             except (PatchError, ImportError, SyntaxError, OSError) as exc:
                 probe = Probe(part, None, f"invalid_subset: {type(exc).__name__}: {exc}")
             finally:

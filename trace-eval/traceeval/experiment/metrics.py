@@ -1,4 +1,5 @@
-"""Metrics for a replayed execution against the ground-truth fault matrix of one variant."""
+"""Score one strategy's run on one changed copy against the change's ground truth, its revealing tests (detection,
+cost, stop, coverage), and score complete orders (APFD, APFD_c)."""
 
 
 def apfd(order: list[str], revealing: set[str]) -> float | None:

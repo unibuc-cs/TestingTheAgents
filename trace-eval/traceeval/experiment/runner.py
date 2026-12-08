@@ -1,11 +1,11 @@
-"""Record baseline tests, unchanged controls and changed applications for later evaluation.
+"""Record what the strategies and the evaluation read: the baseline, the empty change and the changed copies.
 
-record_baseline runs sequentially with coverage and saves both history records and model answers.
-record_mutants uses the recording's own source snapshot, records an unchanged control under the same
-execution settings, then records each changed copy. Changed cases can run concurrently with served models.
-
-In reached-only mode, completed replays supply stand-in records; only reached tests call the model.
-Manifests record the inputs and settings. Versioned baselines are created by refresh.py."""
+``record_baseline`` runs the suite on the original app one test at a time, with coverage, and keeps the model's
+answers as the recording's cassette. ``record_mutants`` records the empty change under the settings of the
+changed copies, then each changed copy, made from the recording's own copy of the original app; with a served
+model, tests can run in parallel. With ``--reached-only``, a test whose replay runs to the end gets its replayed
+run as a stand-in record, and only the tests the change reaches call the model. The manifest records the inputs
+and settings; a versioned baseline is made by refresh.py instead."""
 
 import shutil
 import sys

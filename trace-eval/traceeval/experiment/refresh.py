@@ -1,9 +1,7 @@
-"""Build and audit a new baseline for the accepted application while preserving its parent.
-
-Replay refreshes outcomes, coverage and logical costs; reached tests collect missing model answers.
-Case checkpoints and request-cost journals support resumption. A separate audit makes fresh model calls
-whose answers never enter the candidate cassette. Promote only after complete valid results, no newly
-failing test and an agreeing audit. Known baseline failures may remain."""
+"""Refresh the baseline: record a new generation of the accepted app in a store, and make it the store's active
+baseline only if no test newly fails and a fresh audit agrees with its cassette. The parent recording is left as
+it is, and no change recorded on it, nor any stop threshold, carries over. Each step saves its results as it goes,
+so a stopped refresh resumes where it stopped. The steps: ``_refresh_cases``; their use: docs/USER_GUIDE.md §9."""
 
 import hashlib
 import math
@@ -33,7 +31,9 @@ from .sutloader import load_sut
 
 
 def serving_identity(backend, serving_id):
-    """Observable model metadata plus the operator's identifier for weights and serving settings."""
+    """The serving setup a generation is recorded and checked with: the backend, the model's name, the judge, what
+    the servers say about themselves, and ``serving_id``, the operator's name for the weights and serving settings.
+    The judge must be the agents' model, so that the audit sees every call."""
     judge = os.environ.get("TRACEEVAL_JUDGE") or ("qwen" if backend == "llm" else "gemma")
     if judge != ("qwen" if backend == "llm" else "gemma"):
         raise ValueError("refresh requires the judge to use the agents' model, so all calls can be audited")
@@ -47,12 +47,14 @@ def serving_identity(backend, serving_id):
 
 
 def outcome(record):
-    """A test-level drift signal, kept separate from changes to the model's individual answers."""
+    """A run's outcome as the audit compares it: whether it passed, its classification and its failed checks. A
+    changed outcome is counted apart from the model's answers that differ."""
     return (record["passed"], record["classification"], tuple(sorted(record["failed_checks"])))
 
 
 class LimitedClient:
-    """Bound cached requests too: a changed application can loop without ever asking a live model."""
+    """A limit on every call of a run, those the cassette answers included: a changed app can loop on answers the
+    cassette holds without ever asking the model, which the meter alone would not stop."""
 
     def __init__(self, inner, model, max_calls):
         self.inner, self.model_id, self.max_calls = inner, model, max_calls
@@ -68,16 +70,24 @@ class LimitedClient:
 
 
 class ProbeRunner:
-    """One covered case, either behind a fixed cassette or completely fresh, with an uncached live client."""
+    """Runs one test at a time on the accepted app, with line coverage, keeping every answer it gets (``Tee``). A run
+    goes behind a cassette, the model answering what the cassette lacks (nothing, with ``replay_only``), or, with
+    ``fresh``, has the model answer every request, compared with the cassette. The model's client is opened once
+    and kept; each run gets its own meter and limits."""
 
     def __init__(self, sut, backend, max_calls=128):
         self.sut, self.backend, self.max_calls = sut, backend, max_calls
         self._client = None
 
     def run(self, case, reference, *, fresh=False, replay_only=False, budget=math.inf, rep=0, on_usage=None):
+        """One run of ``case`` behind, or compared with, the cassette ``reference``. Returns its record (with
+        ``live_tokens`` and ``source``: "replay", "reached" or "fresh"), the answers it got, why it has no outcome
+        if it has none (``reason``: a limit, "diverged" for a replay-only run the cassette cannot finish, or
+        "infrastructure"), whether it replayed to the end, and for a fresh run how its answers compare with the
+        cassette."""
         model, canonical = model_name(self.backend), self.backend == "llm"
         meter = MeteredClient(self.backend, budget, self.max_calls, on_usage)
-        # Reuse the uncached transport/tokenizer, while each observation gets fresh counters and limits.
+        # the model's client is reused from run to run; the meter (its counts and limits) is new for each run
         meter.inner = self._client
         meter.model_id = model
         if fresh:
@@ -115,11 +125,14 @@ class ProbeRunner:
 
 
 def _case_key(test_id):
+    """A test's file name in the generation's folders: a digest of its id."""
     return hashlib.sha256(test_id.encode()).hexdigest()[:24]
 
 
 def _merge_cassette(observations, destination, model):
-    """Keep only answers observed on the final app, combining all answer counts before choosing the mode."""
+    """Write the new cassette: the answers the runs on the accepted app got, and for a request answered in more
+    than one way, the most frequent over all the runs (``Tee.write``). The parent's answers to requests the
+    accepted app no longer makes are not kept."""
     tee = Tee(SimpleNamespace(model_id=model))
     for observation in observations:
         for key, answers in observation["answers"].items():
@@ -130,15 +143,20 @@ def _merge_cassette(observations, destination, model):
 
 
 def _events(generation):
+    """Every attempt of the refresh so far, in order (``_attempt``)."""
     return [read_json(path) for path in sorted((generation / "attempts").glob("*.json"))]
 
 
 def _spend(generation):
+    """The model tokens of every attempt so far: what the refresh has spent of its budget."""
     return sum(event.get("tokens") or 0 for event in _events(generation))
 
 
 def _attempt(generation, runner, case, reference, phase, allowance, **options):
-    """Record an in-flight marker first; an interrupted model request must not silently become zero cost."""
+    """One attempt at a run of ``case``, with what is left of the budget: the allowance minus what every attempt so
+    far spent. It is saved as a file of its own under ``attempts/`` before it starts ("in_flight"), as its tokens
+    grow, and when it ends, so that a refresh stopped during a request keeps that request, marked pending, rather
+    than counting it as free."""
     attempt_count = sum(1 for _ in (generation / "attempts").glob("*.json"))
     path = generation / "attempts" / f"{attempt_count:07d}.json"
     event = {"test": case.id, "phase": phase, "tokens": 0, "state": "in_flight", "pending_request": False}
@@ -163,7 +181,8 @@ def _attempt(generation, runner, case, reference, phase, allowance, **options):
 
 
 def _valid_attempt(generation, runner, case, reference, phase, allowance, **options):
-    """Retry infrastructure once. Neither an exhausted limit nor invalid infrastructure is a baseline outcome."""
+    """An attempt, made again once when its run was invalid (INFRA_INVALID). A limit or an invalid run is no
+    outcome: the caller ends the refresh as unresolved."""
     result = _attempt(generation, runner, case, reference, phase, allowance, **options)
     if result["reason"] == "infrastructure":
         result = _attempt(generation, runner, case, reference, phase, allowance, **options)
@@ -171,6 +190,9 @@ def _valid_attempt(generation, runner, case, reference, phase, allowance, **opti
 
 
 def _report(generation, status, reason=None, **details):
+    """Write the refresh's report, ``refresh.json``: its status ("complete", "blocked" or "unresolved") and why,
+    the model tokens spent, in all and by phase, the attempts cut off during a request (their cost is unknown), and
+    ``details``."""
     events = _events(generation)
     report = {
         "generation": generation.name,
@@ -206,12 +228,21 @@ def refresh(
     full=False,
     from_check=None,
 ):
-    """Build and conditionally promote a baseline. Budget is a cumulative fraction of the parent's suite cost.
+    """Record generation ``name`` of the accepted app in ``source`` (its sut folder) in ``store``, from the parent
+    recording ``history_dir``, and make it the store's active baseline if every step passes (``_refresh_cases``).
+    Returns the report, also saved as ``refresh.json``.
 
-    Resume requires the same source, parent and policy; only the budget may be raised. A store's pointer remains
-    on the parent on any regression, drift or unresolved run. A new model/setup/catalog requires a fresh recording
-    instead of reuse. No mutation outcomes or stopping thresholds are inherited. ``from_check`` can supply covered
-    observations for the identical final app and provenance; their already-paid tokens are reported separately.
+    - ``budget``: the model tokens the whole refresh may spend, resumes included, as a share of the parent's suite.
+    - ``reps``: runs per test the change reaches (odd, so that a majority exists); ``audit_sample`` tests are
+      audited, ``audit_reps`` times each, sampled with ``seed``; ``max_calls``: the calls one run may make.
+    - ``full``: no reuse: every test runs with the model answering every request.
+    - ``resume``: carry on a stopped refresh, with the same parent, app, catalog and settings; only the budget may
+      be raised.
+    - ``from_check``: a receipt of ``traceeval check --check-evidence`` on the same app, parent and serving setup,
+      whose runs stand for new ones; their tokens are reported apart (``imported_live_tokens``).
+
+    A new model, serving setup or catalog means no reuse. No change recorded on the parent and no stop threshold
+    carries over.
     """
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}", name):
         raise ValueError("generation name must be a simple name, at most 80 characters")
@@ -229,7 +260,8 @@ def refresh(
     serving = serving_identity(backend, serving_id)
     with store_lock(store):
         generation = store / "generations" / name
-        # An idempotent resume after promotion resolves the original parent from the frozen config.
+        # A resume takes the parent from the generation's saved configuration: the store may already point at the
+        # generation, when the resume comes after its promotion.
         previous = read_json(generation / "refresh_config.json") if resume and generation.exists() else None
         parent = resolve_history(previous["parent"] if previous else history_dir)
         if previous and resolve_history(history_dir) not in (parent, generation):
@@ -237,6 +269,8 @@ def refresh(
         parent_manifest = load_manifest(parent)
         parent_id = baseline_identity(parent)
         catalog_id = catalog_digest()
+        # The parent's answers can be reused only if they came from the same model, judge, catalog, engine and
+        # serving setup, with the app's own settings.
         compatible = (
             parent_manifest.get("model") == serving["model"]
             and parent_manifest.get("judge") == serving["judge"]
@@ -246,6 +280,7 @@ def refresh(
             and parent_manifest.get("servers", []) == serving["servers"]
             and (not parent_manifest.get("serving") or parent_manifest["serving"] == serving)
         )
+        # saved with the generation: a resume must give the same, the budget aside
         config = {
             "parent": str(parent),
             "parent_identity": parent_id,
@@ -267,6 +302,7 @@ def refresh(
             config["check_receipt"] = receipt_digest
         if previous is not None and config != previous:
             raise ValueError("resume requires the same parent, final source, catalog and serving policy")
+        # the store's active pointer, made on the parent by the first refresh: a refresh starts from the active one
         active_path = store / "active.json"
         if not active_path.exists():
             atomic_json(active_path, pointer(parent, store))
@@ -279,6 +315,8 @@ def refresh(
             if resume:
                 raise ValueError("there is no generation to resume")
             generation.parent.mkdir(parents=True, exist_ok=True)
+            # staged in the store and moved into place in one step: the sealed copy of the app, the catalog and the
+            # configuration
             with tempfile.TemporaryDirectory(prefix=".refresh-", dir=store) as temporary:
                 staged = Path(temporary).resolve() / "generation"
                 if store not in staged.parents or store not in generation.resolve().parents:
@@ -287,6 +325,7 @@ def refresh(
                 shutil.copytree(CATALOG_ROOT, staged / "catalog")
                 atomic_json(staged / "refresh_config.json", config)
                 atomic_replace(staged, generation)
+        # the sealed app and catalog must still be those of the configuration, and so must the workspace catalog
         if (
             tree_digest(baseline_copy(generation)) != config["app"]
             or catalog_digest() != config["catalog"]
@@ -294,11 +333,13 @@ def refresh(
         ):
             raise ValueError("the candidate snapshot or catalog changed")
         manifest = load_manifest(generation)
+        # already complete (a resume after a crash at the very end): check it, and point the store at it again
         if manifest.get("generation", {}).get("state") == "complete":
-            resolve_history(generation)  # verify the immutable artifacts before an idempotent promotion
+            resolve_history(generation)  # still what was sealed
             atomic_json(active_path, pointer(generation, store))
             return read_json(generation / "refresh.json")
         history = History.load(parent)
+        # the generation's manifest: "building" until complete; its learning is "stale" until changes are recorded on it
         manifest = {
             "app": config["app"],
             "catalog": config["catalog"],
@@ -325,27 +366,49 @@ def refresh(
 
 
 def _refresh_cases(generation, store, parent, history, cases, config, manifest, runner, budget, checked):
-    allowance = budget * history.total_cost()
+    """The refresh's steps, for every test of the catalog. A step that fails ends the refresh with its report, the
+    store's active pointer left on the parent.
+
+    1. Each test runs on the sealed copy of the accepted app, with line coverage. With reuse (the parent's answers
+       came from the same model, judge, catalog and serving setup), it first replays against the parent's cassette:
+       a test that replays to the end keeps that run, its outcome, coverage and tokens, with no model call. A test
+       the app's change reaches runs ``reps`` times, the cassette answering what it holds and the model the rest;
+       runs of ``traceeval check --check-evidence`` on the same app can stand for some of them (``checked``).
+       Without reuse every test runs ``reps`` times, the model answering every request.
+    2. The runs become the generation's baseline, and their answers its cassette (each request's most frequent
+       answer). No test may newly fail; a test that already failed on the parent may still fail.
+    3. Every test must replay against the new cassette to the end, to its majority outcome.
+    4. An audit runs a sample of the replayed tests (of all the tests, when none replayed) again, with the model
+       answering every request; its answers never enter the cassette. Every audited request must be in the
+       cassette with the same answer, and every audited outcome must stay the same.
+
+    Then the generation is sealed and made the store's active baseline."""
+    allowance = budget * history.total_cost()  # the refresh's budget in tokens
     parts = {}
+    # step 1: the runs of each test, saved under cases/ as they come
     for case in cases:
         path = generation / "cases" / f"{_case_key(case.id)}.json"
         part = read_json(path) if path.exists() else {"test": case.id, "replayed": None, "observations": []}
-        if part["replayed"] is None:
+        if part["replayed"] is None:  # not tried yet
+            # replay against the parent's cassette: a run that replays to the end is the test's run
             if config["reuse"]:
                 result = _attempt(
                     generation, runner, case, cassette_path(parent), "replay", allowance, replay_only=True
                 )
-                if result["reason"] not in (None, "diverged"):
+                if result["reason"] not in (None, "diverged"):  # a limit or an invalid run: no outcome
                     return _report(generation, "unresolved", result["reason"], test=case.id)
                 part["replayed"] = result["replayed"]
                 if result["reason"] is None:
                     part["observations"].append(result)
             else:
                 part["replayed"] = False
+            # runs a check already paid for (``from_check``), for a test the change reaches
             if not part["replayed"] and case.id in checked:
                 part["observations"] = checked[case.id][: config["reps"]]
                 part["imported"] = len(part["observations"])
             atomic_json(path, part)
+        # one run for a test that replayed to the end; ``reps`` for the others, behind the parent's cassette (or with
+        # the model answering every request, without reuse)
         needed = 1 if part["replayed"] else config["reps"]
         while len(part["observations"]) < needed:
             result = _valid_attempt(
@@ -369,6 +432,8 @@ def _refresh_cases(generation, store, parent, history, cases, config, manifest, 
             flush=True,
         )
 
+    # step 2: the runs become the baseline, their answers the cassette; no test may newly fail (one that passes on
+    # the parent, or that the parent does not have)
     observations = [obs for part in parts.values() for obs in part["observations"]]
     records = [obs["record"] for obs in observations]
     write_jsonl(generation / "history/baseline.jsonl", records)
@@ -380,11 +445,12 @@ def _refresh_cases(generation, store, parent, history, cases, config, manifest, 
         passing = sum(rec["passed"] for rec in runs) >= len(runs) / 2
         if not passing and (test not in history.baseline or history.baseline_pass_rate(test) >= 0.5):
             regressions.append(test)
-        # A modal answer cassette must reproduce the majority test outcome before it can become a baseline.
+        # the majority outcome, which the new cassette (each request's most frequent answer) must replay to (step 3)
         expected[test] = passing
     if regressions:
         return _report(generation, "blocked", "new_baseline_failures", regressions=regressions)
 
+    # step 3: every test replays against the new cassette to the end, to its majority outcome
     verified = {}
     for case in cases:
         path = generation / "verification" / f"{_case_key(case.id)}.json"
@@ -401,6 +467,8 @@ def _refresh_cases(generation, store, parent, history, cases, config, manifest, 
             return _report(generation, "unresolved", "candidate_cassette_disagrees", test=case.id)
         verified[case.id] = result
 
+    # step 4, the audit: a sample of the tests that replayed (their answers are the parent's; with none, of all the
+    # tests), run again with the model answering every request, compared with the new cassette
     replayed = sorted(test for test, part in parts.items() if part["replayed"])
     population = replayed or sorted(parts)
     sample = random.Random(config["seed"]).sample(population, min(config["audit_sample"], len(population)))
@@ -430,6 +498,7 @@ def _refresh_cases(generation, store, parent, history, cases, config, manifest, 
             audit.append(result)
             print(f"audit {test} rep {rep}: {result['comparison']}", flush=True)
 
+    # every audited request must be in the cassette, with the same answer, and every audited outcome the replay's
     counts = Counter()
     for result in audit:
         counts.update(result["comparison"])
@@ -462,11 +531,14 @@ def _refresh_cases(generation, store, parent, history, cases, config, manifest, 
     }
     if counts["differ"] or outcome_changes or counts["known"] != counts["requests"]:
         return _report(generation, "blocked", "repeatability_drift", **details)
+    # nothing the generation rests on may have changed meanwhile: the parent, the catalog, the sealed app
     if baseline_identity(parent) != config["parent_identity"] or catalog_digest() != config["catalog"]:
         return _report(generation, "unresolved", "inputs_changed_during_refresh", **details)
     if tree_digest(baseline_copy(generation)) != config["app"]:
         return _report(generation, "unresolved", "snapshot_changed_during_refresh", **details)
-    # Ready for the existing replay evaluator and for later calibration on newly recorded changes.
+    # The replay of the original app (here the accepted app) against its own cassette, step 3's runs: the
+    # "baseline" rows of history/replay_first.jsonl, which the changes recorded on the generation later are read
+    # against.
     write_jsonl(
         generation / "history/replay_first.jsonl",
         [

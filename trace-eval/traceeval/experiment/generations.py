@@ -1,4 +1,9 @@
-"""Publish baseline generations atomically, verify their identities, and detect stale learning evidence."""
+"""Baseline generations (refresh.py): publish them atomically, check that they are still what was published, and
+tell whether a generation's recorded changes are its own learning evidence.
+
+A store holds generations, and its ``active.json`` points at the active one. A generation's identity is the
+digest of its app, its baseline runs and its cassette (``baseline_identity``); a generation whose files no longer
+match the identity it was published with is refused (``resolve_history``)."""
 
 import hashlib
 import json
@@ -14,7 +19,8 @@ def read_json(path):
 
 
 def atomic_replace(source, destination):
-    """Replace a file or publish a staged directory, tolerating brief Windows sharing violations."""
+    """Move ``source`` onto ``destination`` in one step (a file, or a directory staged beside it), retrying for a
+    moment while Windows reports a file in use."""
     for attempt in range(6):
         try:
             os.replace(source, destination)
@@ -26,7 +32,8 @@ def atomic_replace(source, destination):
 
 
 def atomic_json(path, value):
-    """Publish one complete JSON document; readers never see a partial pointer or checkpoint."""
+    """Write ``value`` as JSON to ``path`` through a temporary file moved into place, so that a reader never sees a
+    half-written file (a pointer, a checkpoint)."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
@@ -46,7 +53,9 @@ def file_digest(path):
 
 
 def baseline_identity(history):
-    """Bind a parent to its actual app, outcomes and answers, independently of mutable training files."""
+    """A recording's identity: the digests of its copy of the original app, its baseline runs and its cassette,
+    and for a generation those of its refresh configuration and its catalog. The changes recorded on it are left
+    out: they can be added after publication."""
     from .manifest import baseline_copy, tree_digest
 
     history = Path(history)
@@ -62,8 +71,11 @@ def baseline_identity(history):
 
 
 def resolve_history(path):
-    """Accept a legacy recording, a complete generation, or a store's active pointer."""
+    """The recording a path names: a legacy recording, a complete generation, or a store, whose ``active.json``
+    names its active generation. A generation must be complete (audited), unchanged since its publication, and of
+    the provenance its refresh configuration states."""
     path = Path(path).resolve()
+    # a store: its pointer names the active generation, which must still be the one published
     if (path / "active.json").exists():
         pointer = read_json(path / "active.json")
         target = (path / pointer["history"]).resolve()
@@ -89,6 +101,7 @@ def resolve_history(path):
 
 
 def pointer(history, store):
+    """A store's ``active.json``: the active generation's folder, relative to the store, and its identity."""
     history, store = Path(history).resolve(), Path(store).resolve()
     return {"history": os.path.relpath(history, store), "identity": baseline_identity(history)}
 
@@ -100,7 +113,7 @@ def store_lock(store):
     store.mkdir(parents=True, exist_ok=True)
     with (store / ".refresh.lock").open("a+b") as stream:
         stream.seek(0, 2)
-        if stream.tell() == 0:
+        if stream.tell() == 0:  # Windows locks bytes of a file: the lock file needs one
             stream.write(b"0")
             stream.flush()
         stream.seek(0)
@@ -126,10 +139,12 @@ def store_lock(store):
 
 
 def learning_basis(manifest):
-    """The baseline and serving setup a collection of changed runs must belong to."""
+    """What a generation's changes must have been recorded on to be its learning evidence: its app, catalog,
+    model, judge and serving setup."""
     return {key: manifest.get(key) for key in ("app", "catalog", "model", "judge", "serving")}
 
 
 def fresh_learning(manifest):
-    """Legacy experiments keep their behavior; new generations must collect their own evidence."""
+    """Whether the method may learn from a recording's changes: always for a legacy recording; for a generation,
+    only when they were recorded on it (``learning_basis``)."""
     return not manifest.get("generation") or manifest.get("changes", {}).get("basis") == learning_basis(manifest)

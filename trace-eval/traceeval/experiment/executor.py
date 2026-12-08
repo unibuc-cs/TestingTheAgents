@@ -1,7 +1,8 @@
-"""Run one evaluation case against a loaded application and build its history record.
+"""Run one test (a catalog case) once on a loaded copy of the app, and build its record for the history.
 
-Records contain the outcome, checks, agent and judge token costs, latency, trace summary and dependencies.
-The recording layer attaches code coverage when requested."""
+A record holds the outcome and its checks, the agent's and the judge's tokens, the run time, the shape of the run
+and its dependencies. The recorder (runner.py) adds the functions and lines coverage saw
+(``attach_code_functions``)."""
 
 import copy
 import json
@@ -16,7 +17,7 @@ from traceeval.tracing import TraceRecorder
 
 
 def observed_components(trace: dict) -> set[str]:
-    """The components a run exercised, as the ids change sets use (code functions are added later from
+    """The components a run was sent or used, as the ids change sets use (code functions are added later from
     coverage, see ``attach_code_functions``; the fixture by ``run_case``, which knows the case)."""
     deps: set[str] = set()
     for a in trace.get("agents", []):
@@ -92,8 +93,8 @@ def run_case(
     ``default_backend()``. ``llm_client`` replaces the model client, e.g. with a scripted one in tests.
     ``fault_profile`` overrides the case's own profile; ``keep_state`` adds the initial fixture, the final state
     and the trace's events to the record (used by the spec layer's trace monitors and by the OpenTelemetry
-    export, ``tracing/otel.py``; too large for histories). A case with a
-    ``judge`` block is judged by the model ``TRACEEVAL_JUDGE`` names (``llm/chat.py::judge_client``)."""
+    export, ``tracing/otel.py``; too large for histories). A case with a ``judge`` block is judged by the model
+    ``TRACEEVAL_JUDGE`` names (``llm/chat.py::judge_client``), once its deterministic checks have passed."""
     backend = backend or default_backend()
     tracer = TraceRecorder(test_id=case.id, run_id=f"{variant}:{case.id}:{rep}", variant=variant, backend=backend)
     # The classes come from the loaded copy of the app (``sut``), not from traceeval.sut: a changed copy must run

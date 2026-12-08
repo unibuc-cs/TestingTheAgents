@@ -1,6 +1,7 @@
 """Set the early clean-stop threshold so that at most alpha (say 10%) of regressions are wrongly called clean.
 
-Terms, one name each:
+Only ``traceeval check --miss-rate alpha`` uses it: without that option a check never stops early with a clean
+verdict. Terms, one name each:
 - P(broken): the method's probability that the change broke something. It only falls while tests pass.
 - a regression's value: P(broken) just before its first revealing test, the first test in the method's order
   that fails for it. A threshold above the value stops the check before that test: the regression is missed,
@@ -67,15 +68,16 @@ def threshold(values: list[float], alpha: float, confidence: float | None = None
     Setting ``confidence=0.9`` instead asks that at least 90% of calibration sets give a miss rate of at
     most ``alpha``.
 
-    For the confidence calculation, imagine a cutoff that misses an alpha fraction of regressions. The k-th
-    calibration value is below this cutoff if at least k of the n values are. With independent calibration
-    regressions, that count is binomial with success probability alpha. Choose the largest k for which the
-    probability of at least k successes is at least ``confidence``."""
+    For the confidence calculation, imagine the cutoff c that would miss exactly an alpha fraction of all
+    regressions; nobody knows it. The k-th calibration value is at or below c, and so misses at most alpha, if at
+    least k of the n values are below c. Each value is below c with probability alpha, independently of the
+    others, so that count is binomial. Choose the largest k for which the probability of at least k values below c
+    is at least ``confidence``."""
     n = len(values)
     if confidence is None:
         k = math.floor(alpha * (n + 1))
     else:
-        k, tail = 0, 1.0  # tail = P(at least k of the n draws are at most alpha)
+        k, tail = 0, 1.0  # tail = P(at least k of the n values are below c), 1 for k = 0
         while k < n:
             tail -= math.comb(n, k) * alpha**k * (1 - alpha) ** (n - k)  # now P(at least k + 1 of them are)
             if tail < confidence:

@@ -1,9 +1,9 @@
-"""Map batch members to the tests they reach and prioritize suspects for a batch failure.
+"""The day's map of a batch (a day's changes): each member, replayed alone against the recording's cassette
+with no model, says which tests it reaches and which it breaks on its own.
 
-Each member is replayed alone against the baseline cassette. day_map reports reached tests, replayed
-failures and members settled without model calls. A suspect reaches the failing test or fails its replay.
-This identifies possible standalone causes under replay's repeatability and determinism assumptions.
-A passing member can still participate in an interaction; isolation.py checks reproducing subsets live."""
+A failing test's suspects are the members whose own replay reaches it or fails it: under conditions R and D the
+others, alone, leave its outcome as it is on the original app. A member that is no suspect can still take part
+in a combination; isolation.py finds the members that reproduce a failure with live runs."""
 
 import math
 from pathlib import Path
@@ -20,7 +20,9 @@ def suspects(member_rows: dict[str, dict], test: str) -> list[str]:
 
 
 def halving_runs(n: int) -> int:
-    """Idealized binary-split depth; excludes confirmation, interactions and invalid subsets (not live cost)."""
+    """How many halvings find one culprit among ``n`` members, ceil(log2 n). An ideal count, for comparing the
+    suspects with all the members (``scripts/analysis/culprits_by_replay.py``): one culprit, every run valid, no
+    confirmation. It is not what isolation spends live."""
     return 0 if n <= 1 else math.ceil(math.log2(n))
 
 
@@ -48,8 +50,9 @@ def day_map(member_rows: dict[str, dict], passes: dict[str, bool]) -> dict:
 
 
 def member_replays(members, cases, history_dir: Path, backend: str, home: Path) -> dict[str, dict[str, dict]]:
-    """Each member applied alone to a copy of the app under ``home`` and replayed on ``cases`` against the
-    recording's cassette: member -> test id -> its replay's row. The cassette answers alone: no model is called."""
+    """Each member applied alone to a copy of the app in traceeval/sut, under ``home``, and replayed on ``cases``
+    against the recording's cassette: member -> test id -> its replay's row. The cassette answers alone: no model
+    is called."""
     from traceeval.mutation import get_mutation, materialize_variant
 
     from .replay_first import cassette_replay

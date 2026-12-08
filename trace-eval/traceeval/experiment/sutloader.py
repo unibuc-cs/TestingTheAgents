@@ -1,5 +1,5 @@
-"""Load a (possibly mutated) copy of the SUT package from an arbitrary directory under a unique module
-name, so that several variants can coexist in one process and code mutations take effect."""
+"""Load a copy of the app (``traceeval/sut``, changed or not) from any directory under a module name of its own,
+so that several copies can live in one process and each runs its own code."""
 
 import importlib
 import importlib.util
@@ -16,7 +16,7 @@ _COUNTER = itertools.count(1)  # numbers the module names sut_variant_1, sut_var
 
 
 def copy_sut(dest: Path, source: Path = SUT_ROOT) -> Path:
-    """Copy the SUT tree to ``dest`` (replacing what is there), without bytecode caches."""
+    """Copy the app's tree to ``dest`` (replacing what is there), without bytecode caches."""
     dest = Path(dest)
     if dest.exists():
         # The copy keeps the attributes of the source folders, and on Windows a read-only folder (OneDrive
@@ -29,7 +29,7 @@ def copy_sut(dest: Path, source: Path = SUT_ROOT) -> Path:
 
 
 class LoadedSUT:
-    """Handle to a loaded SUT module tree: ``name`` is its top-level module name, ``path`` its directory."""
+    """A loaded copy of the app: ``name`` is its top-level module name, ``path`` its directory."""
 
     def __init__(self, name: str, path: Path):
         self.name = name
@@ -41,17 +41,18 @@ class LoadedSUT:
 
     @property
     def tools(self) -> dict:
+        """The copy's tools by name, registered when its ``tools`` package was imported."""
         return self.sub("tools").TOOLS
 
     def unload(self):
-        """Forget this copy's modules, so that a long experiment does not keep every variant in memory."""
+        """Forget this copy's modules, so that a long experiment does not keep every copy in memory."""
         for key in [k for k in sys.modules if k == self.name or k.startswith(self.name + ".")]:
             del sys.modules[key]
 
 
 def load_sut(path: Path | str) -> LoadedSUT:
-    """Import the SUT package at ``path`` under a fresh module name. The SUT uses relative imports only,
-    so every module of the copy resolves inside the copy."""
+    """Import the copy of the app at ``path`` under a fresh module name. The app uses relative imports only, so
+    every module of the copy resolves inside the copy."""
     path = Path(path).resolve()
     name = f"sut_variant_{next(_COUNTER)}"
     spec = importlib.util.spec_from_file_location(name, path / "__init__.py", submodule_search_locations=[str(path)])

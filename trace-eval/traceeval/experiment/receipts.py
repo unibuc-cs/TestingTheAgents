@@ -1,4 +1,6 @@
-"""Save covered check observations and reuse them only when source, parent and serving provenance match."""
+"""Receipts of ``traceeval check --check-evidence``: the check's live runs, with their coverage and answers,
+saved so that a later ``traceeval refresh --from-check`` of the same app can use them instead of new runs. A
+receipt is used only when its app, catalog, parent recording, serving setup and call limit are the refresh's."""
 
 import hashlib
 import json
@@ -11,7 +13,9 @@ from .replay_first import cassette_path
 
 
 class CheckRecorder:
-    """The check's ordinary live probes, with coverage and answers saved separately from diagnosis."""
+    """The check's runner, in ``live.CaseRunner``'s place, when the check saves a receipt: each run is made as a
+    refresh makes it (``refresh.ProbeRunner``: behind the parent's cassette, with line coverage) and added to the
+    receipt at ``path`` as it ends. The runs of ``--isolate`` have a runner of their own and are not saved."""
 
     def __init__(self, source, parent, backend, serving_id, path, max_calls=128):
         from .refresh import ProbeRunner, serving_identity
@@ -26,6 +30,7 @@ class CheckRecorder:
         self.backend, self.max_calls = backend, max_calls
         self.seconds = 0.0
         self.runner_type = ProbeRunner
+        # what the runs are valid for: a refresh compares each of these with its own (``read_receipt``)
         self.receipt = {
             "format": "traceeval-check-v1",
             "app": tree_digest(source),
@@ -39,6 +44,9 @@ class CheckRecorder:
         atomic_json(self.path, self.receipt)
 
     def once(self, sut, case, variant, again=False):
+        """One run of ``case`` on ``sut``, as ``CaseRunner.once`` makes it, made again once when it is invalid. A
+        run with an outcome is added to the receipt, which is saved after every run; the app, catalog and parent
+        must stay what the receipt says, before and after each run."""
         before = self.receipt["live_tokens"]
         runner = self.runner_type(sut, self.backend, self.max_calls)
         for _ in range(2):
@@ -59,6 +67,7 @@ class CheckRecorder:
         return Observation(record, spent, result["replayed"], result["reason"])
 
     def validate_inputs(self):
+        """The app, catalog and parent must still be those the receipt was started with: it holds runs of one app."""
         if (
             tree_digest(self.source) != self.receipt["app"]
             or catalog_digest() != self.receipt["catalog"]
@@ -68,7 +77,10 @@ class CheckRecorder:
 
 
 def read_receipt(path, config):
-    """Freeze one optional receipt and reject incompatible evidence instead of partially guessing its meaning."""
+    """The receipt at ``path``, for a refresh of configuration ``config``: its digest, which the refresh keeps so
+    that a resume uses the same receipt, and its runs by test; (None, {}) without a path. A receipt is refused as a
+    whole, never used in part: when the refresh cannot reuse answers, when its app, catalog, parent, serving setup
+    or call limit differ from the refresh's, or when it holds a run with no outcome."""
     if path is None:
         return None, {}
     raw = Path(path).read_bytes()

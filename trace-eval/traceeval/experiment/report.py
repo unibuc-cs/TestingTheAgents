@@ -1,7 +1,10 @@
-"""Build Markdown tables and figures from recorded strategy evaluations.
+"""Write a recording's report, results/report.md with its figures, from the recording and its offline evaluation
+(evaluate.py: results/replay.csv, and prioritization.csv and replay_first.csv when they exist). No model is called.
 
-Report observed regressions, detection and token costs, verdicts, uncertainty across changes, coverage,
-and replay-first results when available. Report generation makes no model calls."""
+The sections: 1. the ground truth, how many tests reveal each change; 2. detection within a budget, with bootstrap
+intervals over the changes; 3. the changes no test reveals, and the verdicts; 4. prioritization (APFD, APFD_c);
+5. properties; 6. coverage of the suite and of the changes; 7. replay-first, for a recording that has been
+replayed; 8. the generated changes, when they have been replayed."""
 
 import json
 from pathlib import Path
@@ -38,11 +41,11 @@ ORDER = [
     "risk_aware_ts",
     "risk_aware_ts_per_token",
     "adaptive_bayes",
-    "adaptive_bayes_tfidf",  # the method's variants, shown when a replay included them
+    "adaptive_bayes_tfidf",  # the method's variants, shown when an evaluation included them
     "adaptive_bayes_notext",
     "adaptive_bayes_nomandatory",
 ]
-# the figures' colours: the method black, its variants grey; a strategy without one gets matplotlib's next default
+# the figures' colours: the method black, its text variants grey; a strategy without one gets matplotlib's default
 COLOR = {
     "full": "#9e9e9e",
     "random": "#bdbdbd",
@@ -182,7 +185,7 @@ def _table(df, fmt="{:.2f}"):
 
 def _by_budget(df, value, fmt="{:.2f}"):
     """The mean of ``value`` per strategy (rows, in ORDER) and nominal budget (columns, in % of the full suite), as a
-    Markdown table; a strategy the replay did not run is left out."""
+    Markdown table; a strategy the evaluation did not run is left out."""
     t = (
         df.pivot_table(index="strategy", columns="budget", values=value, aggfunc="mean")
         .reindex(ORDER)
@@ -193,7 +196,7 @@ def _by_budget(df, value, fmt="{:.2f}"):
 
 
 def _optional_table(df, value, title, fmt="{:.2f}") -> list[str]:
-    """A titled table by budget, or nothing when the replay has no such column (a replay made by an older version)
+    """A titled table by budget, or nothing when the evaluation has no such column (one made by an older version)
     or no value in it (no change breaks a safety property, say)."""
     if value not in df or df[value].isna().all():
         return []
@@ -203,8 +206,8 @@ def _optional_table(df, value, title, fmt="{:.2f}") -> list[str]:
 def _detection_at(df, budget: float, draws: int = 10000) -> list[str]:
     """At one nominal budget: each strategy's detection of the revealed regressions with a 95% bootstrap interval,
     the tokens it spends as a mean over all changes, and its paired difference to the strategy that detects most.
-    The sample is the changes: a change's detection is first averaged over the replay seeds, then the changes are
-    resampled, the same draws for every strategy."""
+    The sample is the changes: a change's detection is first averaged over the evaluation's seeds, then the changes
+    are resampled, the same draws for every strategy."""
     at = df[np.isclose(df.budget, budget)]
     reg = at[at.is_regression]
     if reg.empty:
@@ -214,7 +217,7 @@ def _detection_at(df, budget: float, draws: int = 10000) -> list[str]:
         index="variant", columns="strategy", values="detected", aggfunc="mean"
     )
     names = [n for n in ORDER if n in per_change.columns]
-    # tokens over every change of the replay, revealed or not: what the strategy costs on a day's mix of changes
+    # tokens over every change of the evaluation, revealed or not: what the strategy costs on a day's mix of changes
     spent = at.groupby("strategy")["cost_fraction"].mean()
     # the bootstrap: ``draws`` samples of the changes, with replacement, from a fixed seed so that the report is the
     # same on every run; each row of ``idx`` is one sample, used for every strategy so that differences are paired
@@ -446,7 +449,7 @@ def _settled_by_replay(history, replays, kind_of: dict[str, str]) -> tuple[pd.Da
 
 def _generated_section(workdir, history) -> list[str]:
     """Section 8, for a recording whose generated changes have been replayed (``generated.py``): what the replay
-    alone says about several hundred changes nobody labelled, for no tokens."""
+    alone says about those changes, which have no label, for no tokens."""
     made = Generated.load(workdir)
     if made is None:
         return []
@@ -511,7 +514,7 @@ def _replay_first_section(workdir, history, figs, replays) -> list[str]:
                 continue
             shape = (r["passed"], r["tokens"], r["tools"], r["final_message"], r["state_digest"])
             for x in stats_by_test[t].valid_runs:
-                if x.get("stand_in"):  # no run was made: the replay itself stands in (History.load)
+                if x.get("stand_in"):  # no run was made: the replay itself stands in (``--reached-only``)
                     continue
                 runs += 1
                 outcome += x["passed"] == r["passed"]
@@ -631,10 +634,10 @@ def _replay_first_section(workdir, history, figs, replays) -> list[str]:
 
 
 def _through_a_cache(history, replays, per_change) -> str:
-    """The baseline that needs no method, in one paragraph: the whole suite run again with a cache of the original
-    app's answers in front of the model. It pays every diverged test, with none left out and no stop at a failure:
-    at most the tokens after the divergence points (``per_change.left``, known from the replay alone), and exactly
-    the requests the original app never made when the recording counted them (``evaluate.new_tokens``)."""
+    """The point of comparison that needs no method, in one paragraph: the whole suite run again with a cache of the
+    original app's answers in front of the model. It pays every diverged test, with none left out and no stop at a
+    failure: at most the tokens after the divergence points (``per_change.left``, known from the replay alone), and
+    exactly the requests the original app never made when the recording counted them (``evaluate.new_tokens``)."""
     full = history.total_cost()
     upper = f"{per_change.left.mean():.3f} of the suite's tokens per change (median {per_change.left.median():.3f})"
     text = (
@@ -727,7 +730,8 @@ def _recording_lines(workdir, history) -> list[str]:
 
 
 def write_report(workdir: Path) -> Path:
-    """Write results/report.md and its figures from replay.csv and, when it exists, prioritization.csv (results/)."""
+    """Write results/report.md and its figures (results/figures) for the recording in ``workdir`` (module
+    docstring); returns the report's path."""
     workdir = Path(workdir)
     res, figs = workdir / "results", workdir / "results" / "figures"
     figs.mkdir(exist_ok=True, parents=True)
@@ -770,7 +774,7 @@ def write_report(workdir: Path) -> Path:
         "|---|---|---|---|" + ("---|---|" if replays else ""),
     ]
     if len(truth_rows) > MANY_CHANGES:
-        # several hundred changes: one row per kind instead of one per change (replay.csv has them all)
+        # many changes (generated ones, say): one row per kind instead of one per change (replay.csv has them all)
         truth_head = [
             "| kind of change | changes | revealed by a test | revealing tests of those, median |",
             "|---|---|---|---|",
@@ -798,7 +802,7 @@ def write_report(workdir: Path) -> Path:
     )
     # per strategy: the mean tokens until the first true failure, over the runs that detected one
     c2d = reg[reg.detected].groupby("strategy")["cost_to_detect_fraction"].mean().reindex(ORDER).dropna()
-    # the budgets of the interval and verdict tables that this replay has
+    # the budgets of the interval and verdict tables that this evaluation has
     focus = [b for b in FOCUS_BUDGETS if np.isclose(df.budget, b).any()]
 
     parts = [
