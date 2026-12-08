@@ -228,6 +228,7 @@ def cmd_check(args):
         args.check_evidence,
         args.serving_id,
         args.strategy,
+        keep_going=args.keep_going,
     )
 
 
@@ -399,6 +400,12 @@ def main(argv=None):
         "--confirm",
         action="store_true",
         help="run a test that fails again, and a third time if it then passes: two failures of three count",
+    )
+    ck.add_argument(
+        "--keep-going",
+        action="store_true",
+        help="after the first failure, which gives the verdict, run the other reached tests too (cheapest first, "
+        "within the budget) to list every test the change makes fail",
     )
     ck.add_argument(
         "--miss-rate",

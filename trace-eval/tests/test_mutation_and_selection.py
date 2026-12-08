@@ -11,7 +11,7 @@ import yaml
 
 from traceeval.catalog import load_catalog, load_features, load_properties
 from traceeval.catalog.loader import EvalCase
-from traceeval.experiment.check import check
+from traceeval.experiment.check import NoOutcome, _keep_going, check
 from traceeval.experiment.coverage import (
     _crosses,
     _registered_tools,
@@ -236,6 +236,30 @@ def test_every_run_leaves_out_the_red_tests_and_ends_at_the_first_failure():
     row = evaluate_log(one_off, "v", h, catalog, 1000)
     assert row["false_alarm"] and not row["detected"]
     assert not evaluate_log(ExecutionLog("x", steps=[("red", False, 100.0)]), "v", h, catalog, 1000)["false_alarm"]
+
+
+def test_keeping_going_lists_the_other_failures_within_the_budget():
+    """``check --keep-going``: after the first failure, the tests not run yet run too, cheapest first, while the
+    budget covers them; a test with no outcome ends the list. The first failure's verdict stays."""
+    h, catalog = _tiny_recording()
+    ctx = SelectionContext(ChangeSet("v"), catalog, h, 1000, random.Random(0))
+
+    def after_b():  # a run that ended at b's failure
+        return ExecutionLog("x", steps=[("b", False, 100.0)], stop_reason="regression")
+
+    log = after_b()
+    assert _keep_going(ctx, log, make_oracle(h, "v", random.Random(0))) == 2
+    assert log.executed == ["b", "a", "c"] and log.stop_reason == "regression"  # red is never run
+    ctx.budget = 200  # room for one more test after b
+    log = after_b()
+    assert _keep_going(ctx, log, make_oracle(h, "v", random.Random(0))) == 1 and log.executed == ["b", "a"]
+
+    def no_outcome(test_id):
+        raise NoOutcome(test_id, "infrastructure")
+
+    ctx.budget = 1000
+    log = after_b()
+    assert _keep_going(ctx, log, no_outcome) == 0 and log.executed == ["b"] and log.stop_reason == "regression"
 
 
 def test_a_missing_pair_is_not_run_and_the_empty_change_takes_its_failures_out():
@@ -557,6 +581,16 @@ def test_small_end_to_end_experiment(tmp_path, capsys):
     twice = check("skill_publish_drop_link_validation", work, 0.3, "replay", confirm=True)
     assert (twice.stop_reason, twice.executed) == ("regression", log.executed) and twice.cost > log.cost
     assert capsys.readouterr().out.count("(again)") == 1
+    # with ``keep_going`` the first failure still gives the verdict, and the other tests the change reaches run after
+    # it: the check lists every test the change makes fail, here every revealing test it reaches
+    drop = "skill_publish_drop_link_validation"
+    first = check(drop, work, 1.0, "replay")
+    every = check(drop, work, 1.0, "replay", keep_going=True)
+    reaches = {t for t in replays.diverged(drop) if t not in red}
+    assert every.stop_reason == "regression" and every.executed[: len(first.executed)] == first.executed
+    assert set(every.executed) == reaches
+    assert {t for t, ok, _ in every.steps if not ok} == h.revealing_tests(drop) & reaches
+    assert "kept going: " in capsys.readouterr().out
     # by default no early clean stop: the benign change's verdict waits for every test it reaches
     plain = check("benign_skill_prose_reflow", work, 1.0, "replay")
     assert plain.stop_reason == "exhausted" and set(plain.executed) == set(reached)

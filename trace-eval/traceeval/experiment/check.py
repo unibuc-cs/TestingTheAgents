@@ -4,6 +4,8 @@ A failure can be confirmed by repetition and a failing batch can be reduced to a
 By default a check never stops early as clean: it ends at a failure, when every reached test has passed, or at
 the budget, which is inconclusive. ``--miss-rate`` opts into an early clean stop at a threshold set by
 stopping.py, whose miss-rate bound holds only if the next regression is like the recorded ones (exchangeable).
+``--keep-going`` runs the other reached tests after the first failure, to list every failure; the first failure
+still gives the verdict.
 
 Legacy histories must match the workspace application. Versioned histories use their sealed source snapshot
 and require compatible serving metadata. Optional check receipts save covered observations for refresh;
@@ -46,6 +48,15 @@ from .stopping import clean_threshold
 from .sutloader import load_sut
 
 
+class NoOutcome(SystemExit):
+    """A test run that gave no outcome: the environment failed, or offline the cassette has no answer for a request.
+    Before the first failure it ends the check with no verdict; after it (``keep_going``) it only ends the list."""
+
+    def __init__(self, test_id: str, reason: str):
+        super().__init__(f"stopped: {reason} while {test_id} ran; no verdict")
+        self.test_id, self.reason = test_id, reason
+
+
 def check(
     change: str,
     history_dir: Path,
@@ -60,6 +71,7 @@ def check(
     check_evidence: Path | None = None,
     serving_id: str | None = None,
     strategy: str = "adaptive_bayes",
+    keep_going: bool = False,
 ):
     """Check ``change``, a mutation id or the folder of a changed copy of ``traceeval/sut``, with a nominal
     ``budget`` fraction of the full suite's tokens; actual test cost and confirmation may overrun it.
@@ -69,9 +81,10 @@ def check(
     failure or the budget ends the check first. With ``miss_rate`` the check may also end early as clean, at a
     threshold set on the history's changes for that miss rate at most. With ``floor`` no early clean verdict is
     given before the coverage floor has run: the cheapest reached tests that cover every changed component and every
-    affected mandatory property (``coverage.coverage_floor``). ``isolate`` diagnoses the first failing test of a
-    named batch, with a separate ``isolation_budget`` fraction of the suite; ``isolation_output`` saves its
-    evidence."""
+    affected mandatory property (``coverage.coverage_floor``). With ``keep_going`` the first failure gives the
+    verdict but does not end the check: the reached tests not run yet run too (``_keep_going``), and the verdict
+    lists every failure. ``isolate`` diagnoses the first failing test of a named batch, with a separate
+    ``isolation_budget`` fraction of the suite; ``isolation_output`` saves its evidence."""
     if not math.isfinite(isolation_budget) or isolation_budget < 0:
         raise ValueError("isolation_budget must be finite and nonnegative")
     method_class = type(get_strategy(strategy))
@@ -157,11 +170,21 @@ def check(
                 confirm=confirm,
             )
             if answer.matched is None:
-                raise SystemExit(f"stopped: {answer.reason} while {test_id} ran; no verdict")
+                raise NoOutcome(test_id, answer.reason)
             if answer.matched:
                 failures[test_id] = next(o.record for o in answer.observations if not o.record["passed"])
             return not answer.matched, answer.cost
 
+        # What every run of this check is given: the change, the suite, the budget, and what the replay settled.
+        ctx = SelectionContext(
+            change=cs,
+            catalog=catalog,
+            history=history,
+            budget=budget * history.total_cost(),
+            rng=random.Random(0),
+            replayed=replayed,
+            prefix={t: float(replay[t]["tokens"]) for t in diverged},
+        )
         if found:
             log = ExecutionLog("replay", steps=[(t, False, 0.0) for t in found], stop_reason="regression")
         elif not diverged:
@@ -190,22 +213,19 @@ def check(
                 tau, learn, basis = clean_threshold(history_dir, history, catalog, cs, miss_rate, learn, strategy)
                 print(basis)
                 method = method_class(eps_clean=tau, exhaustive=True, cover_floor=floor)
-            ctx = SelectionContext(
-                change=cs,
-                catalog=catalog,
-                history=history,
-                budget=budget * history.total_cost(),
-                rng=random.Random(0),
-                train_variants=learn,
-                replayed=replayed,
-                prefix={t: float(replay[t]["tokens"]) for t in diverged},
-            )
+            ctx.train_variants = learn
             log = method.run(ctx, oracle)
             if floor:
                 enforce_floor_verdict(ctx, log)
+        # The first failure has given the verdict. With keep_going the other reached tests run as well, so that the
+        # verdict can list every test the change makes fail; ``extra`` counts the steps they add to the log.
+        extra = _keep_going(ctx, log, oracle) if keep_going and log.stop_reason == "regression" else 0
         sut.unload()
 
-    failed = sorted({t for t, ok, _ in log.steps if not ok})
+    # the failures in the order they came, the first one the verdict's; then those found by keeping going
+    first = [t for t, ok, _ in log.steps[: len(log.steps) - extra] if not ok]
+    later = [t for t, ok, _ in log.steps[len(log.steps) - extra :] if not ok]
+    failed = first + later
     # for a batch, the members that can make each failing test fail on their own, from the day's map
     suspected = {t: day["owners"].get(t, []) for t in failed} if day else {}
     # the diverged tests that could still tell something: they pass on the original app and were not run
@@ -214,18 +234,21 @@ def check(
     if floor and log.stop_reason == "clean":
         left = f", after the coverage floor{left}"
     if found:
-        verdict = f"REGRESSION: {', '.join(failed)} failed in the replay, before any model call"
+        verdict = f"REGRESSION: {', '.join(first)} failed in the replay, before any model call"
     elif not diverged:
         verdict = "no regression: no test sends the model anything new, and none that passes on the original app fails"
     elif log.stop_reason == "regression":
-        verdict = f"REGRESSION: {', '.join(failed)} failed"
+        verdict = f"REGRESSION: {', '.join(first)} failed"
     elif log.stop_reason == "exhausted":
         verdict = "no regression: every test the change reaches ran and passed"
     elif log.stop_reason == "clean":  # only with a miss rate: by default the threshold is minus infinity
         verdict = f"no regression: stopped at a miss rate of at most {miss_rate:.0%}{left}"
     else:
         verdict = f"no failure within the budget{left}"
-    live = len(log.steps) if not found else 0  # the failures the replay found were not run
+    if keep_going and log.stop_reason == "regression":
+        also = f"{', '.join(later)} failed too" if later else "none failed"
+        verdict += f"; kept going: {extra} more tests run, {also}{left}"
+    live = len(log.steps) - len(found)  # the failures the replay found were not run
     share = log.cost / history.total_cost()
     spent = (
         f"{live} tests run with the model, {log.cost:,.0f} tokens ({share:.0%} of the suite), {runner.seconds:.0f} s"
@@ -274,6 +297,29 @@ def check(
             isolation_output.parent.mkdir(parents=True, exist_ok=True)
             isolation_output.write_text(json.dumps(log.isolation, indent=2) + "\n", encoding="utf-8")
     return log
+
+
+def _keep_going(ctx: SelectionContext, log: ExecutionLog, oracle) -> int:
+    """``--keep-going``: after the first failure, which has given the verdict, run the reached tests not run yet, so
+    that the check lists every test the change makes fail. The order no longer matters for the verdict, so they run
+    cheapest first while the rest of the budget covers their expected cost. A test with no outcome ends the list:
+    the verdict stands, and the failures listed are those found before it. Returns how many tests ran."""
+    done = set(log.executed)
+    rest = sorted((t for t in ctx.tests() if ctx.runnable(t) and t not in done), key=ctx.cost)
+    print(f"keep going: the verdict stands; the {len(rest)} reached tests not run yet run now, cheapest first")
+    remaining, ran = ctx.budget - log.cost, 0
+    for t in rest:
+        if ctx.cost(t) > remaining:  # cheapest first: no later test fits either
+            break
+        try:
+            passed, cost = oracle(t)
+        except NoOutcome as stop:
+            print(f"keep going stopped: {stop.test_id} gave no outcome ({stop.reason}); the list ends here")
+            break
+        log.steps.append((t, passed, cost))
+        remaining -= cost
+        ran += 1
+    return ran
 
 
 def _print_day(day: dict, diverged: list[str], seconds: float):

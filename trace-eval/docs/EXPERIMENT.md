@@ -398,6 +398,7 @@ traceeval check batch_nightly --history runs/gemma8 --confirm --isolate --isolat
 |---|---|
 | Limit spending | `--budget 0.2` sets an allowance of 20% of the baseline suite cost. A budget stop is inconclusive. |
 | Confirm a live failure | `--confirm` repeats the test. If the second run passes, a third breaks the tie. Two failures confirm a regression. |
+| List every failure | `--keep-going` runs the other reached tests after the first failure, which still gives the verdict. It costs every reached test. [Why the default stops](USER_GUIDE.md#when-a-test-fails) |
 | Clear a change (default) | With no option, the check runs the eligible reached tests until a regression, all have passed, or the budget. |
 | Allow an early clean verdict | `--miss-rate 0.1` fits a threshold on prior regressions in the change's group. At this target a group needs at least nine eligible regressions. [When it pays](USER_GUIDE.md#when-the-method-says-clean) |
 | Require coverage before an early clean verdict | `--floor`, with `--miss-rate`, requires coverage of attainable changed components and affected mandatory properties. |

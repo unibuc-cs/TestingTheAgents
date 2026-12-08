@@ -184,6 +184,8 @@ Every strategy is run the same way (`selection/base.py`), so that they are compa
 
 - skip a baseline-failing test because its failure on the changed copy cannot establish a new regression;
 - a run ends at its first failure: a test that passed on the current app now fails, which is a regression.
+  Stopping there cannot change the verdict, and it is where an order saves tokens; `traceeval check --keep-going`
+  runs the other reached tests after it to list every failure ([why](USER_GUIDE.md#when-a-test-fails)).
 
 What differs is which tests a strategy picks, in what order, and when a run without a failure ends:
 
@@ -1199,7 +1201,8 @@ Change coverage needs no ground truth:
   a 20% budget (one change touches code no test runs);
 - no strategy checks all the properties a change may affect, since every run ends at its first failure: the
   adaptive method checks half of them (0.50), `observed` 0.57, and the bandit, which runs the risky tests first,
-  0.72;
+  0.72. `traceeval check --keep-going` runs the remaining reached tests after a failure when they must all be
+  checked;
 - the adaptive method also stops as soon as it is confident. That is the purpose of stopping, but it would also
   let the method call a change clean with a mandatory property untested.
 

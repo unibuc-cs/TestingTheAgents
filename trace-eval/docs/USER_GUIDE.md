@@ -51,12 +51,13 @@ A new request marks the **divergence point**. The selector orders the eligible t
 check can still reuse matching requests later in the run. See §4 for the three ways the report counts cost.
 
 **Eligibility and stopping.** A test that already fails on the original app cannot establish a new failure.
-Strategies skip it and stop at the first failure of an eligible test. Live checks can repeat a failure for
-confirmation. Interpret the recorded reason before treating a run as clean.
+Strategies skip it and stop at the first failure of an eligible test ([why](#when-a-test-fails)). Live checks can
+repeat a failure for confirmation, and list every failure with `--keep-going`. Interpret the recorded reason before
+treating a run as clean.
 
 | Stop reason | Interpretation |
 |---|---|
-| `regression` | An eligible test failed. |
+| `regression` | An eligible test failed: that failure is the verdict. With `--keep-going` a check then runs the other reached tests to list every failure. |
 | `exhausted` | Every test in the strategy's eligible order ran and passed. For a complete replay-first order, all eligible reached tests passed. |
 | `clean` | The adaptive model's probability that something broke fell below its early clean threshold: the constant 0.05 in offline comparisons, a fitted one in a check with `--miss-rate`. A check without it never stops `clean`. See §5. |
 | `no_components` | The adaptive strategy had no hypothesis components. In a live check, diverged tests with an empty change set run cheapest first. |
@@ -153,6 +154,47 @@ A test with no known link to the changed part gets a small fixed sensitivity (`i
 Replay-first (§2), the method picks among the tests that diverge. A test that replays to the end is not run, and
 its pass is not counted as evidence either: with that floor of 0.02, a hundred free passes would make any change
 look clean.
+
+### When a test fails
+
+The first failure of a test that passes on the original app ends the check. That failure is the verdict: the
+change broke something.
+
+| | Default | `--keep-going` |
+|---|---|---|
+| Verdict | regression, from the first failure | the same |
+| After the first failure | nothing runs | the other reached tests run, cheapest first, within the budget |
+| Reports | the first failing test | every failing test, and the coverage of every test run |
+| Tokens on a regression | the tests up to the first failure | every reached test |
+
+Why the first failure ends a check by default:
+
+- **It cannot make the verdict wrong.** The tests left unrun could add failures, never remove this one. Stopping
+  after passes can be wrong, which is why an early clean verdict needs `--miss-rate`. A failure that may be noise
+  needs `--confirm`, not more tests.
+- **It is where replay-first saves tokens.** A change that broke nothing runs every reached test either way, so
+  the saving comes from the regressions. On Gemma's exact-serving recording of the hand-written changes a check
+  costs 4.8–6.1% of the suite per change, against 12.8% for every reached test through the answer cache
+  ([RESEARCH_PLAN §5.2](RESEARCH_PLAN.md#52-replay-first)).
+- **It is why the order matters.** If every reached test ran, the order would only decide which tests fit the
+  budget.
+
+What it costs:
+
+- the check names one failing test, not all of them;
+- the properties that only unrun tests check stay unchecked: in the offline comparison no strategy checks every
+  property a change may affect ([RESEARCH_PLAN §5.7](RESEARCH_PLAN.md#57-coverage-and-mandatory-properties-in-the-method));
+- fixes come one failure at a time, and in a batch a second broken member can hide behind the first failure.
+
+Use `--keep-going` when the whole list is worth every reached test, for example before a release or to see
+everything a batch breaks:
+
+```bash
+traceeval check skill_publish_drop_link_validation --history runs/gemma8 --keep-going --budget 1
+```
+
+With `--confirm` every failure is confirmed, and `--isolate` still diagnoses the first one. A test that gives no
+outcome (a server error, or offline a request with no recorded answer) ends the list; the verdict stands.
 
 ### When the method says "clean"
 

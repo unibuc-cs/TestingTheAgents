@@ -38,7 +38,7 @@ To check a change live, first record the original application with the chosen mo
 traceeval check skill_routing_drop_approval --history runs/gemma8 --budget 0.2
 ```
 
-The same command accepts a path to an edited copy of the app. The check ends at the first failure, once every reached test has passed, or at the budget, which leaves it inconclusive. `--miss-rate 0.1` also allows an earlier clean verdict, at a threshold fitted on the recording's past regressions; `--floor` then requires coverage first. Use `--confirm` to repeat a live failure. [Stopping options](docs/USER_GUIDE.md#when-the-method-says-clean) · [Recording instructions](docs/EXPERIMENT.md) · [Batch failure isolation](docs/USER_GUIDE.md#batch-failure-isolation) · [Refreshing a baseline](docs/USER_GUIDE.md#9-rolling-baselines-and-repeatability-audits)
+The same command accepts a path to an edited copy of the app. The check ends at the first failure, once every reached test has passed, or at the budget, which leaves it inconclusive. `--miss-rate 0.1` also allows an earlier clean verdict, at a threshold fitted on the recording's past regressions; `--floor` then requires coverage first. Use `--confirm` to repeat a live failure and `--keep-going` to list every failure, not only the first. [When a test fails](docs/USER_GUIDE.md#when-a-test-fails) · [Stopping options](docs/USER_GUIDE.md#when-the-method-says-clean) · [Recording instructions](docs/EXPERIMENT.md) · [Batch failure isolation](docs/USER_GUIDE.md#batch-failure-isolation) · [Refreshing a baseline](docs/USER_GUIDE.md#9-rolling-baselines-and-repeatability-audits)
 
 ## Main results
 

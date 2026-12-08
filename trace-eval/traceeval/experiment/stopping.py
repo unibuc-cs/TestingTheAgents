@@ -52,19 +52,25 @@ def group_of(change_set) -> str:
 
 
 def threshold(values: list[float], alpha: float, confidence: float | None = None) -> float:
-    """The threshold for a miss rate of at most ``alpha``, from n values in increasing order: the k-th smallest,
-    or minus infinity when k = 0 (no early stop). Of the n past regressions, the k - 1 below it would be missed.
+    """Choose an early-stop threshold for target miss rate ``alpha``.
 
-    Why k = floor(alpha (n + 1)): sort the n past values together with the next regression's value. If the next
-    regression is like the past ones (exchangeable), its value is equally likely to take any of the n + 1
-    places, and it is missed when it takes one of the k lowest: probability k / (n + 1), at most alpha. At
-    alpha = 0.1, 19 values give k = 2; 8 give k = 0, so a group needs at least 9.
+    ``values`` must be sorted in increasing order. With n calibration values, return the k-th smallest.
+    A regression whose value is below it can be missed: the check may stop before its first revealing test.
+    If k = 0, return minus infinity to disable early stopping.
 
-    That is an average over the sets of past regressions the threshold could have been set on: an unlucky set
-    misses more. ``confidence`` (say 0.9) asks for a miss rate of at most alpha in that share of the sets. The
-    miss rate at the k-th smallest value is distributed as the k-th smallest of n numbers drawn uniformly from
-    0 to 1, which is at most alpha exactly when at least k of the n are. So k is the largest for which that
-    happens with probability ``confidence`` or more, a binomial tail."""
+    By default, k = floor(alpha * (n + 1)). If the next regression is exchangeable with the calibration
+    regressions, its rank among all n + 1 values is equally likely to be any position. It can be missed only
+    in the lowest k positions, so the miss probability is at most k / (n + 1) <= alpha. For alpha = 0.1,
+    n = 19 gives k = 2; n = 8 gives k = 0. At least 9 values are needed to allow an early stop.
+
+    This guarantee averages over possible calibration sets; a particular set can have a higher miss rate.
+    Setting ``confidence=0.9`` instead asks that at least 90% of calibration sets give a miss rate of at
+    most ``alpha``.
+
+    For the confidence calculation, imagine a cutoff that misses an alpha fraction of regressions. The k-th
+    calibration value is below this cutoff if at least k of the n values are. With independent calibration
+    regressions, that count is binomial with success probability alpha. Choose the largest k for which the
+    probability of at least k successes is at least ``confidence``."""
     n = len(values)
     if confidence is None:
         k = math.floor(alpha * (n + 1))

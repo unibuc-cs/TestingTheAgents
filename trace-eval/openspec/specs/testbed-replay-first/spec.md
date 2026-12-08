@@ -47,14 +47,14 @@ a copy is recorded, and count how the model's answers compare with the original 
 
 ### Requirement: A live check replays first and then asks the model
 
-`traceeval check <change>` SHALL first replay the change, and end with a regression when a replayed test fails that
-passes on the original app. The adaptive method then MUST pick among the diverged tests only, each run with the real
-model behind the cassette, so that only the requests from its divergence on are paid for.
+`traceeval check <change>` SHALL first replay the change, and give the verdict regression when a replayed test fails
+that passes on the original app. The adaptive method then MUST pick among the diverged tests only, each run with the
+real model behind the cassette, so that only the requests from its divergence on are paid for.
 
 #### Scenario: A replayed failure
 
 - **WHEN** a test that passes on the original app fails in the replay of the change
-- **THEN** the check ends with `regression` and calls no model
+- **THEN** the verdict is `regression`, and without `--keep-going` the check calls no model
 
 #### Scenario: A failure is confirmed
 
@@ -63,9 +63,15 @@ model behind the cassette, so that only the requests from its divergence on are 
 
 #### Scenario: The check stops
 
-- **WHEN** a test fails, every diverged test has passed, the budget is spent, or, with `--miss-rate`, the method's
-  probability that something broke falls under its threshold
+- **WHEN** a test fails without `--keep-going`, every diverged test has passed, the budget is spent, or, with
+  `--miss-rate`, the method's probability that something broke falls under its threshold
 - **THEN** the check stops and says why
+
+#### Scenario: The check keeps going after the first failure
+
+- **WHEN** `--keep-going` is given and a test fails that passes on the original app
+- **THEN** the verdict is still `regression` from that failure, the other diverged tests run cheapest first within
+  the budget, and the check lists every test that failed
 
 ### Requirement: A clean verdict can promise a miss rate
 

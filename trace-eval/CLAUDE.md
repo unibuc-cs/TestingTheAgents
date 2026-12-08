@@ -50,7 +50,8 @@ The tests use Gemma's committed cassette by default. See [Gotchas](#gotchas) bef
 - Every strategy's run follows the same two rules (`selection/base.py`): a test that fails on the original app is
   not run, and the run ends at the first failure. A strategy with its own `run` keeps both. A failure can first
   be confirmed by running the test again, which is the oracle's business and not a strategy's
-  (`traceeval check --confirm`, `scripts/analysis/confirm_failures.py`).
+  (`traceeval check --confirm`, `scripts/analysis/confirm_failures.py`). `traceeval check --keep-going` runs the
+  other reached tests after the strategy's run, to list every failure; the first failure still gives the verdict.
 - Replay-first reaches a strategy through the same two calls: `ctx.runnable(t)` is also false for a test whose
   outcome the replay gave, and `ctx.cost(t)` is what is left of a test after its divergence point. A strategy
   tests `ctx.runnable` and scores with `ctx.cost`; it never reads the replay itself.
@@ -132,5 +133,8 @@ The tests use Gemma's committed cassette by default. See [Gotchas](#gotchas) bef
   time it is replayed, which works while that file still holds the answers of the recording's app. Qwen's and
   gpt-oss's recordings have no such source: `traceeval replay-first` refuses them until their baseline is
   recorded again.
+- Any edit under `traceeval/selection/`, a comment included, changes `selection_digest()` (`experiment/manifest.py`):
+  the frozen GPT-OSS studies (`scripts/analysis/gptoss_*.py`) then refuse to run, and cached stop values are
+  recomputed once.
 - Record experiments on Python 3.12: on 3.15 coverage.py uses its sys.monitoring core, which does not support the
   per-test dynamic contexts (warning `no-sysmon-context`), so observed code dependencies may be incomplete.

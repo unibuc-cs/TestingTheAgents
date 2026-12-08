@@ -329,6 +329,17 @@ repeatability effects are distinct from serving a complete recorded answer witho
 Replay changes two inputs to the selector: completed replays leave the eligible set, and a reached test's
 estimated cost excludes its replayed prefix. Thus the same strategy can run with or without replay.
 
+\paragraph{Why a failure ends a check.} A check answers one question: did the change break something the suite
+catches? The first new failure answers it. The tests left unrun could add failures but never remove that one, so
+stopping there cannot change the verdict, unlike stopping after passes (Section~\ref{sec:stopping}). A failure
+that may be noise calls for a repetition (Section~\ref{sec:confirm}), not for more tests. The stop is also what
+gives an order its value: a change that breaks nothing runs every reached test whatever the order, so without an
+early clean verdict the order decides only what a regression costs and which tests fit a budget
+(Section~\ref{sec:rq3}). The price is diagnostic. The check names one failing test, properties that only unrun
+tests check stay unchecked, and a second faulty member of a batch can hide behind the first failure. When the
+whole list is needed, the prototype can keep running the reached tests after the first failure. The verdict is
+unchanged, and the check then costs every reached test, close to the full suite through the cache.
+
 \subsection{The strategies compared}
 
 Table~\ref{tab:strategies} covers the eleven core strategies and two additional orders that use replay alone.
@@ -817,6 +828,7 @@ also reproduces all 180 baseline outcomes, the check for condition D. Of the 183
 $G$, 170 diverge and 13 replay to a failure, consistent with Corollary~\ref{cor:safe}.
 
 \subsection{RQ3: what a verdict costs}
+\label{sec:rq3}
 
 \answer{Charging only new requests on the exact Gemma recording, ordering the reached tests finds
 all 30 regressions for 4.8--6.1\% of the suite's tokens per change. Running the whole suite through
@@ -1592,6 +1604,11 @@ Generated, within $Q_{\mathrm{gen}}$, mean of twenty splits & 4.4\% & 11.6 / 15.
 \bottomrule
 \end{tabular}
 \end{table}
+
+\paragraph{List every failure only when the diagnosis needs it.}
+The first failure gives the verdict but names one failing test. Before a release, or to see everything a batch
+breaks, keep running the reached tests after it. The verdict stays the same; the report lists every failure and
+covers every reached test, at about the cost of the full suite through the cache (Section~\ref{sec:rq3}).
 
 \paragraph{Handle a failing batch and the next release separately.}
 A member whose replay reaches the failing test is a suspect. Reproduce the failure on the candidate

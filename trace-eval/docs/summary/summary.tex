@@ -72,12 +72,14 @@ we check it again before trusting the recording.
 \newpage
 \pagetitle{When would we call a change clean?}
 
-Stopping when a previously passing test fails is easy to justify. The harder call is
-stopping after a string of passes while there are still tests we could run. A token
-budget can cut a check short too, but it claims nothing: the check comes back
-\emph{inconclusive}. An early clean verdict claims that nothing broke, and it can be
-wrong. It also saves tokens only on changes that broke nothing, since a regression ends
-the check at its first failure anyway.
+Stopping when a previously passing test fails is easy to justify: the tests we skip
+could add failures but couldn't make the change any less broken. The price is one
+failure at a time, unless we pay to keep going and list them all, say before a release.
+The harder call is stopping after a string of passes while there are still tests we
+could run. A token budget can cut a check short too, but it claims nothing: the check
+comes back \emph{inconclusive}. An early clean verdict claims that nothing broke, and it
+can be wrong. It also saves tokens only on changes that broke nothing, just as stopping
+at a failure saves only on regressions.
 
 We tried three versions of that decision on GPT-OSS. We kept the test ordering and
 failure confirmation the same. Only the rule for an early clean verdict changed.
