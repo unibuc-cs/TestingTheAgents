@@ -1,8 +1,6 @@
-"""What the model is sent: tool results in Gemma's message format, and a skill's procedure as plain steps; and
-which server a call goes to when a model is served on several.
+"""Test message rendering, skill-procedure prompts and endpoint assignment with scripted clients.
 
-The LLM backend itself, driven by a scripted client, is tested in ``test_sut.py``.
-"""
+Agent-loop behavior driven by a scripted model is covered in test_sut.py."""
 
 import threading
 

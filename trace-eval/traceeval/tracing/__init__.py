@@ -1,5 +1,4 @@
-"""Tracing of eval runs: ``recorder`` collects the events the SUT emits during a run, ``codecov`` records which
-SUT functions and lines each test executed, and ``otel`` exports a run's trace as OpenTelemetry spans (OTLP JSON)."""
+"""Collect execution events and source coverage, and export traces as OpenTelemetry spans."""
 
 from .recorder import TraceRecorder
 

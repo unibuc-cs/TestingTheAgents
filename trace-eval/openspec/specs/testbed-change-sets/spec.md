@@ -2,9 +2,7 @@
 
 ## Purpose
 
-Controlled changes give the ground truth of the experiments, and a change set is the only thing a selection strategy
-learns about a change. A change set therefore holds what can alter behaviour and nothing else, so that no strategy and
-no probability can depend on a comment. Code: `traceeval/mutation/`.
+The mutation operators apply a controlled edit to a copy of the application. The resulting change set describes the affected components in the same identifiers used by test traces. Recorded test outcomes establish which edits caused regressions. [Mutation and change-set code](../../../traceeval/mutation/)
 
 ## Requirements
 

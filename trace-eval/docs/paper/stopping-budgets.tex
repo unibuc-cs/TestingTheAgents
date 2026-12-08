@@ -1,0 +1,35 @@
+% Held-out GPT-OSS regressions only. Each row gives the counts of verdicts
+% clean and inconclusive in docs/results/gptoss_stopping/evidence.json.
+\begin{tikzpicture}[x=1.78mm,y=5.1mm,font=\footnotesize]
+  \tikzset{miss/.style={fill=black!75},opencheck/.style={draw=black!55,fill=black!15,line width=.3pt}}
+  \foreach \row/\cap in {3/2,2/5,1/10,0/20}
+    \node[anchor=east] at (-1,\row) {\cap\%};
+  \node[anchor=east,font=\scriptsize] at (-1,4.1) {Budget};
+  \foreach \offset/\policy in {0/Fixed 0.05,27/Calibrated,54/Disabled}{
+    \begin{scope}[xshift=\offset*1.78mm]
+      \node[font=\small\bfseries] at (10,4.1) {\policy};
+      \foreach \tick in {0,5,10,15,20}{
+        \draw[black!14] (\tick,-.4) -- (\tick,3.55);
+        \node[font=\scriptsize,anchor=north] at (\tick,-.42) {\tick};
+      }
+    \end{scope}
+  }
+  \foreach \offset/\row/\wrong/\undecided in {
+    0/3/1/16,0/2/1/8,0/1/5/0,0/0/5/0,
+    27/3/3/16,27/2/3/8,27/1/4/0,27/0/4/0,
+    54/3/0/16,54/2/0/8,54/1/0/1,54/0/0/0}{
+    \ifnum\wrong>0
+      \fill[miss] (\offset,\row-.23) rectangle (\offset+\wrong,\row+.23);
+    \fi
+    \ifnum\undecided>0
+      \draw[opencheck] (\offset+\wrong,\row-.23) rectangle (\offset+\wrong+\undecided,\row+.23);
+    \fi
+    \pgfmathtruncatemacro{\total}{\wrong+\undecided}
+    \node[font=\scriptsize,anchor=west,inner sep=1.4pt] at (\offset+\total,\row) {\total};
+  }
+  \node at (36.5,-1.85) {Undetected regressions (of 44)};
+  \fill[miss] (15,-3.15) rectangle (17.3,-2.62);
+  \node[anchor=west] at (17.8,-2.9) {Incorrect clean verdict};
+  \draw[opencheck] (43,-3.15) rectangle (45.3,-2.62);
+  \node[anchor=west] at (45.8,-2.9) {Inconclusive verdict};
+\end{tikzpicture}

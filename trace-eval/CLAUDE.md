@@ -1,88 +1,36 @@
-# Working in this repository (for Claude Code and other coding agents)
+# Working in TRACE-Eval
 
-TRACE-Eval is a research testbed for change-aware, cost-bounded regression test selection of LLM agent
-systems. Read `README.md` (5 minutes), then `docs/USER_GUIDE.md` only when you need to extend something;
-`docs/README.md` lists the other documents by what you want to do.
+Read the [project overview](README.md) for the question and main results. Check the [roadmap](TODO.md) before changing selection, evaluation or the paper.
 
 ## Commands
 
+Use a Python 3.12 environment for recordings. The development extra includes the test and specification-checking dependencies.
+
+```bash
+pip install -e ".[dev]"
+pytest -q
+ruff check traceeval tests
+openspec validate --specs --strict
 ```
-uv venv --python 3.12 .venv         # the project venv (git-ignored); use .venv/Scripts/python on Windows
-pip install -e ".[dev]"             # or: uv pip install --python .venv -e ".[dev]" ruff
-pytest -q                           # must stay green; replays Gemma's recorded answers (tests/cassettes/)
-ruff check traceeval tests          # rules and line length come from pyproject.toml
-ruff format traceeval tests         # see "Gotchas" before formatting sut/
-traceeval experiment --backend vllm --workdir runs/gemma8 --reps 5   # full experiment, Gemma on the GPU server, about two hours
-traceeval experiment --backend llm --workdir runs/qwen8 --reps 5     # the same with Qwen (scripts/gpu_remote.sh up qwen)
-traceeval replay-first --workdir runs/gemma8                        # every changed copy on the original app's answers, no model
-traceeval mutations --generated                                     # the changes made mechanically from the app (no labels)
-traceeval replay-first --workdir runs/gemma8_gen --generated        # every generated change replayed for free; no copy kept
-traceeval mutants --workdir runs/gemma8_gen --reps 5 --generated --reached-only --backend vllm   # record them, only the tests each reaches
-traceeval evaluate --workdir runs/gemma8 && traceeval report --workdir runs/gemma8   # the strategies, then the report
-traceeval check skill_routing_drop_approval --history runs/gemma8   # the prototype: one change, replayed then live
-traceeval check <change> --history runs/gemma8_gen --miss-rate 0.1 --confirm   # clean at a miss rate; a failure run again
-traceeval refresh --source <final-sut> --history runs/gemma8_exact --store runs/daily --generation day1 --serving-id <settings-id>
-traceeval coverage --history runs/gemma8                            # coverage of the suite, per dimension and component
-traceeval run --test PUB-01 --backend replay --otel trace.json   # one case; its trace as OpenTelemetry spans
-traceeval sdd --workdir runs/sdd                                 # spec-driven development demo, replayed
-traceeval sdd --workdir runs/sdd --specs FS-0203                 # one spec, as-built ones included
-traceeval properties draft [--fresh] | apply                     # a model drafts the catalog of properties; you edit
-TRACEEVAL_BACKEND=vllm pytest -q    # record the answers the cassette lacks (Gemma up on the GPU server)
-traceeval sdd draft --request r.md --id FS-0106 [--replay a.json]  # draft a spec with a model
-openspec validate --specs --strict                               # structure of the specs (Node tool, npm i -g @fission-ai/openspec)
-scripts/gpu_remote.sh up [gemma|qwen|qwen2|gptoss] | status | down   # models on the GPU server; docs/EXPERIMENT.md
-TRACEEVAL_SITE=hpc scripts/gpu_remote.sh up qwen        # the same on the SLURM cluster (2 GPUs, port + 10)
-TRACEEVAL_VLLM_ARGS="--no-enable-prefix-caching" scripts/gpu_remote.sh up gemma   # used with --workers 1 in repeatability audits
-# several servers in one run: TRACEEVAL_VLLM_URL / TRACEEVAL_LLM_BASE_URL take comma-separated URLs; each thread
-# keeps to one server, so --workers 2 over qwen and qwen2 answers one test at a time on each GPU
-```
+
+The tests use Gemma's committed cassette by default. See [Gotchas](#gotchas) before formatting the application or regenerating the cassette. OpenSpec validation uses the `@fission-ai/openspec` Node CLI.
+
+| Task | Instructions |
+|---|---|
+| Start a model server, record a baseline or reproduce an experiment | [Experiment guide](docs/EXPERIMENT.md) |
+| Check a change, isolate a failing batch or refresh a baseline | [User guide](docs/USER_GUIDE.md) |
+| Analyze a recording | [Analysis commands](scripts/analysis/README.md) |
+| Run the spec-driven demo or draft a new spec | [SDD guide](docs/SDD_GUIDE.md) |
 
 ## Layout (one line each)
 
-- `traceeval/sut/` — the system under test (agents, skills, tools, services, harness, config; docs/CONTENTOPS.md).
-  Copied and mutated by the experiment: **relative imports only**, no imports from `traceeval.*` outside `sut`.
-- `traceeval/catalog/` — eval cases (YAML: `tests/`, `datasets/`), the catalog of properties (`properties.yaml`),
-  the multi-agent workflows (`workflows.yaml`), the features (`features.yaml`) and the loader; `extract.py` drafts
-  the catalog of properties with a model.
-- `traceeval/tracing/` — trace recorder, coverage contexts, OpenTelemetry export (`otel.py`).
-- `traceeval/scoring/` — deterministic scorers, and the model judge for cases with a rubric (`TRACEEVAL_JUDGE`).
-- `traceeval/mutation/` — controlled changes (patch operators), change-set extraction; `generator.py`, the
-  changes made mechanically from the app, which have no label.
-- `traceeval/selection/` — `base.py` the interface and the two rules every run follows, `strategies.py` baselines
-  (and the two orders only the replay-first comparison runs),
-  `adaptive_bayes.py` the proposed method (two text variants and one ablation without its mandatory-coverage rule),
-  `factorized.py` inference over all components and the changelist grouping comparison, sharing its execution loop,
-  `adapted.py` two methods from the literature adapted as baselines (CASPER, Risk-Aware Adaptive Evaluation),
-  `extras.py` two more baselines.
-- `traceeval/experiment/` — SUT loader, executor, history, runner, replay evaluator, metrics, coverage, report;
-  `replay_first.py`, which tests a change reaches, found by replaying the original app's recorded answers;
-  `manifest.py`, what a recording was made from and with, and what differs from today's files (`drift`);
-  `generated.py`, the generated changes of a recording replayed for free; `check.py`, the prototype (one change:
-  the replay, then the method live over the tests that diverge); `stopping.py`, the threshold at which a check says
-  clean for a target miss rate, set per group of changes on the recording's own changes
-  (`traceeval check --miss-rate`); `coverage.py`, coverage of the suite and of a change, and the coverage floor
-  (`traceeval check --floor`); `culprits.py`, a batch's members replayed alone: which tests each reaches (the day's
-  map) and a failure's suspects among them; `isolation.py`, confirmed live subset reduction;
-  `refresh.py` and `generations.py`, versioned baseline refresh and fresh repeatability audits; `receipts.py`,
-  covered check observations reusable only for matching final-source and serving provenance.
-- `traceeval/llm/` — Gemma's client (`chat.py`: prompt, engines, parsing, which model judges) and the answer cache
-  (`cache.py`, with the three clients of replay-first: `Tee` keeps a baseline's answers, `ReplayFirstClient`
-  replays them, `Compare` counts the requests a changed copy's recording gets answered otherwise).
-- `traceeval/spec/` — spec-driven development layer: clause catalog (`catalog.yaml`) and model, one checker per
-  clause kind (`checks/`), product model, demo PRs, runner, report, drafting with a model (`draft.py`).
-  Specs live in `openspec/specs/<capability>/spec.md` (OpenSpec format; `traceeval/specs` is a symlink to them so
-  they ship in the package): each `#### Scenario:` carries one fenced clause, catalog template + slots (see
-  `docs/SDD_GUIDE.md`). Only the fenced clauses are checked; the WHEN/THEN prose must be kept true to them by hand.
-  FS-01xx are the demo's change requests; FS-02xx describe ContentOps as it is, must pass on the baseline and must
-  be rejected by their own clauses under the changes listed in `AS_BUILT` (`spec/prs.py`); a change whose verdict
-  needs answers the cassette lacks is skipped until they are recorded. `testbed-*` capabilities
-  are prose about this repository: nothing executes them, so changing the code they describe means changing them.
-- `tests/` — pytest; `runs/` — experiment outputs (git-ignored); `docs/` — guide, plan, related work, references,
-  results, the paper draft (`docs/paper/`, LaTeX) and its short summary without results (`docs/summary/`).
-- `scripts/` — `gpu_remote.sh` (the model servers), `batch_sweep.py`, and `analysis/`: offline checks of the
-  results and probes of the measurement chain, listed in `scripts/analysis/README.md`.
-- `TODO.md` — the plan the work follows (replay-first); read it before changing strategies, the evaluator or the
-  paper.
+- `traceeval/sut/` holds ContentOps. Experiments copy and mutate it. Use relative imports only within this tree.
+- `traceeval/catalog/` holds cases, datasets, properties, workflows and features. `tracing/` records dependencies and `scoring/` evaluates outcomes.
+- `traceeval/mutation/` defines edits and extracts change sets. `selection/` contains the strategy interface, baselines, exact and factorized methods. The [code map](docs/USER_GUIDE.md#3-where-to-look-in-the-code-in-this-order) gives entry points.
+- `traceeval/experiment/` owns recording, evaluation, live checks, isolation and audited refresh. `traceeval/llm/` owns model clients and request-keyed answer caches.
+- `traceeval/spec/` expands clauses and runs the checkers. OpenSpec files live in `openspec/specs/` and ship through the `traceeval/specs` symlink. Each application scenario carries one fenced clause. Keep the WHEN/THEN prose consistent with that executable clause.
+- The `fs-01*` capabilities are change requests. The `fs-02*` capabilities describe the application as built. Their clauses must accept the baseline and reject their assigned changes in `AS_BUILT`. Cases missing recorded answers can skip. Update the prose `testbed-*` specs when the implementation they describe changes.
+- `tests/` contains the offline suite. `runs/` holds ignored local recordings. The [documentation index](docs/README.md) lists published evidence, diagrams, the paper and the summary.
 
 ## Conventions
 
@@ -106,6 +54,8 @@ TRACEEVAL_VLLM_ARGS="--no-enable-prefix-caching" scripts/gpu_remote.sh up gemma 
 - Replay-first reaches a strategy through the same two calls: `ctx.runnable(t)` is also false for a test whose
   outcome the replay gave, and `ctx.cost(t)` is what is left of a test after its divergence point. A strategy
   tests `ctx.runnable` and scores with `ctx.cost`; it never reads the replay itself.
+- `traceeval check` gives an early clean verdict only with `--miss-rate`; by default a clean verdict needs every
+  reached test to pass, and a budget stop is inconclusive.
 - A clean verdict's threshold for a miss rate is set per group of changes, and `experiment/stopping.py::group_of`
   is the one place that says which group a change is in: a skill's steps, text the model reads, an agent's tools
   and skills, the configuration, the starting data, code.
@@ -113,8 +63,8 @@ TRACEEVAL_VLLM_ARGS="--no-enable-prefix-caching" scripts/gpu_remote.sh up gemma 
   `baseline` writes a legacy recording; `refresh` writes a new immutable generation from the accepted final app.
   Neither diagnostics nor audit answers enter it. A missing request means the change reaches the model.
 - A generation is promoted only after complete valid observations, no newly failing test and an agreeing fresh
-  audit. Never transfer old variants or thresholds across generations. Checks use the reached set until new
-  compatible training and calibration evidence support an early stop. See USER_GUIDE §9.
+  audit. Never transfer old variants or thresholds across generations. Even with `--miss-rate`, checks use the
+  reached set until new compatible training and calibration evidence support an early stop. See USER_GUIDE §9.
 - A recording's changed copies are made from its own copy of the original app (`variants/baseline/sut`), and its
   manifest (`history/manifest.json`) says what it was made from and with. The empty change
   (`history/unchanged.jsonl`, `History.unchanged`) is the original app run as the changed copies are: it is never
@@ -154,8 +104,7 @@ TRACEEVAL_VLLM_ARGS="--no-enable-prefix-caching" scripts/gpu_remote.sh up gemma 
 - A context slot that starts with `_` is a switch for the harness (`_route_only`) and is not shown to the model.
   The user, the approval token and those switches are the harness's to carry: a delegation cannot set them
   (`sut/harness/runtime.py::HARNESS_SLOTS`).
-- Demo PRs in `traceeval/spec/prs.py` are mutations too (literal anchors, same rule); every PR's expected
-  verdict is checked by `tests/test_sdd.py` and flagged in the sdd report when it differs.
+- Demo PRs in `traceeval/spec/prs.py` use literal mutation anchors. The SDD report flags every verdict that differs from its expectation. `tests/test_sdd.py` directly asserts a subset of the demo verdicts and exercises the as-built PRs separately.
 - A new clause template is an entry in `traceeval/spec/catalog.yaml` and a row in `docs/SDD_GUIDE.md` §3; a new
   kind also needs a checker (`docs/STUDY_GUIDE.md` §4). The checkers only ever see expanded clauses. Specs
   reference the application by name (tools, config keys, functions, cases); `validate_spec` reports names the

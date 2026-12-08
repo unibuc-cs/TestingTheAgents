@@ -1,24 +1,18 @@
 # Running the experiment
 
-How to run the agents on Gemma 4 E4B, Qwen3.8-27B and gpt-oss-120b: where the models run, how the GPU server is
-wired in, and what to type. Start with sections 1 and 4 and look the rest up when you need it.
+For a first recording, choose a [backend](#3-where-the-models-run), start the [GPU server](#4-the-gpu-server-step-by-step)
+and follow the [recording commands](#5-running-an-experiment). Use the [recording inventory](#7-the-recordings)
+to find the published result for a particular model and serving setup.
 
 ## 1. Recording, in two minutes
 
-The README says what the testbed is. A recording goes like this:
-
-1. Every test runs several times on the original app and on every changed copy (`--reps`; five in the recording the
-   results come from), and what happened is recorded. The original app is also run once more the way the changed
-   copies are, many tests at a time: the empty change.
-2. The majority of the runs decides the outcome. A run the environment broke, because the model server or the
-   network did not answer or the judge gave no verdict, is marked `INFRA_INVALID` and left out, as if it had not
-   been made.
-3. That gives the ground truth: which tests fail under which change. A test that also fails under the empty
-   change is left out of it: the way of running fails it, not the change.
-4. After that, comparing the strategies costs nothing, because we replay the recordings: strategy X would have run
-   these tests, so it would or would not have caught this change, for this many tokens.
-
-Recording costs GPU time (section 4); replaying recorded answers is free (section 5).
+1. Run each test on the original app, on the unchanged app under the changed-copy schedule (the *empty
+   change*), and on each changed copy. The main Gemma recording used five repetitions.
+2. Determine pass or fail from the valid runs. A server failure, network error or missing judge verdict
+   makes a run `INFRA_INVALID`. Exclude it from the vote. The empty-change control identifies failures
+   that the execution schedule alone can cause.
+3. Compare test orders offline. For each change and budget, the evaluator reads the recorded outcomes and
+   costs of the tests the strategy selects. Re-evaluating the same recording makes no model calls.
 
 ## 2. What happens when one test runs
 
@@ -35,28 +29,25 @@ sequenceDiagram
     O->>G: system prompt, request, tools
     G-->>O: call route_to_agent publishing
     O->>P: same request, one level down
-    loop until Gemma answers without a tool call
-        P->>G: conversation so far
-        G-->>P: next tool call
-        P->>D: get_page, check_permission, validate_links, publish_page
-        D-->>P: tool result, faults injected if the test asks
+    loop Each publishing-agent turn
+        P->>G: Current conversation and available tools
+        alt Gemma requests a tool
+            G-->>P: Tool name and arguments
+            P->>D: Execute the requested tool
+            D-->>P: Tool result
+        else Gemma returns a final answer
+            G-->>P: Response text
+        end
     end
     P-->>O: final message
     O-->>X: final message and trace
     X->>X: checks on state, tool calls, answer
 ```
 
-The runner ([`experiment/runner.py`](../traceeval/experiment/runner.py)) starts the case through the executor,
-which builds a fresh app from the fixture, the starting data. The path through the orchestrator, the specialist,
-the dispatcher and the scorers is the one [CONTENTOPS.md](CONTENTOPS.md) shows. What it does not show is the model
-call:
-
-1. at every step the runtime ([`sut/harness/runtime.py`](../traceeval/sut/harness/runtime.py)) asks the agent's
-   backend ([`backends/llm_openai.py`](../traceeval/sut/harness/backends/llm_openai.py)) what to do next, one
-   model call;
-2. Gemma picks `route_to_agent(publishing)`;
-3. the publishing agent runs the same way, a model call and a tool call in turn, until Gemma answers in plain
-   text.
+The runner creates a fresh app from the fixture. In PUB-01 the specialist calls `get_page`,
+`check_permission`, `validate_links` and `publish_page`. Cases with injected faults receive those
+faults through the same dispatcher.
+[Runner](../traceeval/experiment/runner.py) · [Agent runtime](../traceeval/sut/harness/runtime.py) · [Model backend](../traceeval/sut/harness/backends/llm_openai.py)
 
 ### What Gemma sees
 
@@ -87,13 +78,6 @@ Gemma has its own syntax for tool calls; an answer from the model log:
 The tokenizer's own parser turns that into `check_permission(action="attach", user_id="alice")`.
 
 ## 3. Where the models run
-
-Three models can play the agents:
-
-- Gemma 4 E4B, a small model from Google, by default;
-- Qwen3.8-27B, Alibaba's open model, about six times bigger, so we can check that results hold for more than one
-  model;
-- gpt-oss-120b, OpenAI's open-weights model, served over both GPUs of the GPU server, fmi0, when they are free.
 
 The `--backend` option picks who plays the agents:
 
@@ -126,25 +110,14 @@ on its server.
 This is the path of one model call when Gemma and Qwen are both running:
 
 ```mermaid
-flowchart LR
-    subgraph PC["Your PC"]
-        A["Agent backend<br/>llm_openai.py"]
-        A -->|"--backend vllm"| C["chat.py<br/>Gemma template, then parsing"]
-        A -->|"--backend llm"| Q["OpenAI client<br/>chat API"]
-        C --> L1["localhost:18100"]
-        Q --> L2["localhost:18101"]
-    end
-    subgraph SRV["GPU server fmi0@10.23.13.53"]
-        V1["vLLM server: Gemma"] --> G0["GPU0"]
-        V2["vLLM server: Qwen<br/>template and tool parsing"] --> G1["GPU1"]
-        GX["GPU2: someone else's job<br/>never touched"]
-    end
-    L1 -->|SSH tunnel| V1
-    L2 -->|SSH tunnel| V2
+flowchart TD
+    A["Local agent backend"] -->|vllm| Gem["Gemma template and response parser"]
+    A -->|llm| Chat["OpenAI-compatible chat client"]
+    Gem -->|SSH tunnel| V1["Gemma inference server"]
+    Chat -->|SSH tunnel| V2["Qwen server applies the template and parses tool calls"]
 ```
 
-Each vLLM server listens only on the GPU server's own localhost, so nobody on the network can reach it. Your
-PC gets in through one SSH tunnel per model, which uses the same key you log in with.
+Each vLLM process listens on the server's loopback interface. The local client reaches it through the model's SSH tunnel.
 
 Decoding is greedy (temperature 0), but that alone does not establish repeatability. Two settings of the server
 can change its arithmetic and occasionally flip a token and the rest of the run
@@ -161,59 +134,18 @@ no request is answered otherwise, of 11,010 for Gemma (`runs/gemma8_exact`) and 
 (`runs/qwen8_exact`). A pass of the suite then takes six minutes instead of half a minute with Gemma, and 20
 instead of 16 with Qwen, which was recorded one test at a time already.
 
-The current GPT-OSS control study uses the same restrictions, with one copy spanning two H100 80 GB GPUs.
-It records three full passes for a reference, a same-start control and a restart control: all 1,620 runs are
-valid, every one of the 6,150 control requests matches the reference, and all test outcomes agree. The
-reference covers 913 distinct request keys. See [the repeatability report](results/gptoss8_exact/repeatability.md)
-and the commands in [the analysis guide](../scripts/analysis/README.md). These observations support the
-measured configuration; they do not establish that future requests or different settings will repeat.
+For GPT-OSS-120B, qualify the exact server start and concurrency planned for collection. The 43-change
+comparison used a sequential, two-GPU reference with prefix caching disabled. A later start had 17
+pass/fail flips despite matching recorded settings. The held-out stopping study therefore established
+a fresh batch-invariant reference. Only fmi0 passed the additional audit at the intended 16-worker load.
+The analysis guide gives the backend versions, flags, and commands. The research plan compares policies
+on the resulting observations. [Qualification commands](../scripts/analysis/README.md#replay-first) ·
+[Controls and stopping results](RESEARCH_PLAN.md#58-serving-variation-and-gpt-oss-repeatability)
 
-The follow-up freezes all 43 changes and records each of their 1,406 reached test pairs three times:
-4,218 valid fresh observations, with no variation in complete outcomes. The other 6,334 pairs are marked
-replay stand-ins. All 11,766 known requests among 29,985 fresh calls match the reference; none of 5,757
-distinct keys across changed runs has multiple visible answers. Twenty-seven changes regress, including
-three intended benign edits. At a nominal 20% budget, the offline replay-first comparison finds all 27
-with `observed_diverse` and `risk_aware_ts`, for mean new-request costs of 1.50% and 1.64% of a suite.
-Default `adaptive_bayes` calls three regressions clean even at a full budget in this 43-change
-comparison. See the [complete report](results/gptoss8_exact/report.md) and its separate
-`comparison_evidence.json`. The controls cost 16,614,693 tokens and changed-run collection 54,752,505;
-neither is part of the per-check strategy cost.
-
-A later server start fails compatibility with that reference despite matching captured model revision,
-GPU identities, software versions and serving flags: 540 valid observations contain 429 different answers
-among 1,572 known requests, 1,332 novel requests, 17 pass/fail flips and 24 complete-outcome differences.
-Within that start, repeated answers and outcomes agree. The original measurements remain evidence for their
-own starts; their changed-run outcomes cannot be reused under the incompatible start.
-
-The stopping study freezes 160 new source snapshots before observing their outcomes: 24 for learning,
-68 for calibration and 68 for evaluation. Its fresh batch-invariant reference agrees on 1,620 sequential
-observations; a further 540 observations agree under sixteen concurrent workers on fmi0, with peak load
-verified in the server log. Both GPU pairs were used for controls,
-but the HPC endpoint failed compatibility: its eight-worker audit had 426 different known answers and
-11 pass/fail flips; sequential and eager diagnostics also differed. Those observations and costs are
-retained separately. Each collection worker is bound to its audited server start. All 24 learning changes
-supplied the fitted sensitivities. Two calibration pairs on a baseline-failing test lack valid observations.
-An amendment recorded before held-out collection retains both as missing and requires complete
-selectable pairs and fresh audits. The thresholds were then frozen. All 2,391 selectable held-out pairs
-and 11 fresh audits were valid. One further baseline-failing `WF4-01` outcome remained missing.
-Of 44 observed held-out regressions, fixed 0.05 detected 39, calibrated stopping detected 40 and disabling
-early clean stopping detected 44 at both the 20% and unlimited budgets. Mean costs per change were
-49,887, 52,347 and 55,188 live tokens, respectively. [Held-out results](results/gptoss_stopping/report.md).
-The exact backend versions, flags and commands
-are in [the analysis guide](../scripts/analysis/README.md); successful startup is not evidence of repeatability.
-
-How much the default setting matters depends on the model. Earlier unchanged controls on the previous
-application, with prefix caching enabled, found ([RESEARCH_PLAN.md](RESEARCH_PLAN.md) §5.8):
-
-- Gemma: the outcomes agree, one test at a time and in batches;
-- Qwen: they agree one test at a time, not in batches;
-- gpt-oss: they agree in neither, and change with a restart of the server.
-
-Repeated runs and a majority vote (`--reps 3`) describe the observed outcomes, but cannot establish answer
-repeatability. Measure fresh controls within a server start and across a restart under the intended settings;
-keeping everything in one start is not sufficient when answers still vary within it. In the earlier
-batch-invariant-mode probe, neither Qwen3.8 nor Gemma 4 could be served in that mode
-([results/gemma7/batch_invariant.md](results/gemma7/batch_invariant.md)).
+Check repeatability at the request and outcome levels within a start, across a restart and at the
+intended load. A stable majority can hide different answers. Earlier empty-change controls on Gemma,
+Qwen and GPT-OSS document how these settings affected each model.
+[Original batch-invariance probe](results/gemma7/batch_invariant.md)
 
 ## 4. The GPU server, step by step
 
@@ -451,105 +383,36 @@ traceeval run --test WF3-01 --backend replay --otel runs/otel/wf3-01.json
 
 ### Checking one change live (the prototype)
 
-`traceeval check` is what a developer would run before merging one change
-([`traceeval/experiment/check.py`](../traceeval/experiment/check.py)). It has two phases:
-
-1. the replay: every test runs on the changed app with the model's calls answered from the recording's cassette,
-   in a few seconds and without a model. A test that passes on the original app and replays to a failure is a
-   regression, and the check ends there;
-2. the proposed method over the tests that diverge, each run live behind the same cassette, so that only the
-   requests from its divergence point on reach the model.
+Use `traceeval check` before merging a catalog change, a batch or a modified copy of the app.
+Replay finds failures that require no model. The check then orders the reached tests and pays for
+requests absent from the baseline cassette.
 
 ```bash
-traceeval check skill_routing_drop_approval --history runs/gemma8 --budget 0.2    # a change from the catalog
-traceeval check my-sut-copy --history runs/qwen8 --backend llm                    # a changed copy of traceeval/sut
-traceeval check benign_orchestrator_prompt_wording --history runs/gemma8 --confirm   # a failure is run again first
-traceeval check skill_seo_drop_length_guard --history runs/gemma8_gen --miss-rate 0.1   # "clean" at a miss rate
-traceeval check skill_seo_drop_length_guard --history runs/gemma8_gen --miss-rate 0.1 --floor   # and covered
+traceeval check skill_routing_drop_approval --history runs/gemma8 --budget 0.2
+traceeval check my-sut-copy --history runs/qwen8 --backend llm
+traceeval check skill_seo_drop_length_guard --history runs/gemma8_gen --miss-rate 0.1 --confirm --floor
 traceeval check batch_nightly --history runs/gemma8 --confirm --isolate --isolation-output runs/diagnosis.json
 ```
 
-`--confirm` is for the test whose runs disagree: one failing run of a long test can be the minority of its runs.
-A test that fails is run again, and a third time when the second run passes; two failures of three end the check,
-and a failure that does not repeat counts as a pass. On the recordings it takes the false regression verdicts
-from 6% to 8% of the runs to under 2% ([RESEARCH_PLAN.md](RESEARCH_PLAN.md) §5.4).
+| Decision | Option and effect |
+|---|---|
+| Limit spending | `--budget 0.2` sets an allowance of 20% of the baseline suite cost. A budget stop is inconclusive. |
+| Confirm a live failure | `--confirm` repeats the test. If the second run passes, a third breaks the tie. Two failures confirm a regression. |
+| Clear a change (default) | With no option, the check runs the eligible reached tests until a regression, all have passed, or the budget. |
+| Allow an early clean verdict | `--miss-rate 0.1` fits a threshold on prior regressions in the change's group. At this target a group needs at least nine eligible regressions. [When it pays](USER_GUIDE.md#when-the-method-says-clean) |
+| Require coverage before an early clean verdict | `--floor`, with `--miss-rate`, requires coverage of attainable changed components and affected mandatory properties. |
+| Investigate a failed batch | `--isolate` probes subsets that could reproduce the failure. `--isolation-output` saves the diagnosis. |
 
-`--miss-rate` says how often a regression may be called clean. Without it the method stops when its probability
-that something broke is under a constant, which promises nothing. With it the threshold comes from the
-recording's own changes ([`traceeval/experiment/stopping.py`](../traceeval/experiment/stopping.py),
-[RESEARCH_PLAN.md](RESEARCH_PLAN.md) §3.4):
+The output reports the verdict, live tokens and time, and remaining coverage gaps. For a batch, it also
+lists each member's replay reach and suspects for a failure. The [user guide](USER_GUIDE.md) describes
+the decision loop, coverage report and diagnosis. The [live Gemma checks](results/gemma8/live_checks.md)
+and [calibrated checks](results/gemma8_gen/live_checks_miss_rate.md) show actual output and costs.
 
-```mermaid
-flowchart LR
-    R["the recording's<br/>other changes"] --> A["one half: what the<br/>method learns from"]
-    R --> B["the other half: its regressions<br/>of the change's group"]
-    B --> T["threshold for<br/>the miss rate"]
-    A --> M["the method over the<br/>tests the change reaches"]
-    T --> M
-    M --> V["regression, or clean<br/>at that miss rate"]
-```
-
-- The check prints what the threshold rests on: the group of the change (a skill's steps, text the model reads,
-  an agent's tools and skills, the configuration, the starting data, code) and the recorded regressions of that
-  group.
-- A group needs enough recorded regressions for a threshold: 9 for a miss rate of 10%. With fewer, the check says
-  so, and a clean verdict then takes every test the change reaches, as far as `--budget` allows.
-- It needs a recording with many changes of each group. `runs/gemma8_gen` has 691: enough for every group at a
-  miss rate of 10%, and for four of the six at 5%.
-- The values are worked out at the first check, in under a minute, and kept in the recording's
-  `history/stop_values.json` until the recording, the strategies or `stopping.py` change.
-
-`--floor` adds the coverage floor: no clean verdict before the cheapest reached tests that cover every changed
-component and affected mandatory property have run ([USER_GUIDE.md](USER_GUIDE.md) §5,
-[RESEARCH_PLAN.md](RESEARCH_PLAN.md) §3.4). It costs a few tenths of a point of the suite on a clean verdict.
-
-It prints how many tests replay and how many diverge, then each test of the loop of
-[USER_GUIDE.md](USER_GUIDE.md) §5 as it runs, then:
-
-- the verdict:
-  - `REGRESSION`, with the tests that failed, in the replay or live;
-  - `no regression`, when no test diverges, when every test the change reaches ran and passed, or when the
-    method is confident (with `--miss-rate`: `stopped at a miss rate of at most 10%`); in the last case it says
-    how many of the tests the change reaches were not run;
-  - `no failure within the budget`;
-- the tokens the model was asked for, and the seconds;
-- the method's probability that the change broke something;
-- the change coverage ([USER_GUIDE.md](USER_GUIDE.md) §4) and what the tests left out: the affected properties left
-  unchecked (marked when mandatory), the workflows not run, the features not reached and the refusals not reached;
-- what the tests invoked: how many of the application's agents, skills, tools and features;
-- for a batch of changes, right after the replay, the day's map: each member replayed alone with the cassette, the
-  tests it reaches, the members that reach none, and how many members reach each test the batch reaches
-  (`traceeval/experiment/culprits.py`); after the verdict, `blamed`: the components the method holds responsible,
-  with its probability for each, most likely first; and for each test that failed, its suspects from the map: the
-  members whose own replay reaches it or fails it.
-
-For a legacy experiment, `--history` is a recording made with the same model (the README) and on the app as it is now;
-`traceeval experiment --reps 1` is enough for it.
-
-- The check refuses a recording whose copy of the app (`variants/baseline/sut`) differs from `traceeval/sut`, even
-  by a comment: recorded answers are found by the exact request and code by line number.
-- A changed copy of the app is compared with `traceeval/sut`, so copy that folder before editing it.
-- A versioned generation instead compares against its sealed snapshot, and checks its catalog and observed
-  serving provenance. An active store can be passed as `--history` (see below).
-- Should a change leave the change set empty and still make tests diverge, the method has nothing to reason about,
-  and the diverged tests run cheapest first.
-
-On `runs/gemma8`, the check was run live on all 43 changes, one check at a time, with Gemma started anew on
-other GPUs than the recording's ([results/gemma8/live_checks.md](results/gemma8/live_checks.md)):
-
-- it gave the evaluator's verdict on 41, after as many tests; eight checks called no model;
-- one false alarm, on a benign change: a workflow test failed its one live run, and passes five runs of five in
-  the recording. The live check reads one run where the evaluator reads the majority of five. The same test
-  gave the same false alarm on the earlier app, and five more recordings of the change did not repeat it
-  ([results/gemma7/false_alarm_one_at_a_time.md](results/gemma7/false_alarm_one_at_a_time.md));
-- one check ended clean where the evaluator's budget ends the run: live, a test costs the requests the cassette
-  lacks, which is less than the evaluator charges it;
-- the 43 checks took 16 minutes, under four of them model time: one test and 0.4% of the suite's tokens per check
-  at the median, four tests and 1.6% on average.
-
-The same 43 checks with `--miss-rate 0.1 --confirm`, no budget and `runs/gemma8_gen` as the history find all 28
-regressions and raise no false alarm, for 2.8% of the suite's tokens per check
-([results/gemma8_gen/live_checks_miss_rate.md](results/gemma8_gen/live_checks_miss_rate.md)).
+With a legacy recording, the current `traceeval/sut` must match the recorded baseline snapshot even
+down to comments, because code coverage uses line numbers. Copy that folder before editing an external
+candidate. A versioned generation instead uses its sealed snapshot, catalog and serving provenance.
+If requests diverge without a mapped component, the reached tests run cheapest first. Fitted stop
+values are cached in `history/stop_values.json` until the recording, strategy code or stopping code changes.
 
 ### Refreshing the next day's baseline
 
@@ -663,10 +526,9 @@ changes have no revealing test (section 7).
 
 ## 7. The recordings
 
-The recordings of the current app, with 180 tests, 43 changes, the empty change, five repetitions and the model
-judge. The first is the recording of record. The others start from its baseline and cassette, except
-`runs/gemma8_exact`, `runs/qwen8` and `runs/qwen8_exact`, which have a baseline and a cassette of their own, and
-`runs/qwen8_gen`, which starts from `runs/qwen8_exact`'s:
+The main Gemma recording (`gemma8`) covers 180 tests, 43 hand-written changes and the empty change,
+with five repetitions and the model judge. Follow-ups vary in source edits, repetition count, server
+settings and whether they reuse a parent cassette. The rows below identify those differences.
 
 | recording | model | where | time |
 |---|---|---|---|
@@ -679,9 +541,10 @@ judge. The first is the recording of record. The others start from its baseline 
 | `runs/qwen8`, report in `docs/results/qwen8/` | Qwen | fmi0's GPU1 | seventeen hours, one test at a time throughout: 78 minutes for the baseline, 77 for the empty change, and fifteen hours for the 43 changes (the tests each reaches) |
 | `runs/qwen8_exact`, `runs/qwen8_exact_restart`, report in `docs/results/qwen8_exact/` | Qwen without its prefix cache, two starts | fmi0's GPU1, then both of its GPUs for the changes | five hours, one test at a time: 100 minutes for the baseline, with a cassette of its own, and 100 for each empty change, under the same start and under another from a copy of that baseline; then two hours for the 43 changes (the tests each reaches, one run each), a server on each GPU and one test at a time on each |
 | `runs/qwen8_gen`, report in `docs/results/qwen8_gen/` | Qwen without its prefix cache, a server on each GPU | both of fmi0's GPUs | seven hours: 691 of the 692 generated changes for the tests each reaches, one run each, 22,763 runs, one test at a time on each GPU, from `runs/qwen8_exact`'s baseline and cassette; then half an hour for the 86 live checks |
-| `runs/gptoss8_exact`, controls and comparison in `docs/results/gptoss8_exact/` | GPT-OSS-120B without prefix caching, tensor parallelism 2, two server starts | both fmi0 GPUs | about 35 minutes per control phase, then 5 hours 54 minutes for the frozen 43 changes: 4,218 fresh reached-pair observations plus 6,334 marked replay stand-ins. All fresh answers and repeated outcomes agree; 27 changes regress. HPC startup was blocked by another process on an assigned GPU, so it contributed no observations. Owned servers and jobs were released afterward |
+| `runs/gptoss8_exact` | GPT-OSS-120B, prefix caching off, tensor parallelism 2 | both fmi0 GPUs | about 35 minutes per control phase, then 5 hours 54 minutes for the frozen 43 changes. The HPC endpoint contributed no observations. [Controls](results/gptoss8_exact/repeatability.md) · [Comparison](results/gptoss8_exact/report.md) |
+| `runs/gptoss_stopping` | GPT-OSS-120B, fresh batch-invariant reference | both fmi0 GPUs, 16 workers | The 160 new source snapshots were assigned to learning, calibration and evaluation before observing outcomes. [Collection record](results/gptoss_stopping/collection.md) · [Held-out comparison](results/gptoss_stopping/report.md) |
 
-On the original app 172 of 180 tests pass, 28 of the 34 regressions are revealed and no benign change is, so the
+On the Gemma baseline 172 of 180 tests pass, 28 of the 34 regressions are revealed and no benign change is, so the
 report's sanity line says VIOLATED for the six changes below. They stay in the set:
 
 | change | why no test reveals it under Gemma |

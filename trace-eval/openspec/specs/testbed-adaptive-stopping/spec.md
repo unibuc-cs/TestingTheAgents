@@ -2,12 +2,7 @@
 
 ## Purpose
 
-`adaptive_bayes` is the proposed method. It treats selection, prioritization and stopping as one sequential decision:
-keep a probability over which changed components are broken, run the test with the best expected information per
-token, update, and stop when the evidence is good enough. The models decode greedily, so a test that passed on the
-original app and fails on the changed one shows a changed behaviour, and a test the model already fails on the
-original app tells nothing either way and is not run. The rules here are what the published results rest on. Code:
-`traceeval/selection/adaptive_bayes.py`, and `traceeval/experiment/stopping.py` for a threshold set for a miss rate.
+`adaptive_bayes` ranks eligible tests by expected information per token, updates its estimate of fault probability after a pass and decides whether to continue. The exact and factorized methods share the execution loop. A stopping threshold can be fitted on compatible past regressions. [Selection methods](../../../traceeval/selection/) · [Threshold fitting](../../../traceeval/experiment/stopping.py)
 
 ## Requirements
 
@@ -75,7 +70,8 @@ declared dependency. Calibration MUST use only the training variants.
 ### Requirement: The next test is the best information per token
 
 The next test SHALL maximise expected information gain, tilted by risk, per token, among the tests that can be run
-and fit the remaining budget. Each test MUST run at most once, because a rerun would give the same answer.
+and fit the remaining budget. The selector MUST choose each eligible test at most once. The live checker can repeat
+a selected test to confirm a failure when `--confirm` is enabled.
 
 #### Scenario: A test's own failure rate is part of its likelihood
 
@@ -95,12 +91,12 @@ the original app.
 #### Scenario: Stop clean
 
 - **WHEN** early clean stopping is enabled and the probability that anything is broken falls below `eps_clean`
-  (0.05 by default, or a threshold fitted for the selected order)
+  (0.05 in offline comparisons, or a threshold fitted for the selected order)
 - **THEN** the method stops with reason `clean`
 
-#### Scenario: Early clean stopping is disabled
+#### Scenario: A live check has no early clean stop by default
 
-- **WHEN** `traceeval check --no-early-stop` runs
+- **WHEN** `traceeval check` runs without `--miss-rate`
 - **THEN** it continues through the eligible reached tests until it finds a regression, exhausts those tests or
   reaches its budget. A budget stop leaves the verdict inconclusive.
 

@@ -1,10 +1,6 @@
-"""Tests of the OpenTelemetry export (``traceeval/tracing/otel.py``).
+"""Test OTLP span structure, event attributes, costs, error handling and stable ids.
 
-Two cases run on Gemma's recorded answers (``replay``, no model): PUB-01, one delegation, and WF3-01, a planned
-workflow (orchestrator -> brand -> publishing, with an approval in between). The tests check the span tree, the
-cognition events, the token attributes and that the ids do not depend on when the run happened; a hand-written
-trace checks how a refused call, a crashed call and a run that broke off are reported.
-"""
+Use two cassette-backed workflows and hand-built traces; no live model calls are needed."""
 
 import json
 

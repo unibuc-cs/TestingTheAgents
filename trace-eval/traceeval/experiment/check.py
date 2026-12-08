@@ -1,8 +1,9 @@
 """Check a changed application by replaying saved answers, then running the tests that need new answers.
 
 A failure can be confirmed by repetition and a failing batch can be reduced to a reproducing subset.
-An early clean stop uses either a fixed risk threshold or a threshold calibrated by stopping.py;
-only the calibrated rule has a miss-rate guarantee, subject to its exchangeability assumption.
+By default a check never stops early as clean: it ends at a failure, when every reached test has passed, or at
+the budget, which is inconclusive. ``--miss-rate`` opts into an early clean stop at a threshold set by
+stopping.py, whose miss-rate bound holds only if the next regression is like the recorded ones (exchangeable).
 
 Legacy histories must match the workspace application. Versioned histories use their sealed source snapshot
 and require compatible serving metadata. Optional check receipts save covered observations for refresh;
@@ -59,22 +60,20 @@ def check(
     check_evidence: Path | None = None,
     serving_id: str | None = None,
     strategy: str = "adaptive_bayes",
-    no_early_stop: bool = False,
 ):
     """Check ``change``, a mutation id or the folder of a changed copy of ``traceeval/sut``, with a nominal
     ``budget`` fraction of the full suite's tokens; actual test cost and confirmation may overrun it.
     Prints the replay's result and each test as
     it runs, then the verdict and the change coverage; returns the execution log. With ``confirm`` a test that
-    fails is run again before its failure ends the check. With ``miss_rate`` the clean verdict's threshold is set
-    on the history's changes, for that miss rate at most. With ``floor`` no clean verdict is given before the
-    coverage floor has run: the cheapest reached tests that cover every changed component and every affected
-    mandatory property (``coverage.coverage_floor``). ``isolate`` diagnoses the first failing test of a named
-    batch, with a separate ``isolation_budget`` fraction of the suite; ``isolation_output`` saves its evidence.
-    ``no_early_stop`` disables clean-risk thresholds while retaining first-failure and budget stopping."""
+    fails is run again before its failure ends the check. Without ``miss_rate`` every reached test runs unless a
+    failure or the budget ends the check first. With ``miss_rate`` the check may also end early as clean, at a
+    threshold set on the history's changes for that miss rate at most. With ``floor`` no early clean verdict is
+    given before the coverage floor has run: the cheapest reached tests that cover every changed component and every
+    affected mandatory property (``coverage.coverage_floor``). ``isolate`` diagnoses the first failing test of a
+    named batch, with a separate ``isolation_budget`` fraction of the suite; ``isolation_output`` saves its
+    evidence."""
     if not math.isfinite(isolation_budget) or isolation_budget < 0:
         raise ValueError("isolation_budget must be finite and nonnegative")
-    if no_early_stop and miss_rate is not None:
-        raise ValueError("choose either no_early_stop or miss_rate")
     method_class = type(get_strategy(strategy))
     if not issubclass(method_class, AdaptiveBayes):
         raise ValueError("check requires an adaptive Bayesian strategy")
@@ -170,30 +169,27 @@ def check(
         else:
             # never learn from the change itself, nor from the members of a batch
             learn = history.training_variants(cs.variant, members)
-            # The method reasons about the components of the change set. A change that reaches the model without
-            # leaving one (a re-wrapped prompt, say) gives it nothing to reason about: the diverged tests then run
-            # cheapest first.
-            method = method_class() if cs.components else get_strategy("cheapest")
             if not cs.components:
+                # The method reasons about the components of the change set. A change that reaches the model
+                # without leaving one (a re-wrapped prompt, say) gives it nothing to reason about.
                 print("the change set is empty, yet tests diverge: they run cheapest first")
-            elif manifest.get("generation") and (not fresh_learning(manifest) or miss_rate is None):
-                print(
-                    "new baseline: no calibrated early stop; run every reached test unless a failure or budget stops it"
-                )
-                learn = learn if fresh_learning(manifest) else []
+                method = get_strategy("cheapest")
+            elif miss_rate is None:
+                # The default: no early clean stop (a threshold of minus infinity). The method only orders the
+                # reached tests; the check ends at a failure, when all have passed, or at the budget (inconclusive).
+                # A new baseline's changes recorded before it describe the old app: the method learns from none.
+                print("no early clean stop: every reached test runs unless a failure or the budget ends the check")
+                if manifest.get("generation") and not fresh_learning(manifest):
+                    learn = []
                 method = method_class(eps_clean=-math.inf, exhaustive=True, cover_floor=floor)
-            elif no_early_stop:
-                print("early clean stopping disabled; run every reached test unless a failure or budget stops it")
-                method = method_class(eps_clean=-math.inf, exhaustive=True, cover_floor=floor)
-            elif miss_rate is not None:
-                # The clean threshold set on the recorded changes instead of the method's constant. The method
-                # then learns from the half of them the threshold was not set on, and runs every reached test
-                # unless the threshold stops it.
+            else:
+                # Opted in: a clean stop at the threshold set on the recorded changes for this miss rate. The method
+                # then learns from the half of them the threshold was not set on. Without a threshold (too few
+                # recorded regressions of the change's group, or a new baseline without its own evidence) it runs
+                # every reached test, as by default.
                 tau, learn, basis = clean_threshold(history_dir, history, catalog, cs, miss_rate, learn, strategy)
                 print(basis)
                 method = method_class(eps_clean=tau, exhaustive=True, cover_floor=floor)
-            elif floor:
-                method = method_class(cover_floor=True)
             ctx = SelectionContext(
                 change=cs,
                 catalog=catalog,
@@ -225,10 +221,8 @@ def check(
         verdict = f"REGRESSION: {', '.join(failed)} failed"
     elif log.stop_reason == "exhausted":
         verdict = "no regression: every test the change reaches ran and passed"
-    elif log.stop_reason == "clean" and miss_rate is not None:
+    elif log.stop_reason == "clean":  # only with a miss rate: by default the threshold is minus infinity
         verdict = f"no regression: stopped at a miss rate of at most {miss_rate:.0%}{left}"
-    elif log.stop_reason == "clean":
-        verdict = f"no regression: the method is confident nothing broke{left}"
     else:
         verdict = f"no failure within the budget{left}"
     live = len(log.steps) if not found else 0  # the failures the replay found were not run

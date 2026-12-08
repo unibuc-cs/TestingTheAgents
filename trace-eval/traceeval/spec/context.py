@@ -1,6 +1,4 @@
-"""What a checker gets: the loaded variant, its product model, the catalog, a run cache with cost
-accounting, and the expression environment in which clause expressions (``where``, ``ensures``,
-``=...`` values) are evaluated."""
+"""Provide spec checkers with the application, product model, cached runs and expression helpers."""
 
 import builtins
 from collections import Counter

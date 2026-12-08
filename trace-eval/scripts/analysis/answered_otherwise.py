@@ -1,18 +1,9 @@
-"""Where the requests that are answered otherwise are: the empty change of one or more recordings, side by side.
+"""Summarize fresh answers that differ from a recording's cassette, using its unchanged control.
 
-The empty change is the original app run once more, the way the changed copies are; every request it sends is in
-the recording's cassette, and the recorder counts those the model answers otherwise (``llm/cache.py::Compare``).
-Per recording, this script says how many there are and how they fall over the tests and their runs:
+Report differences that occur in every repetition separately from those that vary between repetitions.
+These patterns can suggest a serving change or batching effect; they do not identify the cause by themselves.
 
-- a test with another answer *in some of its runs* varies from run to run: the batch a request lands in does that;
-- a test with another answer *in every run*, all its runs being one and the same, is repeatable and differs from
-  the cassette: the server is not in the state it was in when the cassette was recorded (its prefix cache, or a
-  setting that was changed).
-
-It prints one markdown row per recording: the table of ``docs/RESEARCH_PLAN.md`` §5.2.
-
-    python scripts/analysis/answered_otherwise.py runs/gemma8 runs/gemma8_pc1_w1 runs/gemma8_exact ...
-"""
+    python scripts/analysis/answered_otherwise.py <recording> [recording ...]"""
 
 import sys
 

@@ -1,20 +1,9 @@
-"""trace clause -> temporal rule checked over recorded runs (L3, "monitored").
+"""Check always, never and precedes rules over recorded execution or audit events.
 
-scope: {tool: publish_page} | {tools: [...]} | {tool_kind: [write, guarded]} | {cases: [...]} | all
-    which catalog runs the rule ranges over (resolved from the baseline traces: the product model)
-stream: events | audit            events = trace events of the run; audit = the application's audit log
-event: {kind: tool.call, tool: publish_page, status: ok}     items the rule is about (field equality;
-                                                              a list value means "one of")
-rule: always | never | precedes
-  always   every matching item satisfies `where`
-  never    no matching item exists (or none satisfying `where`)
-  precedes every matching item is preceded, in the same run, by an item matching `before`
-           that agrees on the `same` fields
-where / before_where: expressions over `event`, `run`, `config(...)` and the helpers in context.py
-must_cover: {model: status_setters, except: [unpublish_page]}
-    completeness check against the product model: every tool the model says can do what the rule is
-    about must be listed in `event.<field>` (reported as a gap, not a failure)
-"""
+Resolve the requested cases through the baseline product model, select matching events, then
+evaluate the clause's conditions. precedes matches an earlier event in the same run, optionally
+on shared fields. must_cover reports tools missing from the rule as specification gaps.
+This checks recorded behavior; it does not prove the rule for unobserved executions."""
 
 import time
 

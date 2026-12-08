@@ -1,13 +1,10 @@
-"""Two recordings of the same changes on the same original app, side by side: does a recording made again, under
-another start of the model server, say the same?
+"""Compare two recordings of the same application changes under separate server runs.
 
-It compares the empty change of each, the label of every (change, test) pair, the revealing tests of every change,
-and the requests the model answered otherwise than the cassette. A pair is compared where both recordings ran it:
-a recording made with ``--reached-only`` ran the tests each change reaches, and the others have the replay's
-outcome, which no server can move.
+Compare unchanged controls, change/test labels, revealing tests and fresh-answer differences.
+Only pairs present in both recordings are compared. Replayed stand-ins do not provide independent
+fresh-model evidence, so their agreement must be interpreted separately.
 
-    python scripts/analysis/two_recordings.py runs/gemma8 runs/gemma8_restart
-"""
+    python scripts/analysis/two_recordings.py runs/gemma8 runs/gemma8_restart"""
 
 import sys
 

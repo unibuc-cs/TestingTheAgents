@@ -1,10 +1,8 @@
-"""The product model: what the harness knows about the system without reading it all.
+"""Index application structure and baseline coverage for spec checks and code-reading briefs.
 
-Static part (read from the files of the SUT): files and their token counts, functions per file (AST),
-registered tools and their kinds, skill procedures (parsed ``## Procedure`` blocks), the effective
-configuration. Dynamic part (from recorded baseline runs): which cases exercise which tools and which
-code functions each case executed. Both are queried by the checkers and by the agent brief; neither
-replaces running the code ("the model is not the code")."""
+Static data includes files, functions, tools, skills and configuration. Recorded runs add the
+tests that exercised each tool or code function. The index describes available evidence, not a proof
+that the implementation satisfies a specification."""
 
 import ast
 import re

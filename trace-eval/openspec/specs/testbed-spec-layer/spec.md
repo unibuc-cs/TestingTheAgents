@@ -2,10 +2,7 @@
 
 ## Purpose
 
-The spec layer checks a pull request against a spec and writes evidence: which clause failed, the counterexample or the
-misplaced code, and how strong each piece of evidence is. A spec is prose a person reviews plus clauses a machine checks,
-and nothing enters it that the clause catalog and the product model do not know. These are the rules of that layer,
-which the `fs-*` specs are written against. Code: `traceeval/spec/`.
+The specification layer checks a proposed change against a reviewed application spec. It reports the evidence for each executable clause, including counterexamples, placement failures and gaps in assurance. The `fs-*` specs use the clause catalog and product model described here. [Spec implementation](../../../traceeval/spec/) · [Guide to clauses and evidence](../../../docs/SDD_GUIDE.md)
 
 ## Requirements
 

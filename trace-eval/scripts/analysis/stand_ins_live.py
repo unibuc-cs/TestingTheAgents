@@ -1,23 +1,12 @@
-"""The replay's stand-ins checked live (TODO.md, "Next"): a sample of the (change, test) pairs a recording did not
-run, because the test replays to the end on the changed copy, run with the model and compared with the replay.
+"""Validate replay stand-ins by rerunning sampled change/test pairs on a live model endpoint.
 
-A recording made with ``--reached-only`` runs only the tests a change reaches. Every other test of a change has one
-record, its replayed run, marked ``stand_in``: under conditions R and D the live outcome is the replay's
-(``experiment/replay_first.py``). This script measures that on the model as it is served now. Unlike the other
-scripts of this folder it calls the model; it changes nothing in the recording.
+Draw a seeded sample from a reached-only recording, rebuild each changed copy, and compare its live
+answers, outcome and conversation with the saved stand-in. Append results outside the source recording;
+rerunning the command resumes from those results. Leave TRACEEVAL_CACHE unset for fresh answers.
+Use --workers 1 for serial requests; --summary reads existing results without model calls.
 
-1. It draws changes at random among those of the recording, and for each some of the tests that replay to the end.
-   The draw is fixed by the seed and the ids.
-2. It makes each changed copy again, as the recorder does, from the recording's own copy of the original app, and
-   runs the drawn tests on it with the model. Every answer is compared with the cassette's (``llm/cache.py``).
-3. It compares each live run with its stand-in: the outcome, and whether it is the same conversation (tool calls,
-   final answer, final state and tokens).
-
-    python scripts/analysis/stand_ins_live.py runs/gemma8_gen --backend vllm --workers 32 [--changes 100] [--tests 30]
-    python scripts/analysis/stand_ins_live.py runs/gemma8_gen --summary      # the tables of what was run so far
-
-It writes runs/analysis/stand_ins/<recording>.jsonl, one line per pair run; run again, it goes on where it stopped.
-"""
+    python scripts/analysis/stand_ins_live.py runs/gemma8_gen --backend vllm --workers 1
+    python scripts/analysis/stand_ins_live.py runs/gemma8_gen --summary"""
 
 import argparse
 import json

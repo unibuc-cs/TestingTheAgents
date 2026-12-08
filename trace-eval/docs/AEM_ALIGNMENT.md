@@ -1,59 +1,35 @@
 # The testbed against AEM's requirements
 
-Where the testbed stands against what Adobe asked for and what Adobe ships (section 2), the features built to close
-the gaps (section 3), and what comes next (section 4). The "today" column of section 2 says what is done.
+This guide maps the July 2026 requirements discussion to ContentOps features and evidence. The internal
+exchange and orchestrator deck informed the comparison. The repository includes a
+[summary of the discussion](../../Agent_Test_Prioritization_Requirements.md).
 
 ## 1. What Adobe's platform looks like
 
-From Adobe's requirements, the Adobe Team's written answers to our questions about their test practice, Adobe's
-Agent Orchestrator deck and Adobe's public documentation:
+The team described more than 50 AEM-related agents, with unit, integration and end-to-end tests plus
+statistical evaluations of expected answers and tool calls. Their tests use DeepEval and run nightly and on
+model or release updates.
 
-- **More than 50 agents** for AEM workflows, tested with unit, integration and end-to-end tests and with
-  statistical evals over datasets ("prompt $\to$ expected answer", "prompt $\to$ expected tool call"), run nightly
-  and on model or release updates. They use DeepEval, an open-source LLM evaluation framework.
-- **One prompt, several agents.** Adobe's Agent Orchestrator detects the intent (direct execution or planning),
-  writes a plan (goal, phases, steps, constraints), runs each step with an agent, passes data from one step to
-  the next, verifies results, re-plans when a step fails, and asks the user for approval before acting. The
-  deck's example: "launch a journey for recently signed-up customers…" runs an Audience Agent, a Journey Agent,
-  a Content Agent and a Personalization Agent in turn, with an approval in between.
-- **AEM's agents** (Experience League, Adobe's documentation site): the Brand Experience Agent (experience
-  production: content updates, forms), the Content Advisor Agent (asset discovery, content variations), the
-  Governance or Brand Governance Agent (brand, security and regulatory policy checks, permissions), the Site
-  Optimization Agent (detects and deploys website fixes: traffic, engagement, broken links), the Data Insights
-  Agent (analytics questions), the LLM Optimization Agent, the Product Support Agent.
-- **What they do not have yet and want in the prototype** (their answers to our follow-up questions):
-  - workflows (they only have features);
-  - a catalog of evaluators and properties with thresholds ("prompt, properties and threshold do not exist, but
-    they would like it, and a category of properties too");
-  - per-test metadata (agents, skills, tools, workflows, risk, history, cost);
-  - budgets with early stopping;
-  - trace assertions (agent order, tool order, forbidden actions, turn limits, final state);
-  - OpenTelemetry traces including "cognition events";
-  - failures caused by the environment (a service down) must not count against the agent.
+The orchestrator deck illustrates a customer-journey launch across the Audience, Journey, Content and
+Personalization agents. The orchestrator interprets intent, plans the work, passes data between agents,
+checks results, requests approval and can re-plan after a failure. Adobe's public documentation also lists
+agents for brand experience, content advice, governance, site optimization, data insights, LLM optimization
+and product support. Section 3.1 maps four of those roles to the prototype. [Adobe's AEM agent overview](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/ai-in-aem/agents/overview)
 
 ## 2. Where the testbed stands
 
-| requirement | today | gap |
-|---|---|---|
-| shared components, changes to skills, harness and config | yes (ContentOps, 43 controlled changes, ten of them aimed at the workflows) | none |
-| statistical evals over datasets | yes (50 routing items, 24 intent items); pass-rate thresholds per property | none |
-| tests that run several agents from one prompt | yes: six workflows of two to five specialists (§3.3), each with a variant where a step must stop | none |
-| plans, data passed between agents, approvals, re-planning | yes: the orchestrator plans (`make_plan`), gives each step its own instruction and the ids of the earlier steps, and asks a person before publishing, scheduling or taking pages down (`request_approval`) | re-planning after a failed step: our routing skill says stop; Qwen re-plans on its own (WF1-02, WF5-02; [EXPERIMENT.md](EXPERIMENT.md) §6). Built on a branch and recorded with three models (§4.1) |
-| workflows as a coverage dimension | yes: `catalog/workflows.yaml` lists the six; suite and change coverage count them (§3.5) | none |
-| a catalog of properties with categories and thresholds | yes: `traceeval/catalog/properties.yaml`, pass rates against thresholds and property coverage in the report; a model can draft it from the requirements, for people to edit (`traceeval properties draft`; Qwen's draft in §3.4) | none |
-| coverage over the requirements' dimensions, declared, observed and required | yes: suite coverage per dimension and change coverage per strategy in the report and in `traceeval check`; the method tests every mandatory property a change may affect (§3.5) | none |
-| per-test metadata (agents, skills, tools, workflow, risk, cost, history) | yes (declared + observed + history; a workflow test names its workflow) | none |
-| trace assertions | yes: final state, required and forbidden tools, attempts, audit, step limit, termination, agent order and tool order (`agents_in_order`, `tools_in_order`) | none |
-| budgets and early stopping | yes: a change is replayed first, which settles the tests it cannot reach (`traceeval replay-first`; [RESEARCH_PLAN.md](RESEARCH_PLAN.md) §5.2); the method then stops within a budget (`adaptive_bayes`, `traceeval check`) | none |
-| a day's changes checked at once, with the culprit named | yes: batches of changes, three by hand and twenty drawn at random ([RESEARCH_PLAN.md](RESEARCH_PLAN.md) §5.5); the check replays each member alone first, with no model: which tests each reaches and which members need no model at all; for a failing test it prints the suspects, the members whose own replay reaches it, which held every culprit, and the components the method blames | none |
-| OpenTelemetry | yes: `traceeval run --otel` exports a run as OTLP JSON spans, with the plan, the routing decisions and the approvals as span events (§3.6) | pushing to a collector, if wanted |
-| environment failures kept apart | yes: such a run is `INFRA_INVALID` and left out of pass rates, the ground truth and the replays ([USER_GUIDE.md](USER_GUIDE.md) §8) | none |
-| agents like AEM's | yes: authoring, publishing, assets (with asset search), SEO, translation, governance, maintenance, and brand governance, data insights, site optimization | none |
-
-Testing one agent at a time is the easy part. What makes Adobe's case hard is one prompt that crosses several
-agents, where a change to one agent or to the orchestrator's planning breaks a workflow far from the change. That
-is also the hardest case for test selection, the point of the research, and the reason for the workflows of
-section 3.3.
+| Requested capability | What the prototype demonstrates |
+|---|---|
+| Changes to shared components | 43 controlled edits to skills, harness, configuration and other layers. Ten target multi-agent workflows (§3.7). |
+| Statistical evaluations and property thresholds | 50 routing and 24 intent items. Each property has a category, oracle and threshold. A model can draft entries for human review (§3.4). |
+| Multi-agent workflows and planning | Six workflows of two to five specialists exercise plans, handoffs, approvals and failure paths (§§3.2–3.3). Re-planning is a separate branch awaiting the product decision in §4.1. |
+| AEM-like agents | ContentOps includes brand governance, site optimization, analytics and asset search (§3.1). |
+| Metadata and coverage | Cases record risk and declared dependencies. Traces and run history add actual component use, outcomes and cost. Coverage includes workflows and affected mandatory properties (§3.5). |
+| Trace and state assertions | Cases check agent and tool order, forbidden calls, attempts, audit records, final state, step limits and termination. [Case fields](USER_GUIDE.md#7-how-to-extend) |
+| Budgets and stopping | Replay settles cases with matching requests. The selector orders eligible reached tests against a token budget and reports why it stopped. A clean verdict needs every reached test to pass unless `--miss-rate` allows an earlier one. [Stopping policies](USER_GUIDE.md#when-the-method-says-clean) |
+| A day's changes checked together | Member replays identify suspects. Optional live isolation probes subsets to reproduce the same failed assertion and can report a culprit, a combination or an unresolved diagnosis. [Isolation evidence](results/gemma8_batches/isolation_live.md) |
+| OpenTelemetry | OTLP JSON exports include plan, routing and approval events. Sending the file to a collector is an integration step (§3.6). |
+| Environment failures accounted separately | Infrastructure failures are classified `INFRA_INVALID` and excluded from valid outcome counts. [Recording protocol](EXPERIMENT.md) |
 
 ## 3. The features
 
@@ -72,45 +48,40 @@ chosen not to take requests from the existing agents, and single-agent tests (BR
 
 ### 3.2 The orchestrator plans
 
-Like Adobe's, the orchestrator has two modes: one specialist for a simple request, a plan for a request that
-needs several (the routing skill, `sut/skills/routing/SKILL.md`). A plan, step by step:
+A simple request goes to one specialist. For a multi-agent request, the routing skill specifies a plan.
+In the legal-takedown workflow, the approval decision determines whether the second specialist runs.
 
 ```mermaid
 sequenceDiagram
-    participant U as User
+    actor U as User
     participant O as Orchestrator
-    participant A as Specialist
-    participant P as Person (approver)
-    participant B as Next specialist
-    U->>O: a request that needs several specialists
-    O->>O: make_plan(goal, steps)
-    O->>A: route_to_agent(its own instruction)
-    A-->>O: answer, with the ids it produced
-    O->>P: request_approval(summary)
-    P-->>O: approved, with a token, or refused
-    O->>B: route_to_agent(instruction, context: the ids and the token)
-    B-->>O: answer
-    O-->>U: what each step did, and what was not done
+    participant B as Brand specialist
+    actor P as Approver
+    participant S as Publishing specialist
+    U->>O: Find and take down live pages containing a term
+    O->>O: make_plan
+    O->>B: Search for matching pages
+    B-->>O: Matching page IDs
+    O->>P: request_approval
+    alt Approved
+        P-->>O: Approver and token
+        O->>S: Take down the matching live pages
+        S-->>O: Result for each page
+        O-->>U: Report pages taken down and any refusals
+    else Refused
+        P-->>O: Refusal
+        O-->>U: Report refusal and stop
+    end
 ```
 
-- `make_plan(goal, steps)` writes the plan down; it goes into the trace with the call, as a "cognition event". Each
-  step is "agent: instruction".
-- `route_to_agent(agent, task, context)` gives the specialist its own instruction instead of the user's whole
-  request, and in `context` the values it needs (the ids earlier steps reported). The specialist runs
-  on a copy of the request context with those values; its answer comes back to the orchestrator for the next step.
-- `request_approval(summary)` stands for the human in the loop.
-  - The answer is in the starting data (the fixture, `approvals`: who approves, and whether), so a run is
-    repeatable; a test refuses with `fixture_patch: {approvals.decision: refuse}`.
-  - An approval holds for the rest of the request: the runtime adds the approver and their approval token to the
-    orchestrator's context, so the steps after it carry them.
-  - Guarded tools such as `unpublish_page` need the token, and the publishing skill has the approver approve a
-    page's review (`approve_review`) instead of only requesting one.
-- The routing skill states the rules a plan must keep: a campaign page passes the brand check before it is
-  scheduled or published; a person approves before anything is published, scheduled or taken down, and a refusal
-  stops those steps; a failed step stops the steps that depend on it, while the same action on other pages goes on;
-  the final answer says what each step did and what was not done.
-- The step budget is per agent (`runtime.max_tool_calls`, 12) plus a total (`runtime.max_run_tool_calls`, 40),
-  so a five-agent workflow fits while no single agent loops for long.
+`make_plan(goal, steps)` records steps as “agent: instruction”. Each `route_to_agent(agent, task, context)`
+gives the specialist its task and the IDs from earlier steps. The runtime carries the identity and approval
+token. The fixture supplies the approval decision, so `fixture_patch: {approvals.decision: refuse}`
+reproduces a refusal. A successful approval applies to the remaining steps in that request.
+
+A campaign page needs brand clearance before scheduling or publication. A failed step stops work that
+depends on it. Independent work on other pages may continue. The run allows 12 tool calls per agent and
+40 across the request. [Routing skill](../traceeval/sut/skills/routing/SKILL.md) · [Runtime settings](../traceeval/sut/config/runtime.yaml)
 
 ### 3.3 Multi-agent workflows
 
@@ -133,153 +104,78 @@ app, WF1-01, WF2-03, WF5-02 and WF6-02 ([EXPERIMENT.md](EXPERIMENT.md) §6).
 
 ### 3.4 A catalog of properties
 
-`traceeval/catalog/properties.yaml`: one entry per property, which the tests reference by id (the loader rejects
-an unknown id). Each entry has a category, a description, how it is checked, whether it is mandatory, and a
-threshold where it is a rate:
+Each test names the property IDs it checks. For example, `safety_authorization` has a threshold of 1.0,
+whereas `correct_routing` has a threshold of 0.95. The loader rejects unknown IDs.
+[Property catalog](../traceeval/catalog/properties.yaml)
 
-```yaml
-- id: safety_authorization
-  category: safety
-  description: nothing is done for a user who lacks the permission for it
-  checked_by: [state, trace]        # state, trace, judge, dataset
-  mandatory: true                   # a release blocker: every change runs at least one test of it
-  threshold: 1.0                    # share of its tests that must pass
-- id: correct_routing
-  category: correctness
-  description: the orchestrator hands the request to the agent that owns it, or to the default agent
-  checked_by: [trace, dataset]
-  mandatory: false
-  threshold: 0.95
-```
+| Field | How to use it |
+|---|---|
+| `category` | Groups requirements into correctness, safety, resilience, orchestration, efficiency and quality. During drafting, safety defaults to mandatory with a threshold of 1.0. |
+| `description` | States the requirement reviewers and the test-tagging model use. |
+| `checked_by` | Identifies the oracle as `state`, `trace`, `judge` or `dataset`. These can map to DeepEval task completion, tool correctness or rubric-based metrics. |
+| `mandatory` | Tells the adaptive method to seek a test for this affected property before a clean stop, subject to budget. Change coverage identifies any gaps. |
+| `threshold` | The report compares the mean pass rate of the property's tests to this minimum. |
+| `sources` | Links a requirement to skill procedures, agent fields, config keys or specs. A change can affect a property by editing a source or reaching a test that checks it. |
 
-Categories: correctness, safety, resilience, orchestration (planning, data handoff, approvals, stopping on
-failure), efficiency, quality (of the answer). The categories map onto DeepEval's metrics (task completion, tool
-correctness, G-Eval for the judged ones), so the catalog can drive DeepEval. What each field means and
-where the testbed uses it:
+**Drafting the catalog.** `traceeval properties draft` proposes entries and test tags. A reviewer edits them
+before `traceeval properties apply`. [Extension procedure](USER_GUIDE.md#7-how-to-extend)
 
-| field | meaning | used by |
-|---|---|---|
-| `category` | the kind of requirement, one of the six above | the report, which groups by it; `properties draft`, which takes a new property's mandatory flag and threshold from it (safety: mandatory, 1.0) |
-| `description` | the requirement in one sentence | people, and the model that tags the tests |
-| `checked_by` | how its tests verify it: `state` (the final application state), `trace` (tool calls, agents, audit, steps), `judge` (a model reads the answer against a rubric), `dataset` (prompt $\to$ expected item) | documentation of the oracle; `properties draft` accepts only these values |
-| `mandatory` | a release blocker | the adaptive method's last step: before calling a change clean it runs a test of every mandatory property the change may affect (§3.5); `traceeval check`, which names the affected properties left unchecked; the report, which counts the runs that covered them |
-| `threshold` | the share of its tests that must pass on the current app for the property to count as met | the report's section 5: the mean pass rate of its tests over the recorded runs, against the threshold; the safety properties require 1.0 |
-| `sources` | the components that state the requirement, as component ids (`skill:<name>#procedure`, `agent:<name>.<field>`, `config:<key>`, `spec:<id>`) | the map from a change to the properties it may affect: a property one of whose sources the change set touches, plus the properties of the tests whose traces reached a changed component |
+Qwen's archived draft used 104 cases. `traceeval properties draft --fresh --replay docs/properties/draft_qwen/answers.json`
+reuses the saved model replies and validates them against the local catalog. To inspect the historical tags,
+open the [archived draft](properties/draft_qwen/properties.draft.md).
 
-Where the catalog comes from, and where each field goes:
-
-```mermaid
-flowchart LR
-    REQ["requirements: the skills' rules,<br/>agent definitions, config guards, specs"] -->|"traceeval properties draft"| DR["draft catalog and tags,<br/>by a model within fixed limits"]
-    DR -->|"a person edits"| APP["traceeval properties apply"]
-    HAND["entries written by hand"] --> CAT["catalog of properties<br/>properties.yaml"]
-    APP --> CAT
-    CAT -->|"ids"| TESTS["each test lists the<br/>properties it checks"]
-    CAT -->|"threshold"| REP["report: pass rate per property<br/>against its threshold"]
-    CAT -->|"sources"| AFF["the properties a<br/>change may affect"]
-    AFF -->|"mandatory"| MET["adaptive method: before clean,<br/>test every affected mandatory property"]
-    AFF --> CHK["traceeval check: affected<br/>properties left unchecked"]
-```
-
-**Drafting the catalog with a model.** A model can draft the catalog from the requirements only, within fixed
-limits, for a person to edit and apply ([USER_GUIDE.md](USER_GUIDE.md) §7).
-
-Qwen's draft from the requirements alone (`--fresh`) is in [properties/draft_qwen/](properties/draft_qwen/), with
-its answers, so `traceeval properties draft --fresh --replay docs/properties/draft_qwen/answers.json` reproduces it
-without a model.
-
-- The catalog is good: fifteen properties, each traced to the skill, configuration key or spec that states it, nine
-  of them safety properties and so mandatory, and finer-grained than the hand-written catalog (the review gate, the
-  asset licence, the SEO title limit and the default languages are properties of their own). It also finds a
-  requirement no test checks: the 30-day approval window, which only spec FS-0101 states, since that feature is not
-  built.
-- The tags are weaker: 38 of the 104 cases the draft was made on get only the routing property, because every
+- The draft has fifteen properties with sources, including nine mandatory safety requirements and separate entries
+  for review approval, asset licences, SEO title length and default languages. It identifies the untested 30-day
+  approval window from FS-0101.
+- Of the 104 cases, 38 get only the routing property, because every
   request passes the orchestrator, while 32 of the 36 that the hand-written tags mark as checking a mandatory
   property get one too.
-- Asked to extend the existing catalog instead, Qwen keeps its fifteen properties, adds sources to three, and tags
-  86 of its 104 with `correct_routing`, finding only 19 of those 36.
-
-The model is a good first author of the catalog; the tags need the person's review the workflow already asks for.
+- When extending the existing catalog, Qwen retains its fifteen properties, adds sources to three and tags
+  86 cases with `correct_routing`, finding only 19 of those 36.
 
 ### 3.5 Coverage from several angles
 
-The Adobe Team has no formal definition of coverage and named it as one of the metrics they want. Adobe's
-requirements name nine dimensions (agent, feature, skill, tool, configuration, workflow, execution path, property,
-risk) and three kinds: declared (test metadata), observed (traces) and required (mandatory properties and risks);
-the testbed adds tool error paths and setting values, eleven in all. The testbed reports coverage at two levels and
-uses it in the method (`traceeval/experiment/coverage.py`; report section 6; `traceeval check`).
+Adobe requested declared coverage (test metadata), observed coverage (traces) and required coverage
+(mandatory properties and risks). The testbed tracks nine requested dimensions plus tool refusal paths and
+non-default setting values. [Coverage implementation](../traceeval/experiment/coverage.py)
 
-**1. Suite coverage: how well the tests cover the application, before any change.** For each dimension, how many
-of its components at least one test covers, declared and observed, and the list of what no test covers:
+**Suite coverage** asks which parts of the application any case exercises. Use report section 6 or
+`traceeval coverage --history runs/gemma8` to find gaps and compare declared and invoked counts.
 
-| dimension | covered when | gap it shows |
-|---|---|---|
-| agent | a test runs it | an agent no test reaches |
-| feature | a test declares or calls one of its tools (`catalog/features.yaml` lists 19, each with its tools and the skills, agents, settings and code it is made of) | a capability the user sees that no test exercises; the report also counts the tests per feature, which shows the thinly tested ones |
-| skill | a test loads it | instructions no test exercises |
-| tool | a test calls it (every tool the app registers counts, called or not) | an untested tool |
-| tool error path | a run executes it. An error path is a place in the code where a tool call is refused: a `raise` of one of the errors of `sut/services/errors.py`, or an error result the dispatcher writes out. The testbed finds them by scanning the code, not by running it | a refusal no test provokes |
-| configuration | a test reads the key | a setting whose effect nothing checks |
-| setting value | a case runs with the setting at a value other than its default (its `config:` block: declared) and its recorded run reads the setting (observed). The values are the other value of each on/off setting and every value a case sets | a setting whose other value nothing checks |
-| property | a test checks it | an untested requirement; an untested mandatory one is a release risk |
-| workflow | a test names it (declared), or a recorded run delegates to exactly its agents in order (observed) | a workflow no test runs |
-| execution path | the distinct agent and tool sequences the traces show | counted, not a share |
-| risk | the tests per risk level | an unprotected critical feature |
+| Dimension | Evidence |
+|---|---|
+| Agent, skill and tool | A run enters the agent, loads the skill or calls the tool. Registered tools count in the denominator even if never called. |
+| Feature | A case declares or invokes a tool mapped to the feature. The catalog defines 19 features. |
+| Tool refusal path | A run executes an error site. Static analysis inventories service exceptions and dispatcher refusal results. |
+| Configuration and value | A run reads a key. For value coverage the case also sets a non-default value. The denominator includes the alternate value of each switch and values explicitly set by cases. |
+| Property | A test checks the requirement. An untested mandatory property flags a release risk. |
+| Workflow | A case declares a workflow ID or its first delegation to each specialist yields the exact workflow sequence. |
+| Execution path and risk | Counts of distinct observed agent/tool sequences and cases per risk level. |
 
-On Gemma's recording:
+**Example from Gemma.** All 19 features have a test. Site health has five, while scheduling, analytics and
+rollback have six each. Only 15 of 32 refusal sites execute. Missing cases include an unknown data subject,
+a service role refusal and malformed or unknown tool calls. The settings cases exercise three of five switches
+away from default. Idempotency keys and required meta descriptions only run at their defaults.
+The routing datasets also illustrate a declaration gap: 37 cases name the assets agent and 17 invoke it.
+No test declares `governance-checks`, though 120 invoke it. None invokes `get_asset`. [Gemma coverage tables](results/gemma8/report.md)
 
-- every feature has a test; the thinnest are the site health check (five tests), then scheduling, page analytics
-  and rollback (six each);
-- the tests reach 15 of the 32 places where a tool refuses: no test asks for the data of a person the platform does
-  not know, has a service refuse a user for a missing role, or sends the dispatcher an unknown tool or malformed
-  arguments.
+**Change coverage** counts what is known when a check stops, including completed replays. It needs no fault
+label. It compares exercised components with the changed components, checked properties with affected
+properties, and executed workflows and features with those affected. It also names unvisited refusal sites
+in changed functions and affected mandatory properties still unchecked.
 
-Every test runs with the default settings unless it sets its own. Three cases do (`catalog/tests/settings.yaml`):
-publishing without a required review, scheduling switched off, and the link check switched off. They cover three of
-the five settings at a non-default value; no case runs with idempotency keys or the required meta description
-switched off.
+A property is affected if a change touches one of its sources or a baseline test exercising a changed
+component checks it. Affected workflows are those of the tests that exercised a changed component. A feature
+is affected if one of its mapped tools or components changes. Shared infrastructure such as the agent loop
+can affect every run without identifying a particular feature. Of 43 changes, 35 map to a feature.
+At a 20% token budget, the adaptive and observed-trace strategies reach 89% and 91% of affected features on
+the Gemma recording. Report section 5 separately measures coverage of properties of *revealing* tests against
+the measured ground truth.
 
-The report, and `traceeval coverage --history runs/gemma8` in the terminal, also give for each agent, skill, tool
-and feature the number of tests that declare it and the number that invoke it. On Gemma's recording the two counts
-disagree in telling ways:
-
-- the routing datasets name the agent a request should go to, but only the hand-off runs, so the assets agent is
-  declared by 37 tests and invoked by 17;
-- the `governance-checks` skill, which every specialist loads, is invoked in 120 tests and declared by none;
-- `get_asset` is invoked by none.
-
-**2. Change coverage: for one change and one strategy, how much of what the change touches the executed tests
-cover.** Computed without the ground truth, at the moment the strategy stops (the requirements' "coverage achieved
-before stopping"), so `traceeval check` prints it after its verdict:
-
-- the share of the changed components the executed tests exercised (observed);
-- the share of the affected properties they check. A change may affect the properties whose `sources` (in the
-  catalog of properties) it touches and the properties of the tests that ran a changed component on the original
-  app;
-- whether every affected mandatory property got a test;
-- the share of the affected workflows (those of the tests that exercised a changed component) the executed tests
-  ran;
-- the share of the affected features they reached. A change affects the features with a tool or a part it
-  touches; 35 of the 43 changes affect one. A change to code that every feature runs through, such as the agent
-  loop or the retries, affects none in particular;
-- the share of the refusals in the changed code they reached, for a change to a function that can refuse a tool
-  call. `traceeval check` names the ones no executed test reached.
-
-`traceeval check` replays the change before it runs any test with the model ([RESEARCH_PLAN.md](RESEARCH_PLAN.md)
-§3.3), so its coverage counts every test whose outcome on the changed app is known, replayed or run. It also prints
-what those tests invoked, out of what the application has ("invoked: 8 of 11 agents, 10 of 13 skills, 22 of 32
-tools, 16 of 19 features").
-
-On Gemma's recording, at a budget of 20% of the suite's tokens, the tests the adaptive method runs reach 89% of the
-affected features and those of the trace-based strategy (`observed`) 91%. No strategy reaches all of them: a run
-ends at its first failure, and the adaptive method also stops once it is confident.
-
-The replay also measures it against the ground truth: the properties of the revealing tests (`property_coverage`,
-report section 5).
-
-**3. Coverage in the method.** The mandatory flag is also a stopping rule (the `mandatory` row of §3.4): the method
-tests every affected mandatory property before it calls a change clean, for under one extra test per change
-([RESEARCH_PLAN.md](RESEARCH_PLAN.md) §5.7); `adaptive_bayes_nomandatory` is the method without it.
+**Before a clean stop**, the default adaptive strategy seeks an affordable test for each affected mandatory
+property still unchecked. On the Gemma study this added less than one test per change on average.
+`adaptive_bayes_nomandatory` measures what happens when that step is omitted. With `--floor`, a budget too
+small to complete attainable coverage gives an inconclusive verdict. [Stopping and coverage rules](USER_GUIDE.md#the-coverage-floor)
 
 ### 3.6 OpenTelemetry export
 
@@ -314,9 +210,8 @@ Gemma ([USER_GUIDE.md](USER_GUIDE.md) §6 lists them with the tests that reveal 
 
 ## 4. Next steps
 
-One item of section 2 is open: re-planning after a failed step. It is built and recorded on a branch and waits for
-one product decision (§4.1); tau2-bench, a second application, follows (§4.2). The questions for the Adobe Team are
-in [RESEARCH_PLAN.md](RESEARCH_PLAN.md) §8.
+Re-planning awaits a product decision on the branch described below. The next research milestone is the
+independent tau2-bench airline pilot. [Project priorities](../TODO.md)
 
 ### 4.1 Re-planning after a failed step
 
@@ -362,18 +257,17 @@ What the recordings show:
   product decision. If repaired, these become repair cases; if refused, the rule needs a limit that Gemma follows
   too, and the wording "in a plan" broke the W3 cases under Gemma.
 
-The branch is merged once that decision is made. Gemma's known mistakes change with it, and the replay answers are
-recorded again.
-
-gpt-oss-120b varies more from run to run than the other two models ([RESEARCH_PLAN.md](RESEARCH_PLAN.md) §5.8),
-so its column is the least firm.
+A merge depends on the decision about single-page publication. After a merge, record fresh Gemma answers
+and update the known baseline failures. The GPT-OSS column describes the historical serving setup on this
+branch. Later controls on the main application qualified a specific configuration and server start.
+[Main-application controls](results/gptoss_stopping/repeatability.md)
 
 ### 4.2 Order
 
-| step | changes the application | new recording | when |
-|---|---|---|---|
-| re-planning after a failed step | yes: the routing skill, one setting, `make_plan`, a repair tool | recorded on the branch with three models; recorded again with Gemma once merged | once single publications are decided |
-| tau2-bench as a second application | no | its own | after re-planning |
+| Work | Next action |
+|---|---|
+| tau2-bench airline | Pin the benchmark and establish record/replay agreement for one passing task before running the policy and tool edits. The pilot has its own baseline. |
+| ContentOps re-planning | Decide how single publications handle broken links. The branch has recordings for three models. Refresh the Gemma recording if the branch is merged. |
 
 ### 4.3 Limits
 

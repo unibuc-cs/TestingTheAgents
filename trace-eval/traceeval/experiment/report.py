@@ -1,6 +1,7 @@
-"""Markdown report (+ figures) from the replay results: ground truth, detection vs. cost with intervals over the
-changes, waste on the changes no test reveals, verdicts, APFD, properties, coverage (of the suite and of each
-change) and, for a recording that has been replayed (``replay_first.py``), what replay-first testing gives."""
+"""Build Markdown tables and figures from recorded strategy evaluations.
+
+Report observed regressions, detection and token costs, verdicts, uncertainty across changes, coverage,
+and replay-first results when available. Report generation makes no model calls."""
 
 import json
 from pathlib import Path

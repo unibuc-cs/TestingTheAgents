@@ -1,22 +1,8 @@
-"""Spec and clause data model, the clause catalog, and the clause result type.
+"""Load specification templates, expand clauses and validate their references.
 
-A spec is an OpenSpec capability (``openspec/specs/<capability>/spec.md``, reached from the package through
-the ``traceeval/specs`` link): ``# <id>: <title>``, an optional ``**Owner:** <owner>`` line, the prose intent
-as ``## Purpose``, and requirements whose every ``#### Scenario:`` carries one clause in a fenced block. A
-clause is normally written against the catalog (``catalog.yaml``)::
-
-    ```yaml clause
-    use: setting_in_range
-    with: {key: publishing.review_max_age_days, min: 1, max: 365, value: 30}
-    require: L4            # optional; the template has a default
-    ```
-
-Only the heading, the purpose and the fenced clauses are read; the owner and the WHEN/THEN prose are for people.
-``load_spec`` expands a clause into the fields the checker of that kind understands, generates its id
-(``<template>:<first slot value>``) and its one-line text (the template's gloss). A clause may also be
-written in expanded form (``kind: ...`` plus the checker fields), which is what the catalog produces.
-``validate_spec`` checks slot values against the product model before anything runs.
-"""
+Each OpenSpec scenario carries a fenced clause. A clause normally names a catalog template through use and supplies
+its slots through with. Expanded kind-based clauses are also accepted. load_spec assigns clause ids and readable
+text; validate_spec checks names and slot values against the product model. ClauseResult holds checker evidence."""
 
 import ast
 import json

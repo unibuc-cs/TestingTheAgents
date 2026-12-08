@@ -1,10 +1,9 @@
-"""Edits that reach the model through its prompt but not through anything a trace records as used. For each, on a
-temporary copy of the app: the change set, how many tests the traced dependencies link to it, and how many tests
-make a request the original app never made when replayed against the recording's cassette
-(``traceeval/experiment/replay_first.py``; run ``traceeval replay-first`` on the recording first).
+"""Compare dependency-based selection with request divergence for prompt-affecting edits.
 
-    python scripts/analysis/prompt_only_edits.py [recording]       # default runs/gemma8
-"""
+Apply each edit to a temporary baseline copy, extract its change set and replay its tests.
+The existing recording and its source snapshot remain unchanged.
+
+    python scripts/analysis/prompt_only_edits.py [recording]   # default runs/gemma8"""
 
 import shutil
 import tempfile

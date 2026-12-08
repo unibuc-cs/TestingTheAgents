@@ -1,8 +1,12 @@
-%%{init: {"theme": "neutral", "flowchart": {"wrappingWidth": 340, "nodeSpacing": 30, "rankSpacing": 60, "curve": "basis"}, "themeVariables": {"fontSize": "15px"}}}%%
-flowchart LR
-    B["baseline<br/>runs + coverage"] --> PM["product model<br/>static + dynamic facts"]
-    PM --> BR["agent brief<br/>what to read,<br/>what will run"]
-    PM --> EV
-    SP["spec<br/>FS-*.yaml"] --> EV
-    PR["PR<br/>file edits + expected verdict"] --> EV
-    EV["evaluate_pr<br/>copy, edit, change set, load;<br/>run checkers; run selected regression"] --> REC["evidence record<br/>verdict, clause status + rung,<br/>assurance profile, cost"] --> REP["report.md<br/>+ figure"]
+%%{init: {"theme":"neutral","flowchart":{"nodeSpacing":24,"rankSpacing":36},"themeVariables":{"fontSize":"16px"}}}%%
+flowchart TD
+    B["Baseline code and traces"] --> G["Build the agent brief"]
+    S["Reviewed OpenSpec file<br/>fs-…/spec.md"] --> G
+    S --> K["Run the clause checkers"]
+    P["Apply PR edits to a copy of ContentOps"] --> K
+    B --> K
+    P --> R["Run affected regression cases"]
+    B --> R
+    K --> V["Determine the verdict"]
+    R --> V
+    V --> E["Write clause evidence and the report"]

@@ -1,12 +1,8 @@
-"""example clause -> one concrete scenario executed against the variant (L1).
+"""Run one catalog or inline scenario specified by an example clause.
 
-case: PUB-01                       a catalog case, or an inline case (agent, request, context, ...)
-context / fixture_patch            overrides merged into the case (values may be "=expr")
-expect                             replaces the case's expectations (catalog format: state,
-                                   tools_required, tools_forbidden, audit, response_contains, ...);
-                                   tool errors are allowed unless it lists tool_errors (crashes never are)
-fault_profile                      e.g. ack_timeout_once:publish_page
-"""
+Context and fixture patches override the case's inputs; expect replaces its checks.
+An expect override allows tool refusals unless tool_errors says otherwise; crashes always fail.
+The clause can also select an injected fault profile. See spec/catalog.yaml for examples."""
 
 import time
 from dataclasses import replace

@@ -1,16 +1,11 @@
-"""A recording as the strategies and the evaluator read it: the runs on the original app (with the code each
-exercised, its cost and its outcome) and the runs on each changed copy (the ground truth). Everything a strategy
-may use about the change under evaluation comes from the runs on the original app; the runs on the changed copies
-are read by the evaluator's oracle, by the metrics, and by the strategies that learn from the *other* changes
-(``ctx.train_variants``).
+"""Load recorded outcomes, costs and dependencies for selection and offline evaluation.
 
-A recording also holds the empty change (``history/unchanged.jsonl``): the original app run the way the changed
-copies are, several cases at a time and without coverage. It is no change to evaluate; it says what the way of
-running alone does to the outcomes, and a test that fails there reveals nothing.
+The baseline describes the original application. The unchanged control reruns that application under
+the settings used for changed copies. Variant runs establish each change's observed outcomes;
+strategies may learn from other variants, never the change under evaluation or overlapping batch members.
 
-On a changed copy a recording has either runs of every test, or runs of the tests the change reaches only
-(``runner.record_mutants(reached_only=True)``). A test the change does not reach replays to the end on the copy,
-and its one record there is that replayed run, marked ``stand_in``: no model was asked."""
+With reached-only recording, unreached tests have one replayed record marked stand_in. No model was called
+for that record. Infrastructure-invalid runs are excluded from valid outcomes."""
 
 import json
 import statistics

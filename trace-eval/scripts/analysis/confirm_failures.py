@@ -1,20 +1,9 @@
-"""A failure confirmed by running the test again, before it ends a run (``TODO.md`` section 5).
+"""Compare first-failure stopping with two-run confirmation and a majority of three recorded runs.
 
-A run ends at the first failure of a test that passes on the original app. Decoding is greedy but not bit-exact,
-so on a changed copy a few tests have runs that disagree, and one failing run of such a test is not its majority:
-the run then ends with a regression verdict on a test that does not reveal the change. This script replays the
-strategies replay-first, with no budget, under three rules for a failure:
+Sample repetitions without replacement and charge their recorded token costs. A failure that is not
+confirmed is passed to the strategy as a passing test. This is offline evaluation, not a live rerun.
 
-- ``one run``: the first failing run ends the run (the rule of ``selection/base.py``);
-- ``a second run``: the test is run once more, and only a second failure ends the run;
-- ``majority of three``: after a first failure the test is run again, and a third time when the second run
-  passes; two failures of three end the run.
-
-The repetitions are other recorded runs of the same (change, test) pair, drawn without replacement, and each is
-paid for. Nothing else changes: a strategy sees a test whose failure did not repeat as a test that passed.
-
-    python scripts/analysis/confirm_failures.py [recording ...]     # default runs/gemma8
-"""
+    python scripts/analysis/confirm_failures.py [recording ...]   # default runs/gemma8"""
 
 import random
 import sys

@@ -1,20 +1,8 @@
-"""Draft a spec from a prose change request with an LLM, constrained by the catalog and the product model.
+"""Draft a specification from a change request, catalog templates and the product model.
 
-    traceeval sdd draft --request request.md --id FS-0106 [--out openspec/specs/fs-0106/spec.draft.md]
-                        [--replay response.json] [--save-response response.json]
-
-The model receives three things: the clause catalog (templates, slots, glosses), a slice of the product
-model (tools and the services behind them, configuration keys, skills and the tools they call, the
-code paths that change a page status, the catalog cases), and the request. It must answer with JSON
-``{title, intent, clauses: [{use, with, require?}]}`` - template names and slot values only, so it
-cannot write free text into the spec. The answer is expanded through the catalog, validated against the
-product model, and written as a draft OpenSpec file, each clause with its plain-language reading, for the
-owner to review, edit and confirm (rename ``spec.draft.md`` to ``spec.md``).
-
-``--replay`` uses a saved model answer instead of calling the endpoint (for demos without a model);
-``--save-response`` saves the live answer for that purpose. The endpoint is the LLM backend's: Qwen on the
-GPU server by default, or TRACEEVAL_LLM_BASE_URL, TRACEEVAL_LLM_API_KEY, TRACEEVAL_LLM_MODEL.
-"""
+The model selects template names and supplies slot values. Expand and validate its JSON response,
+then write spec.draft.md with the clauses and their readable text for review. Publishing the draft is a separate step.
+The command can save live responses or replay a saved response; see traceeval sdd draft --help."""
 
 import json
 import re

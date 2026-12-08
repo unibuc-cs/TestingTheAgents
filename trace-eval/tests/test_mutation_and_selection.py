@@ -557,6 +557,10 @@ def test_small_end_to_end_experiment(tmp_path, capsys):
     twice = check("skill_publish_drop_link_validation", work, 0.3, "replay", confirm=True)
     assert (twice.stop_reason, twice.executed) == ("regression", log.executed) and twice.cost > log.cost
     assert capsys.readouterr().out.count("(again)") == 1
+    # by default no early clean stop: the benign change's verdict waits for every test it reaches
+    plain = check("benign_skill_prose_reflow", work, 1.0, "replay")
+    assert plain.stop_reason == "exhausted" and set(plain.executed) == set(reached)
+    assert "no early clean stop" in capsys.readouterr().out
     # with a target miss rate the clean threshold is set on the recording's other changes. One other change is
     # too few to set any: the check says so and runs every test the benign change reaches
     sure = check("benign_skill_prose_reflow", work, 1.0, "replay", miss_rate=0.2)

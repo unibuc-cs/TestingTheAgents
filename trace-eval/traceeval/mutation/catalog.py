@@ -1,21 +1,11 @@
-"""The 43 controlled changes ("mutations"), written as data, and the batches that bundle several of them.
+"""Hand-written application edits and batches of edits used in the experiments.
 
-A mutation is a controlled change to the system under test, applied as a real file edit. The
-experiment never shows the strategies the mutation label - only the diff. ``regression`` says whether
-we *expect* at least one test to reveal it; the report checks that expectation (sanity line).
+Mutation entries contain an id, category, description, expected regression label and patch operations.
+Labels express expectations; recorded test outcomes determine whether a change actually regresses.
+Strategies receive the change set and permitted history, never these labels.
 
-Each entry: id, category, description, regression?, edits. An edit is one of
-    ("replace",      file, old, new)             exact text replacement (old must occur exactly once)
-    ("delete_line",  file, text_in_line)         delete the single line containing the text
-    ("delete_block", file, start_text, end_text) delete from the start line up to (not incl.) the end line
-    ("append",       file, text)                 append text to the file
-    ("custom",       function)                   call function(sut_dir), for an edit no anchor can express
-Anchors are literal text: if a SUT source is reformatted, re-anchor here (the operators raise).
-
-A batch (``BATCHES``) applies several of the 43 to one copy, as a nightly run or a pull request bundles changes;
-its members edit disjoint files, so their edits compose, and it is a regression when any member is one. The
-experiment records the 43 by default; a batch is recorded on request (``traceeval mutants --only <batch>``).
-"""
+Patch operators assert their literal anchors. Batches combine members that edit disjoint files;
+their expected label is inherited from the members, while interactions are measured by running the batch."""
 
 from dataclasses import dataclass, field
 from pathlib import Path

@@ -1,15 +1,8 @@
-"""Trace recording.
+"""Collect application events and derive the dependencies used by test selection.
 
-The SUT emits flat events (``tracer.event(kind, **attrs)``); the recorder turns them into a
-normalised trace document with the dependency information the strategies use:
-
-    agents, skills (name and version), tools (every call with its arguments and status), the tools each
-    agent was offered, config keys read, agent-definition fields consulted for routing, delegations, token
-    usage, steps, final message, termination reason
-
-The SUT code each test executed is not part of the trace: ``codecov`` measures it and the runner adds it
-to the run's record. ``otel`` exports a trace as OpenTelemetry spans.
-"""
+Record agent and skill use, offered and called tools, configuration reads, delegation and token usage.
+Code coverage is collected separately by codecov.py and attached by the recording layer.
+otel.py converts the stored events into OpenTelemetry spans."""
 
 import time
 from dataclasses import dataclass, field

@@ -228,7 +228,6 @@ def cmd_check(args):
         args.check_evidence,
         args.serving_id,
         args.strategy,
-        args.no_early_stop,
     )
 
 
@@ -401,28 +400,23 @@ def main(argv=None):
         action="store_true",
         help="run a test that fails again, and a third time if it then passes: two failures of three count",
     )
-    stopping = ck.add_mutually_exclusive_group()
-    stopping.add_argument(
+    ck.add_argument(
         "--miss-rate",
         type=float,
-        help="set the clean verdict's threshold on the history's changes, for this miss rate at most (e.g. 0.1)",
+        help="allow an early clean verdict, at a threshold set on the history's changes for this miss rate at most "
+        "(e.g. 0.1); by default every reached test runs unless a failure or the budget ends the check",
     )
     ck.add_argument(
         "--floor",
         action="store_true",
-        help="no clean verdict before the cheapest reached tests that cover every changed component and affected "
-        "mandatory property have run",
+        help="with --miss-rate: no early clean verdict before the cheapest reached tests that cover every changed "
+        "component and affected mandatory property have run",
     )
     ck.add_argument(
         "--strategy",
         choices=["adaptive_bayes", "adaptive_factorized"],
         default="adaptive_bayes",
         help="adaptive_bayes keeps the exact eight-component reference; adaptive_factorized retains all components",
-    )
-    stopping.add_argument(
-        "--no-early-stop",
-        action="store_true",
-        help="run reached tests until a failure, exhaustion or budget; use when no compatible calibration exists",
     )
     ck.set_defaults(fn=cmd_check)
     ck.add_argument("--isolate", action="store_true", help="diagnose the first failed test of a catalog batch")

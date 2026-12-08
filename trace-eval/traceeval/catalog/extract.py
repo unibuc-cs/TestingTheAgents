@@ -1,21 +1,9 @@
-"""Draft the catalog of properties with a model, from the application's requirements (docs/AEM_ALIGNMENT.md).
+"""Draft a property catalog and test tags from application requirements using a model.
 
-``traceeval properties draft`` asks a model (the llm backend: Qwen by default) twice:
-
-1. **The catalog.** The model reads only the requirements: the skills' rules (prose and procedure), the agents'
-   definitions, the configuration (guards such as ``requires_approval``) and the specs. It proposes at most
-   ``max_properties`` properties, each in one of the fixed ``CATEGORIES``, checked in one of the fixed
-   ``CHECKED_BY`` ways, with the components it comes from as sources. Tests play no part here.
-2. **The tags.** For each test (and each dataset), from its request and expectations, at most ``per_test`` ids of
-   that catalog: the properties the test actually checks.
-
-The code enforces the limits and the fixed lists, whatever the model answers. Thresholds and the mandatory flag
-are policy, not extracted: a new property gets the defaults of its category, and an entry already in
-``properties.yaml`` keeps its wording, thresholds and flag. The result is a draft (``properties.draft.yaml`` and a
-report, ``properties.draft.md``) that a person edits; ``traceeval properties apply`` then writes
-``properties.yaml`` and the tags in the test files. The model's answers can be saved and replayed, so a draft is
-reproducible without a model.
-"""
+The first request proposes properties from requirements, without reading tests. The second assigns
+property ids to tests from their requests and expectations. Validate categories and limits, preserve
+existing property policy, and write a draft for review. The apply command publishes the reviewed files.
+Saved model responses allow the drafting step to be replayed."""
 
 import json
 import re

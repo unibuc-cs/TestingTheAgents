@@ -1,16 +1,11 @@
-"""The batch-size sweep: twenty batches of catalog changes drawn at random, recorded, replayed and checked live.
+"""Build and evaluate a seeded sample of batches whose members edit disjoint files.
 
-The batches are drawn with ``random.Random(0)`` from the changes whose edits name their file (the change with a
-custom edit and the two comment-only changes are left out): three of each size from 2 to 7 and two of 8, the
-members of a batch editing pairwise disjoint files so that their edits compose, four of the batches of a size the
-harmless changes can fill drawn from those only. They are not in the catalog, so the experiment never records
-them by itself.
+Create twenty batches of sizes two through eight, including benign-only controls. Register them for
+this process; record adds results to an existing history, and check runs one batch through the live checker.
 
-    python scripts/batch_sweep.py list                                  # the batches and their members
-    python scripts/batch_sweep.py record runs/gemma8_batches [reps] [workers]   # into a copy of runs/gemma8
-    traceeval replay-first --workdir runs/gemma8_batches && traceeval evaluate --workdir runs/gemma8_batches
-    python scripts/batch_sweep.py check runs/gemma8_batches batch_sweep_2_1 [budget]   # live, like traceeval check
-"""
+    python scripts/batch_sweep.py list
+    python scripts/batch_sweep.py record runs/gemma8_batches [reps] [workers]
+    python scripts/batch_sweep.py check runs/gemma8_batches batch_sweep_2_1 [budget]"""
 
 from __future__ import annotations
 
@@ -75,10 +70,10 @@ SWEEP = draw_sweep()
 
 
 def record(workdir: Path, reps: int, workers: int) -> None:
-    """Record every batch into a copy of a recording, as `traceeval mutants` records the catalog's changes: the
-    whole suite on each batch's copy of the app, ``reps`` times, ``workers`` tests at a time, each answer compared
-    with the recording's cassette. A batch recorded already is left out, so a stopped recording can be taken up
-    again."""
+    """Add batch results to workdir using the existing baseline and cassette.
+
+    Run the suite ``reps`` times per batch with up to ``workers`` concurrent tests.
+    Completed batches are skipped when resuming."""
     from traceeval.experiment.runner import record_mutants
 
     BATCHES.extend(SWEEP)  # so that the recorder finds the batches by id, as it finds the catalog's

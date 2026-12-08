@@ -1,40 +1,12 @@
-"""Generated changes: every edit of a few kinds that the app's own files allow, made mechanically.
+"""Enumerate application edits from fixed mutation operators, without assigning regression labels.
 
-The 43 changes of ``catalog.py`` were written by hand, each to make a point, and each carries a label. The changes
-here are enumerated from the app as it is, one per place an edit applies to, and nobody decides beforehand whether
-one is a regression: the recording does (some test reveals it, or none).
+Operators edit skill steps and prose, agent definitions, configuration, tool code and schemas,
+conditions and fixtures. Comment insertion and prose rewrapping provide intended benign controls.
+The recording, rather than the generator, establishes which edits the tests reveal.
 
-    kind       the edit                                                        files
-    stepdel    a step of a skill's procedure deleted                           skills/*/SKILL.md
-    stepswap   two adjacent steps of a procedure swapped
-    whennot    the condition of a step negated
-    guarddel   the guard of a step deleted (require, on_fail, fail_message)
-    ruledel    a bullet deleted from a skill's prose (its rules)
-    rewrap     two lines of a skill's prose joined: the same words             (meant to break nothing)
-    tooldrop   a tool removed from an agent                                    agents/*.yaml
-    setting    a setting at another value: a switch flipped, a number at 0,    config/runtime.yaml
-               one less and one more, a list without one item, a tool
-               switched off, another default agent
-    argswap    two arguments of the same type swapped in a call                tools/*.py
-    tooldesc   a tool's description cut to its first three words
-    condnot    the condition of an ``if`` negated                              services, tools, harness
-    comment    a comment added at the top of a module                          (meant to break nothing)
-    fixture    a value of the starting data replaced by another value the      fixtures/base.json
-               same key has elsewhere in the data
-    promptdel  a sentence of an agent's system prompt deleted                  agents/*.yaml
-    agentdesc  an agent's description cut to its first three words
-    paramdesc  the description of a tool's parameter emptied                   tools/*.py
-
-The last three, with ``tooldesc``, ``ruledel`` and ``rewrap``, are edits to text the model reads. Such an edit
-reaches every test whose requests carry the text, and seldom breaks one. A clean verdict on it is therefore the
-most expensive kind (``experiment/stopping.py``), and these three kinds are there so that a stop threshold has
-enough regressions of this kind to be set on.
-
-An id reads ``g_<kind>_<where>_<n>``. Every edit names the line it starts at and the text it expects there
-(``operators.replace_lines``), so a change generated from one version of the app cannot be applied to another:
-the operator raises. ``generate`` lists them all, ``sample`` draws a fixed number per kind, and ``split`` halves
-them into the changes a strategy may learn from and those it is evaluated on.
-"""
+Ids have the form g_<kind>_<where>_<n>. Edits store source-line anchors and expected text, so they apply
+only to the source version used to generate them. generate enumerates edits; sample selects a seeded
+subset per kind; split separates training and evaluation ids. See docs/EXPERIMENT.md for the operator list."""
 
 import ast
 import hashlib

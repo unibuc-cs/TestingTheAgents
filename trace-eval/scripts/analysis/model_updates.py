@@ -1,9 +1,8 @@
-"""A model update as a change without a diff: which tests pass under one model and fail under another, from the
-baselines of recordings of the same app and suite. Each ordered pair of models is a ready-made change with a ground
-truth, the setting the methods that do not read the diff were built for. Only the baseline files are read.
+"""Compare baseline pass/fail outcomes across models on the same application and test suite.
 
-    python scripts/analysis/model_updates.py [recording ...]       # default runs/gemma7 runs/qwen7 runs/gptoss7
-"""
+Treat each ordered model pair as a change without a source diff. Read baseline records only.
+
+    python scripts/analysis/model_updates.py [recording ...]   # defaults: gemma7, qwen7, gptoss7"""
 
 import json
 import sys

@@ -1,4 +1,4 @@
-"""Deterministic scoring of one run against its case's expectations."""
+"""Check test expectations, optionally judge answers with a model, and classify outcomes."""
 
 from .scorers import Verdict, score_case
 

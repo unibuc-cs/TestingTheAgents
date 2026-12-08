@@ -1,11 +1,8 @@
-"""Apply specs to pull requests.
+"""Evaluate specs on changed applications and assemble the demonstration's evidence.
 
-record_baseline  run the catalog once on the unmodified SUT with coverage -> product model (dynamic part)
-agent_brief      the "locate" step: what to read and which checks will run, with resource numbers
-evaluate_pr      materialise the PR, run every clause checker, run the change-selected regression
-                 tests, write the evidence record
-run_demo         all of the above for every spec and PR -> <workdir>/evidence/*.json + report
-"""
+record_baseline builds execution evidence for the product model. agent_brief identifies relevant
+source and checks. evaluate_pr runs clause checks and selected regression tests; run_demo repeats
+that workflow for the configured specs and example pull requests."""
 
 import json
 import re

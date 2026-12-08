@@ -1,6 +1,6 @@
 # User guide
 
-Read the README first. This guide adds what you need to work inside the repository.
+Use this guide to inspect a recording, interpret a verdict or extend the testbed. For a first run, start with the [project README](../README.md).
 
 ## 1. Where a run lives
 
@@ -27,67 +27,40 @@ its own immutable source snapshot (§9).
 
 ## 2. Vocabulary
 
-Paths are relative to `traceeval/`.
+Paths in this section are relative to `traceeval/`.
 
-- **Case / test**: one entry of the catalog, a scenario test in `catalog/tests/*.yaml` or a dataset item in
-  `catalog/datasets/*.yaml` (ids such as `DS-ROUTING/r01`).
-- **Property**: a behavioural requirement a test checks (`task_completion`, `safety_authorization`, ...), defined
-  in the catalog of properties, `catalog/properties.yaml`, with its category, how the tests check it, whether it is
-  mandatory and its threshold. A test lists the ids of the properties it checks.
-- **Workflow**: a request that needs several specialists, run by a plan ([CONTENTOPS.md](CONTENTOPS.md)). A test
-  that runs one end to end names it (`workflow: W1`), an id from `catalog/workflows.yaml`: W1 campaign launch, W2
-  site optimization, W3 legal takedown, W4 localized price update, W5 broken release rollback, W6 privacy request.
-- **Declared dependencies**: the `declared:` block a test author writes, incomplete on purpose.
-- **Observed dependencies**: the components the trace shows the run touched (`agent:x`, `skill:x`, `tool:x`,
-  `config:key`, `code:file::function`, `line:file:n`), and what the model was sent without the run acting on it:
-  `tool:x#schema` for every tool an agent was offered, called or not, and `fixture:x`, the starting data.
-- **Change set**: the diff turned into components with the same identifiers (`mutation/changeset.py`). Comments,
-  docstrings, blank lines and formatting add no component and no diff line. What the model is sent counts as it
-  is sent:
-  - a skill's front matter and prose are compared as text, its procedure as the steps the model is shown;
-  - a tool's description or parameters give `tool:x#schema`, beside `tool:x` for its code;
-  - an agent added or taken away gives `agent:<orchestrator>.specialists`, since the orchestrator lists them all.
-- **Revealing test**: a test that passes on the baseline (the original app) and fails on the changed copy, by
-  majority over $K$ repetitions (`--reps`), and that still passes under the empty change.
-- **Empty change** (`history/unchanged.jsonl`): the original app run the way the changed copies are, several
-  cases at a time and without coverage. It is not evaluated as a change. It shows what the way of running does
-  alone: the tests that end otherwise than in the baseline, and the requests the model answers otherwise.
-- **Missing pair**: a (change, test) pair with no valid run. No strategy is given the test on that change, it
-  reveals nothing, and the report counts the pairs.
-- **Manifest** (`history/manifest.json`, `experiment/manifest.py`): the model and its server, the commit, digests
-  of the app and of the catalog, and how each part was run.
-- **Budget**: tokens, as a fraction of the full-suite cost.
-- **Cassette**: the answers a model gave, each stored under the exact request that got it (`llm/cache.py`). A
-  recording keeps the answers of its original app in `history/cassette.jsonl`; the test suite replays
-  `tests/cassettes/gemma.jsonl`. Only the model's answers are kept: in a replay the tools, the services and the
-  checks run as the copy has them, and a request is matched whole, tool results included. The two conditions under
-  which a replayed outcome is the live one are in [RESEARCH_PLAN.md](RESEARCH_PLAN.md) §3.3.
-- **Replay-first** (`experiment/replay_first.py`; pictured in [RESEARCH_PLAN.md](RESEARCH_PLAN.md) §3.3): every
-  test is run on the changed copy with the model's calls answered from the recording's cassette. That takes
-  seconds and no tokens, and each test ends in one of two ways:
-  - it **replays to the end**: every request it made is one the original app made, so its outcome on the changed
-    copy is known;
-  - it **diverges**: it makes a request the original app never made. The change reaches the model there, at the
-    test's *divergence point*, and the test needs the model from there on.
+| Term | Meaning in this repository |
+|---|---|
+| Case or test | A scenario from `catalog/tests/` or a dataset item from `catalog/datasets/`, such as `DS-ROUTING/r01`. |
+| Property | A requirement in `catalog/properties.yaml`. Tests list the property IDs they check. The catalog records each property's category, oracle, mandatory flag and threshold. |
+| Workflow | A request that delegates work to multiple specialists. Each end-to-end case names its workflow from `catalog/workflows.yaml`. [Six workflow examples](AEM_ALIGNMENT.md#33-multi-agent-workflows) |
+| Declared dependencies | Components named by the author in the case's `declared:` block. These lists are deliberately incomplete. |
+| Observed dependencies | Components the trace shows the run touched (`agent:x`, `skill:x`, `tool:x`, `config:key`, `code:file::function`, `line:file:n`), request inputs such as offered tool schemas (`tool:x#schema`), and fixture data (`fixture:x`). |
+| Change set | The diff expressed in component IDs. Skill prose and front matter are compared as text, procedures as the steps presented to the model. Tool schema and implementation have separate IDs. Adding or removing an agent changes the orchestrator's specialist list. Code comments, docstrings, blank lines and formatting alone produce no changed component. |
+| Empty change | The original app run under the changed-copy recording schedule. Compare `history/unchanged.jsonl` with baseline repetitions to measure answer and outcome drift from scheduling alone. |
+| Revealing test | A baseline-passing test whose changed-copy majority fails and whose empty-change control passes when available. |
+| Missing pair | A change and test with zero valid observations. The evaluator excludes it from selection for that change and reports the gap. |
+| Manifest | `history/manifest.json` identifies the recording's app and catalog digests, commit, model, server and run settings. |
+| Budget | A token allowance expressed as a fraction of the full suite's baseline cost. |
 
-  A strategy then orders the diverged tests only. A test that passes on the original app and replays to a failure
-  is a regression found for no tokens, and a diverged test costs its tokens after the divergence point. It costs
-  less when the requests it still shares with the original app after that point are answered from the cassette
-  too, as `traceeval check` does; a recording counts those tokens, and the report gives both.
-- **The two rules of a run** (`selection/base.py`): every strategy is run the same way, so that they compare like
-  for like.
-  - A test the model already fails on the original app is not run (`ctx.runnable`): it fails on the changed copy
-    too, whatever the change.
-  - A run ends at its first failure: a test that passed on the original app now fails.
-- **Stop reason**: how a run ended.
-  - `regression`: a test failed.
-  - `exhausted`: every test of the strategy's order ran and passed. Replay-first, the order holds the diverged
-    tests only, so for a strategy that orders the whole suite this means: every test the change reaches passed.
-  - `budget`: the budget kept a test out.
-  - `adaptive_bayes` only: `clean` (it is confident nothing broke), `uninformative` (no remaining test could change
-    the verdict), `no_components` (an empty change set, for example after a comment-only edit).
-- **Verdict**: what a stop reason says about the change. `regression`; clean for `clean`, `no_components` and
-  `exhausted`; none for `budget` and `uninformative`.
+**Cassettes and replay.** A cassette stores model answers keyed by the complete request, including tool results.
+The app executes its current tools, services and checks. A recording uses `history/cassette.jsonl` and the unit
+tests use `tests/cassettes/gemma.jsonl`. In a replay-first check, a test with an answer for every request runs to
+completion without live tokens. If that test used to pass and now fails, the replay has found a regression.
+A new request marks the **divergence point**. The selector orders the eligible tests that reached one. A live
+check can still reuse matching requests later in the run. See §4 for the three ways the report counts cost.
+
+**Eligibility and stopping.** A test that already fails on the original app cannot establish a new failure.
+Strategies skip it and stop at the first failure of an eligible test. Live checks can repeat a failure for
+confirmation. Interpret the recorded reason before treating a run as clean.
+
+| Stop reason | Interpretation |
+|---|---|
+| `regression` | An eligible test failed. |
+| `exhausted` | Every test in the strategy's eligible order ran and passed. For a complete replay-first order, all eligible reached tests passed. |
+| `clean` | The adaptive model's probability that something broke fell below its early clean threshold: the constant 0.05 in offline comparisons, a fitted one in a check with `--miss-rate`. A check without it never stops `clean`. See §5. |
+| `no_components` | The adaptive strategy had no hypothesis components. In a live check, diverged tests with an empty change set run cheapest first. |
+| `budget` or `uninformative` | Inconclusive. The allowance prevented further execution or remaining tests provided no information for the strategy. |
 
 ## 3. Where to look in the code (in this order)
 
@@ -112,125 +85,60 @@ Paths are relative to `traceeval/`.
 | the threshold of a clean verdict, for a miss rate | `experiment/stopping.py` (§5, "When the method says clean") |
 | a run as OpenTelemetry spans | `tracing/otel.py` (`traceeval run --otel`; [AEM_ALIGNMENT.md](AEM_ALIGNMENT.md) §3.6) |
 
-Everything else is plumbing (loaders, tracing, report).
-
 ## 4. How to read the report
 
-- **Under the header**: how the recording was made (model, commit, repetitions, tests at a time), what the empty
-  change shows (the tests that end otherwise than in the baseline, the requests answered otherwise), and the
-  (change, test) pairs with no valid run, if any.
-- **Section 1**: each change with its number of revealing tests, and a sanity line. VIOLATED means a regression
-  with no revealing test, one the model cannot see (§6), or a benign change with one, which would mean the testbed
-  is broken. A generated change has no label and no part in the sanity line.
-- **Section 2**, detection within a budget. Every strategy runs under the two rules of §2, so the tables compare
-  like for like:
-  - `detected`: the share of the revealed regressions on which a revealing test ran and failed, by nominal budget;
-  - the tokens actually spent, as a mean over all changes. Compare strategies on this table, not on the nominal
-    budget: a run ends at its first failure, a selecting strategy runs out of tests, and the adaptive one stops
-    when it is confident. The figure plots the first table against this one: up and to the left is better;
-  - at a 5% and a 20% budget, each strategy's detection with a 95% interval, and its difference to the strategy
-    that detects most. The sample is the changes: the replay seeds only draw which recorded run answers a test,
-    and the choices of the strategies that draw at random. The intervals are therefore bootstrap intervals over
-    the changes (the same resamples for every strategy, so the differences are paired), and a difference whose
-    interval holds 0 is not established;
-  - the tokens and the time spent on the revealed regressions only, the time from each test's mean run time on the
-    original app;
-  - detection over the critical regressions only: the changes with a revealing test that checks a safety property;
-  - the tokens up to the first detection, over the runs that detected.
-- **Section 3**: the tokens spent on the changes no test reveals (the benign ones and the regressions the model
-  cannot see), and the verdicts at a 5% and a 20% budget:
-  - for each strategy, the shares of its runs that end with a regression verdict, with a clean one and with none
-    (§2), on the revealed regressions and on the other changes;
-  - the last column is the share of its clean verdicts given on a revealed regression: what a clean verdict from
-    that strategy is worth;
-  - "found" counts every run that ended at a failure, so it can exceed `detected`, which asks for a failure of a
-    revealing test: a run can end on the one failing run of a test that passes in most of its runs.
-- **Section 4**: selection recall (the share of the revealing tests inside the selected subset) and the quality of
-  the complete order, by APFD and $\mathrm{APFD}_c$ (`experiment/metrics.py`; the papers are in
-  [REFERENCES.md](REFERENCES.md)). Both score the tests that pass on the original app, run in that order with no
-  stopping. A change counts as one fault, found by the first of its revealing tests: a run ends there, so the
-  position of the later ones does not matter.
-  - APFD (Rothermel et al. 2001), with one fault: with $n$ tests and $TF$ the position of the first revealing
-    test, $\mathrm{APFD} = 1 - TF/n + 1/(2n)$. Near 1 when the first test of the order reveals the change, near 0
-    when the last one does. A random order scores about $1 - 1/(k + 1)$ on a change with $k$ revealing tests: 0.5
-    with one, 0.98 with 49.
-  - $\mathrm{APFD}_c$ (Elbaum, Malishevsky and Rothermel 2001) replaces positions by cost:
-    $\mathrm{APFD}_c = (C - C_{TF} - c_{TF}/2)/C$, with $C$ the cost of the whole order, $C_{TF}$ the cost spent
-    before the first revealing test and $c_{TF}$ that test's own cost. The paper also weighs faults by severity,
-    which cancels out with one fault.
-  - $\mathrm{APFD}_c$ is the one to read: tokens per test vary by a factor of ten or more on this suite, and an
-    order can score well on APFD and poorly on $\mathrm{APFD}_c$ by putting the expensive tests first.
-  - What to expect: `random` near 0.77 on both (the mean over the seeds), `full` (catalog order) near 0.75, an
-    order that uses the change 0.88 or more on $\mathrm{APFD}_c$. The adaptive method's order is the one its model
-    would pick if every test passed, then the rest in cost-aware order.
-  - Selected cost: a strategy that orders the whole suite selects 0.90 of its tokens, since the tests the model
-    already fails hold the rest.
-- **Section 5**: each property's pass rate on the original app against its threshold, and per strategy the share of
-  the properties a change breaks that its tests exercised.
-- **Section 6**: coverage, of the suite and of each change ([AEM_ALIGNMENT.md](AEM_ALIGNMENT.md) §3.5 defines the
-  dimensions and "affected"; `traceeval check` prints the same for the change it checks):
-  - the suite, per dimension (agent, feature, skill, tool, tool error path, configuration, setting value,
-    property, workflow, execution path, risk): what the tests declare, what the traces show, what nothing covers;
-  - per agent, skill, tool and feature: the tests that declare it and the tests that invoke it
-    (`traceeval coverage --history runs/gemma8` prints this part);
-  - each change, without the ground truth: the changed components the executed tests exercised, the affected
-    properties they checked, the affected workflows they ran, the affected features they reached, and how often a
-    run that found no regression tested every affected mandatory property.
-- **Section 7**, replay-first, for a recording that has been replayed (`traceeval replay-first`; section 1 then
-  also gives each change's diverged tests and replayed failures):
-  - what the replay settles alone, by kind of change: the changes on which no test diverges, those on which a
-    replayed test fails, and what the diverged tests cost, run whole and from their divergence point on;
-  - the replay against the recorded ground truth: the replayed outcomes that differ from the recorded majority,
-    and where the revealing tests end up. A revealing test that replays to a pass is one the replay misses;
-  - the replay against the recorded runs, one by one: how many end like the replay, and how many are the very
-    conversation the replay follows, for the original app, for the empty change and for the changed copies;
-  - the condition replay-first rests on, a model call being a function of its request, request by request:
-    of the requests that were sent more than once, how many got another answer, in the baseline's own
-    repetitions, under the empty change and on the changed copies;
-  - the strategies run replay-first, in the tables of sections 2 and 3: compare a strategy's row there with its
-    row here. Two orders appear only here: `cheapest`, by cost, and `late_divergence`, by how late the change
-    reaches the test. The tokens come three ways:
+Start with the model, commit, repetitions and concurrency in the header. Check the empty-change control and
+missing pairs before interpreting results. Use the published [Gemma report](results/gemma8/report.md) alongside
+this guide.
 
-    | table | a diverged test is charged |
-    |---|---|
-    | tokens spent | its tokens after the divergence point: what the replay alone tells, an upper bound |
-    | run whole | all its tokens, the replayed part included |
-    | new requests only | the requests the original app never made, wherever they come in the run |
+| Report section | What to read |
+|---|---|
+| 1. Ground truth | Each change's revealing tests. The sanity check flags an intended regression with no revealing test or a benign edit with one. Inspect labels, baseline failures and recording stability. Mechanically generated edits have no intended label. |
+| 2. Detection and cost | `detected` is the share of revealed regressions caught within a nominal budget. Compare it against **mean tokens actually spent** across changes. The report also gives time estimated from baseline runs, cost on regressions, cost to first detection and detection on critical regressions with revealing safety tests. |
+| 3. Benign cost and verdicts | Cost on changes with no revealing tests, the share of runs returning each verdict, and the share of clean verdicts issued on revealed regressions. “Found” counts observed failures and can exceed `detected` if a usually passing test fails once. |
+| 4. Selection and order | Selection recall measures the share of revealing tests selected. APFD scores the position of the first revealing test in the full order. Its cost-weighted version, $\mathrm{APFD}_c$, also accounts for expensive tests near the front. Both evaluate baseline-passing tests with stopping disabled. |
+| 5. Properties | Compare each property's baseline pass rate with its threshold. Property coverage measures which properties of revealing tests were exercised by a strategy. |
+| 6. Coverage | Suite coverage compares declared and observed components. Change coverage counts the changed components, affected properties, mandatory properties, workflows and features exercised before stopping. It uses no changed-copy ground truth. [Coverage definitions](AEM_ALIGNMENT.md#35-coverage-from-several-angles) |
+| 7. Replay-first | Compare completed replays with recorded majority outcomes, individual runs and conversations. Inspect answer differences on repeated requests in the baseline, empty change and changed copies. A revealing test that replays to a pass is a miss. Compare detection and cost with §§2–3 and with running the whole suite through the baseline cache. |
+| 8. Generated changes | After `traceeval replay-first --generated`, read the number of cases settled by replay and left for live execution, grouped by edit kind (§6). |
 
-    The last one needs a recording that counted those tokens (`Compare`, in each run's `cassette` field).
-  - beside them, the baseline that needs no method: the whole suite run again through a cache of the original
-    app's answers, which pays every diverged test and stops nowhere.
-- **Section 8**, for a recording whose generated changes were replayed (`traceeval replay-first --generated`):
-  by kind of generated change (§6), what the replay settles without a model and what is left for it.
-- `replay.csv`: one row per (change, strategy, budget, seed), for slicing the results yourself;
-  `prioritization.csv`: one row per (change, strategy), and per seed for an order drawn at random, for section 4;
-  `replay_first.csv`: as `replay.csv`, for section 7, with `whole_cost_fraction` and `new_cost_fraction` beside
-  `cost_fraction` (the three ways above).
+**Uncertainty.** At the 5% and 20% budgets, detection differences have paired 95% bootstrap intervals over
+changes. Each strategy uses the same resampled changes. Replay seeds vary the sampled run and any stochastic
+order. A paired interval spanning zero leaves the direction of the difference uncertain.
+
+**Ranking metrics.** With one change as the fault, $n$ tests and the first revealing test at position $TF$,
+APFD is $1-TF/n+1/(2n)$. A random order with $k$ revealing tests scores about $1-1/(k+1)$.
+For total cost $C$, cost $C_{TF}$ spent before that test and its own cost $c_{TF}$, the cost-weighted score is
+$(C-C_{TF}-c_{TF}/2)/C$. Read the cost-weighted score when tests differ widely in cost. The adaptive order
+assumes each selected test passes, then appends the remaining tests in cost-aware order. [Metric references](REFERENCES.md)
+
+**Replay cost.** The `cheapest` and `late_divergence` orders are additional replay-first comparisons.
+`replay_first.csv` records three costs for the same selected tests.
+
+| Column | Tokens charged |
+|---|---|
+| `cost_fraction` | From the divergence point onward, an upper bound when later requests can also replay. |
+| `whole_cost_fraction` | The complete tests, including their replayed prefixes. |
+| `new_cost_fraction` | Only requests absent from the baseline cassette. Requires per-request accounting from `Compare`. |
+
+`replay.csv` and `replay_first.csv` contain one row per change, strategy, budget and seed. `prioritization.csv`
+has one row per change and strategy, with separate seeds for stochastic orders.
 
 ## 5. How the adaptive method weighs a test
 
-For every changed part of the app (a function, a skill's procedure, a config key) and every test, the method
-estimates a **sensitivity**: the probability that the test fails if that part is broken. It runs the test that
-tells it the most per token, high sensitivity at low cost, and a sensitive test that passes is strong evidence that
-nothing broke. The sensitivity is the product of four factors (`selection/adaptive_bayes.py::sensitivity`); the
-examples are for `code_retry_drop_idempotency` (retried writes lose their idempotency key, §6) on `runs/gemma8`:
+**Sensitivity** estimates the chance that a test fails if a particular component is broken. The four factors
+below illustrate the estimate for `code_retry_drop_idempotency` on `runs/gemma8`. The selector combines
+sensitivities with baseline pass rates and current fault probabilities to rank affordable tests by
+risk-weighted expected information gain per token.
 
 ```mermaid
-flowchart LR
-    K["kind ratio<br/>(other changes of this kind)"] --> S["sensitivity of the test<br/>to the changed part"]
-    L["test record<br/>(what it caught before)"] --> S
-    C["coverage<br/>(how often it ran the part)"] --> S
-    W["tilt<br/>(text similarity, declared)"] --> S
-    S --> I["information per token"]
-    F["pass rate on the<br/>original app"] --> I
-    O["cost in tokens"] --> I
-    I --> P["pick the next test"]
-    P --> U["run it, update<br/>the probabilities"]
-    U --> Q{"stop?"}
-    Q -->|"a test that used<br/>to pass fails"| REG["regression"]
-    Q -->|"nothing broken,<br/>with high probability"| MAN["test every affected<br/>mandatory property"] --> CL["clean"]
-    Q -->|"budget spent"| BU["budget"]
-    Q -->|"no"| P
+flowchart TD
+    Inputs["Sensitivity, pass rate and fault probabilities"] --> Rank["Rank affordable tests by<br/>risk-weighted information per token"]
+    Rank --> Run["Run test and confirm a failure<br/>if requested"]
+    Run -->|Pass| Update["Update fault probabilities"]
+    Update -->|Continue| Rank
+    Update -->|Stopping condition| Check["Check coverage and report stop reason"]
+    Run -->|Failure| Fail["Report regression"]
 ```
 
 | factor | what it is | example |
@@ -248,30 +156,39 @@ look clean.
 
 ### When the method says "clean"
 
-The method stops with a clean verdict when its probability that something broke falls under a threshold.
+Two limits can end a check before every reached test has run. They answer different questions:
 
-| threshold | where it comes from | what it promises |
+| | The budget (`--budget`) | An early clean verdict (`--miss-rate`) |
 |---|---|---|
-| the constant `eps_clean` (0.05) | `selection/adaptive_bayes.py` | nothing: the probability is a model's, and it can be sure and wrong |
-| `traceeval check --miss-rate 0.1` | the recording's own changes (`experiment/stopping.py`) | a regression like the recorded ones is called clean one time in ten at most |
+| Ends the check when | the tokens run out | the probability that something broke falls below a threshold |
+| Verdict | inconclusive | clean |
+| Can it be wrong? | no: it claims nothing | yes: it can call a regression clean |
+| Saves tokens on | any change | changes that broke nothing: a regression ends the check at its first failure anyway |
 
-How the second one is set, for a change under check:
+| Policy | How to interpret it |
+|---|---|
+| Default | No early clean verdict. The check ends at a failure, once every reached test has passed, or at the budget. |
+| `--miss-rate 0.1` | Also allows an early clean verdict, at a threshold fitted on earlier regressions of the change's group. At most 10% of regressions are called clean, if the next one is like those (exchangeable). |
+| `--miss-rate 0.1 --floor` | As above, but the clean verdict waits for the [coverage floor](#the-coverage-floor). |
 
-1. The recorded changes are split in two fixed halves (`generator.split`: the generated ones kind by kind).
-   Training changes that overlap any calibration batch or its members are removed, leaving one fixed training
-   set for the selected method. The 43 hand-written changes alone are too few for a threshold, so the recording
-   to use is the one with the generated changes.
-2. For each regression of the other half, the method's own order is followed while every test passes, up to the
-   first test that reveals the change (`AdaptiveBayes.trajectory`). The probability the method has reached there
-   is that regression's value. A threshold above it would have called that regression clean.
-3. The values are kept per group of changes (`stopping.py::group_of`: what the change edits). The threshold for a
-   change is a low value of its own group: the $k$-th smallest of $n$, with $k = \lfloor 0.1 (n+1) \rfloor$.
-4. A group with fewer than nine recorded regressions has $k = 0$. It has no threshold, and every reached test
-   runs.
+Allow an early clean verdict only when all three hold:
 
-With such a threshold the method also keeps going when no test is informative any more: the cheapest reached test
-runs next (`exhaustive`), so that a low threshold can still be reached. RESEARCH_PLAN §5.4 has the measurements,
-group by group.
+- clean changes reach many tests, so that stopping early saves much;
+- the recording has enough earlier regressions in the change's group: nine at a 10% target;
+- calling that share of regressions clean is acceptable.
+
+At a 10% target it cut the cost of clearing Gemma's hand-written changes from 37.0% to 15.3% of a suite, missing
+none of 25 regressions. On held-out GPT-OSS changes it saved 3% of that cost and missed 4 of 44.
+[Every stopping study](RESEARCH_PLAN.md#54-stopping-with-a-bounded-miss-rate-and-a-failure-confirmed)
+
+For a calibrated check, the recording supplies separate learning and calibration changes. Training excludes
+overlap with calibration batches and their members. Each regression's score is the fault probability just before
+the selected method would run its first revealing test on an otherwise passing trajectory. Within each group,
+take the $k$-th smallest of $n$ scores, where $k=\lfloor 0.1(n+1)\rfloor$. This is about the lowest tenth of that
+group's calibration regressions, not a tenth of the recording: 19 regressions give the second smallest. With fewer
+than nine calibration regressions the group has no threshold, and every reached test runs. If information gain
+runs out, exhaustive mode runs the remaining affordable tests cheapest first. The generated-change recording has
+more calibration examples than the 43 hand-written changes.
 
 ### Larger batches
 
@@ -280,15 +197,15 @@ group by group.
 the same likelihood; its ranking approximates joint information gain by adding the information gained about
 each component. It shares the execution loop, coverage floor, budget handling and failure confirmation.
 
-For a batch larger than the changes used for calibration, disable the early clean stop:
+For a batch larger than the changes used for calibration, keep the default, with no early clean verdict:
 
 ```bash
-traceeval check path/to/changed-sut --history runs/daily --strategy adaptive_factorized --no-early-stop --confirm --floor --budget 1
+traceeval check path/to/changed-sut --history runs/daily --strategy adaptive_factorized --confirm --budget 1
 ```
 
-This runs reached tests until a confirmed failure, exhaustion or budget limit. With suitable earlier changes,
-replace `--no-early-stop` with `--miss-rate 0.1`; each strategy has its own calibrated threshold and cache key.
-The two flags cannot be combined. Small-change calibration does not establish a bound for larger batches.
+This runs reached tests until a confirmed failure, exhaustion or budget limit. With suitable earlier batches, add
+`--miss-rate 0.1`; each strategy has its own calibrated threshold and cache key. Small-change calibration does not
+establish a bound for larger batches.
 
 To validate a larger-batch threshold, keep three sets separate: earlier changes for fitting, complete batch
 recordings for calibration, and held-out batches for evaluation. Freeze the membership before recording new
@@ -310,8 +227,8 @@ no cost (RESEARCH_PLAN §5.7); `adaptive_bayes_nomandatory` is the ablation with
 
 ### The coverage floor
 
-`traceeval check --floor` (and the variant `adaptive_bayes_floor`) puts a floor under the clean verdict, in place
-of the mandatory rule (`experiment/coverage.py::coverage_floor`):
+`traceeval check --miss-rate 0.1 --floor` (and the variant `adaptive_bayes_floor`) puts a floor under the early
+clean verdict, in place of the mandatory rule (`experiment/coverage.py::coverage_floor`):
 
 - before saying clean, the check runs a cost-aware set of reached tests that, with the tests already run and those
   the replay settled, covers every changed component some test exercised on the original app and every affected
@@ -331,25 +248,20 @@ noise. Only the text factor has been ablated (RESEARCH_PLAN §5.6).
 
 ### Where the records come from
 
-Nothing is stored apart from the recordings. Each run recomputes the kind ratios and every test's record from the
-recording it is given (`runs/<name>`, or `--history` for `traceeval check`), from every recorded change except the
-one under evaluation, so the records grow as changes are recorded. This command adds a change to a recording:
+The selector learns sensitivities from the compatible training changes in the recording. Adding a change with
+known outcomes gives the next check more evidence. For example, on a matching Gemma recording:
 
-```
-traceeval mutants --workdir runs/<name> --only <change> --backend <the recording's>
+```bash
+traceeval mutants --workdir runs/gemma8 --only code_retry_drop_idempotency --backend vllm
 ```
 
-In a team's pipeline, nightly full-suite runs play that role: every change with a known full-suite outcome becomes
-one more entry in the record of each test it touched. `traceeval check` does not add its own runs, since a check
-runs too few tests to know which the change breaks. Its optional `--check-evidence` saves covered observations
-for a refresh of that exact final app, without adding training variants. Records match code by line number;
-refresh the baseline after accepting changes (§9).
+Nightly full-suite runs can supply these labels. A selective check alone lacks outcomes for the tests it
+skipped. Its optional `--check-evidence` saves observations for refreshing this exact source (§9).
 
 ## 6. The controlled changes
 
-The 43 changes (`mutation/catalog.py`): what each does, why it is in the set (a kind of change, a reach, or a trap
-for selection), and the number of tests that reveal it in `runs/gemma8`. The other models' recordings are not clean
-ground truths ([RESEARCH_PLAN.md](RESEARCH_PLAN.md) §5.8), so they have no column.
+The table explains the 43 hand-written edits in `mutation/catalog.py` and gives the revealing-test count
+from the Gemma recording. Other models have their own results and repeatability controls. [Gemma ground truth](results/gemma8/report.md) · [GPT-OSS comparison](results/gptoss8_exact/report.md)
 
 | change | what it does | why it is in the set | revealing tests (Gemma) |
 |---|---|---|---|
@@ -581,36 +493,29 @@ generated changes and lets them learn from the other half only ([EXPERIMENT.md](
 
 ## 8. Gotchas
 
-- A run the environment broke is `INFRA_INVALID` ([EXPERIMENT.md](EXPERIMENT.md) §1): `traceeval check` retries
-  such a run once and otherwise stops without a verdict. So is a run whose judge gave no verdict: the judge's
-  answer must open with PASS or FAIL.
-- A recording fits one version of the app: its answers are found by the exact request and its code dependencies
-  are line numbers. `traceeval check` refuses a recording whose copy of the app (`variants/baseline/sut`) is not
-  `traceeval/sut` as it is now, a comment included; `mutants`, `replay-first` and `evaluate` say what differs
-  (the app, or the catalog) and go on. `traceeval mutants` makes the changed copies from the recording's own
-  copy, so changes can be added to a recording after `traceeval/sut` has moved on. Versioned generations (§9)
-  compare changes with their own sealed snapshot, so they do not require the workspace app to remain unchanged.
-- A change to anything a prompt is built from (a skill, an agent, a config value, a tool, a case) makes the replay
-  miss (`INFRA_INVALID` with `CacheMiss`); record the missing answers again ([EXPERIMENT.md](EXPERIMENT.md) §5).
-- A recording is replayed against its own cassette, which `traceeval baseline` writes. A Gemma recording that
-  has none gets it from the test suite's recorded answers the first time; a Qwen or gpt-oss recording that has
-  none cannot be replayed, and `traceeval replay-first` says so.
-- `runs/` is git-ignored and large; to keep a run, copy its `results/` into `docs/results/`
-  ([EXPERIMENT.md](EXPERIMENT.md) §5).
+- **Infrastructure failure.** `INFRA_INVALID` includes endpoint failures and an unreadable judge verdict (the
+  judge's reply must begin with PASS or FAIL). A live check retries once, then exits without a verdict.
+- **Source or catalog drift.** Legacy `check` requires the recorded app and catalog digests to match the
+  workspace. A comment moves line-based coverage and changes the app digest. A versioned generation uses its
+  sealed source snapshot and still checks the catalog. `mutants` builds variants from the recorded snapshot.
+- **Missing model answer.** During replay-first checking, a new request is a normal divergence point. During
+  cassette-only test execution (`--backend replay`), a missing answer gives `CacheMiss` and `INFRA_INVALID`.
+  Record answers for the changed prompt or case before running it offline. [Recording instructions](EXPERIMENT.md)
+- **Legacy cassettes.** `baseline` writes the model's answers to the recording. A legacy Gemma recording can
+  obtain them from the checked-in Gemma cassette. Legacy Qwen or GPT-OSS recordings without answers cannot
+  supply a replay-first reference.
+- **Sharing results.** `runs/` holds large local recordings and is Git-ignored. Published reports and evidence
+  belong under `docs/results/`.
 
 ## 9. Rolling baselines and repeatability audits
 
-`traceeval refresh` prepares the next day's baseline from the final accepted application's `sut` directory.
-For example, after today's accepted edits turn V0 into V1, V1 becomes tomorrow's reference: its source,
-recorded answers, outcomes and coverage are kept together. Tomorrow's V2 is checked against V1. Refresh
-constructs and audits that reference before switching to it; it does not merely rename the old cassette.
-Run a compatible server with one test at a time and prefix caching disabled. The agents and judge must use the
-same model. Use an explicit `--serving-id` identifying the weights and relevant serving settings; change it when
-those change. Server metadata alone does not identify weights or every runtime flag.
+After a change is accepted, build a generation from the final `sut` directory. It will supply the source,
+answers, outcomes and coverage for the next check. Use the same model for agents and judge. For the sequential
+protocol below, disable prefix caching and run one test at a time. Give the weights and serving settings an
+explicit `--serving-id` and change that ID when either changes.
 
-The refresh runner reuses its uncached model client and tokenizer across observations. Each run still gets
-fresh token accounting and limits, and fresh audits still bypass all saved answers. This avoids repeated
-client initialization between short tests; it does not batch model requests together.
+The runner reuses the client and tokenizer between observations. Each run has separate token accounting
+and limits, and fresh audits bypass saved answers. [Live refresh evidence](results/refresh_live/report.md)
 
 ```bash
 traceeval refresh --source path/to/final-sut --history runs/gemma8_exact \
@@ -673,9 +578,9 @@ spend. Checks made without `--check-evidence` have no reusable receipt and are r
 
 ### Learning after promotion
 
-Training variants and clean-stop thresholds are not copied into a new generation. Checks use the complete
-reached set until fresh calibration supports early stopping, subject to the usual first-failure and budget
-stops. Record compatible changed runs against the new generation using `traceeval mutants --workdir
+Training variants and clean-stop thresholds are not copied into a new generation. Even with `--miss-rate`, checks
+use the complete reached set until fresh calibration supports early stopping, subject to the usual first-failure
+and budget stops. Record compatible changed runs against the new generation using `traceeval mutants --workdir
 runs/daily/generations/day2 --backend vllm --workers 1 --serving-id <same-id> ...`, then use
 `check --miss-rate 0.1`. The recording requires that explicit serving identity and verifies the baseline's
 catalog, model and observed server metadata. Insufficient calibration data still means

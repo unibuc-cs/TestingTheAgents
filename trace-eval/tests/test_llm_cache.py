@@ -1,6 +1,4 @@
-"""The answer cache in front of a server that makes up tool-call ids (vLLM's chat API): with canonical ids the
-recorded answers are found again whatever ids the server, or the next start of it, gives. And the two clients of
-replay-first testing: the tee that keeps a recording's answers, and the client that replays them on a changed copy."""
+"""Test request keys, tool-call-id normalization, answer recording and replay-first clients."""
 
 import json
 from types import SimpleNamespace

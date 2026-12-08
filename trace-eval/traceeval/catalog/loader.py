@@ -1,11 +1,7 @@
-"""Eval catalog: scenario tests (``tests/*.yaml``) and dataset-style evals (``datasets/*.yaml``).
+"""Load YAML scenarios and dataset items as EvalCase objects.
 
-Every item becomes an ``EvalCase``. Dataset items inherit the dataset's agent, context, declared
-dependencies, risk and properties, and carry ``dataset`` = the dataset id so that strategies can
-reason about "subsets of eval datasets". The properties a case checks must be in the catalog of properties
-(``properties.yaml``), loaded as ``Property``; the workflow a case runs end to end (``workflow: W1``) must be in
-``workflows.yaml``, loaded as ``Workflow``. The features of the application, the unit of coverage the Adobe Team
-suggested, are in ``features.yaml``, loaded as ``Feature``."""
+Dataset items inherit shared agent, context, dependency, risk and property fields.
+Load property, workflow and feature definitions, and validate the ids referenced by cases."""
 
 import json
 from dataclasses import dataclass, field

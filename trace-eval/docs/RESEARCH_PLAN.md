@@ -2,73 +2,32 @@
 
 **Change-aware, cost-bounded selection, prioritization and stopping of tests and evals for LLM agent systems**
 
-University of Bucharest / ILDS. The results are in `docs/results/gemma8/report.md`
-
----
+University of Bucharest / ILDS.
 
 ## In short
 
-- **Problem.** After a change to an agent system, decide which tests and eval items to run, in what order, and
-  when to stop, under a token budget and without missing regressions.
-- **Method (§3.3, §3.4).** Replay first: every test is re-run on the changed app with the model's calls answered
-  from the answers recorded on the original app. A test that replays to the end has its outcome for no tokens; a
-  test that diverges is one the change reaches, and only those need the model. A strategy orders the reached tests,
-  and the run stops with a clean verdict at a threshold set on past changes, which bounds how often that verdict
-  is given on a regression.
-- **Testbed (§4).** A small multi-agent app played by a model (Gemma 4 E4B; Qwen3.8-27B and gpt-oss-120b as
-  further models), 180 tests, 43 hand-written changes (9 intended benign) and 692 changes generated mechanically
-  from the app. The main recording uses five repetitions; model-specific protocols are reported with each
-  comparison. Eleven strategies, plus two orders specific to replay-first, are compared offline under the same
-  two rules (§3).
-- **Results (§5.2 to §5.4).**
-  - A fifth of the changes need no model, and the others reach 40 of the 180 tests on average.
-  - About one request in fifty is answered otherwise when it is sent again, and no test ends otherwise. The other
-    answers come from two settings of the server; with neither, every request gets its recorded answer again.
-  - A verdict costs 5% to 7% of the suite's tokens per change; the whole suite through a cache costs 13.5%.
-  - A threshold per group of changes keeps the miss rate of a clean verdict at its target, also on changes unlike
-    the past ones. Live at a 10% target, `traceeval check` finds all 28 regressions with no false alarm, for 2.8%
-    of the suite per check.
-  - Qwen gives the same picture, its stop thresholds included: live at a 10% target, all 32 of its regressions
-    are found with no false alarm, for 2.8% of the suite per check.
-  - GPT-OSS's fresh controls and 43-change comparison agree on repeated answers and outcomes. Two replay-first
-    orders find all 27 observed regressions for 1.50% and 1.64% of a suite; default Bayesian stopping misses
-    three, even at a full budget. In the separate 68-change held-out study, fixed 0.05, calibrated and
-    disabled early stopping found 39, 40 and 44 of 44 regressions at a 20% budget or more (§5.8).
-- **What is not new (§7).** Replaying recorded answers into changed code is test factoring's mechanism (2005), and
-  a cache of answers already pays only for changed requests; the cache is the baseline every cost is given against.
-- **Next.** The next application is tau2-bench (§6). Real version histories remain a further source of
-  evidence alongside the generated changes. [Work plan](../TODO.md)
-  The controlled larger-batch calibration study is complete (§5.5); production calibration remains open.
+After an agent changes, replay each test on the changed application using the original model answers. If
+every request matches, the test yields a verdict without a model call. At the first unmatched request,
+mark the test as reached. Order the reached tests under a token budget and report whether the check found
+a regression, cleared the change, or ran out of budget.
 
----
+The ContentOps testbed has 180 tests, 43 hand-written changes (nine intended benign), and 692 mechanically
+generated changes. We compare eleven strategies and two replay-specific orders against the same recorded
+outcomes. On Gemma's second recording after a server restart, ordering the reached tests with no budget limit
+cost 5.1–6.6% of a full suite per change. Running the whole suite through the cache cost 13.5%. On a separate GPT-OSS workload, a calibrated early
+clean verdict missed four of 44 held-out regressions. Disabling early clean stopping caught all 44 at each
+tested budget of 20% or more, so `traceeval check` gives no early clean verdict unless asked for a miss rate
+([why](#54-stopping-with-a-bounded-miss-rate-and-a-failure-confirmed)). [Gemma comparison](#52-replay-first) · [GPT-OSS comparison](#58-serving-variation-and-gpt-oss-repeatability)
 
 ## 0. Reading order
 
-- **Short on time:** the "In short" above, then the take-aways (§5.9).
-- **The whole document, in order:** the problem (§1), the abstractions the method rests on (§2), the methods (§3),
-  the evaluation environment (§4), the results (§5), the roadmap (§6), the paper (§7) and the open questions for
-  the Adobe Team (§8).
-- **The results follow the argument:** the recording and its ground truth (§5.1), replay-first (§5.2), the same on
-  generated changes (§5.3), when to stop (§5.4), a day's changes as a batch (§5.5); then the strategies without
-  the replay (§5.6), coverage (§5.7), the other models recorded many tests at once (§5.8), and the take-aways
-  (§5.9).
-
-The research problem is kept general: any agent platform built from skills, prompts, tools, harness code and
-configuration. AEM, Adobe's platform, is the motivating instance, and the method does not depend on it.
-
-**Design decisions**
-
-- **System under test:** a purpose-built content-operations platform ("ContentOps"), with shared components built
-  in on purpose and full control over the changes; tau2-bench, a public benchmark, is the second (§6).
-- **Agent runtime:** a pure Python harness with an OpenAI-compatible model backend, whose own code can be changed
-  and instrumented.
-- **Observability:** our own trace recorder, with an OpenTelemetry export and no service in the loop.
-- **Oracles:** deterministic checks on the final state, the tool calls, the audit log and the answer; a model
-  judge only for the answer-quality properties a case marks, after the deterministic checks pass.
-- **Ground truth:** mutation analysis, with benign changes included; the strategies see only the diff.
-- **Evaluation:** record once per changed copy, then replay every strategy offline against the recorded runs.
-
----
+| Question | Where to read |
+|---|---|
+| Which decisions and costs do we measure? | [Research questions](#1-problem-statement-and-research-questions), [test and change models](#2-models-underlying-the-method) |
+| What does replay settle, and when can a check stop? | [Replay-first](#33-replay-first), [stopping rule and its assumptions](#34-stopping-with-a-bounded-miss-rate) |
+| Where do the labels come from? | [Testbed and protocol](#4-evaluation-environment-the-testbed), [ground truth](#51-the-recording-and-its-ground-truth) |
+| Which results transfer across changes or models? | [Results](#5-results), [take-aways](#59-take-aways) |
+| What still needs validation? | [Roadmap](#6-roadmap), [open questions for the Adobe Team](#8-questions-still-to-settle-with-the-adobe-team) |
 
 ## 1. Problem statement and research questions
 
@@ -78,9 +37,9 @@ and time. We must choose a subset $S \subseteq T$ and an order, possibly adaptiv
 the regressions $\Delta$ introduces are detected with high probability and at low cost. The procedure should stop
 when more evidence is not worth its price.
 
-We keep the three sub-problems of Adobe's requirements document (not in this repository; `docs/AEM_ALIGNMENT.md` §1
-sums it up) separate throughout: selection (which tests), prioritization (in which order) and budget-aware stopping
-(when to stop). The research questions are those of the requirements document, each with a metric:
+The project requirements distinguish which tests to select, how to order them and when to stop under a
+budget. The four research questions below pair each objective with measurements.
+[Research requirements summary](../../Agent_Test_Prioritization_Requirements.md) · [Adobe team clarifications](AEM_ALIGNMENT.md)
 
 - **RQ1 (selection)** Can we identify the tests relevant to a change? *Metric: selection recall of the revealing
   tests and cost of the selected subset, declared vs. observed dependencies.*
@@ -93,10 +52,10 @@ sums it up) separate throughout: selection (which tests), prioritization (in whi
   detection rate vs. budget curves, tokens actually spent, waste on the changes no test reveals, stopping
   accuracy.*
 
-**Claimed contribution.** Replay first as test selection for agent systems; a protocol that measures the condition
-it rests on, with the empty change as the reference; a stopping rule over the reached tests whose miss rate is
-bounded by a threshold set on past changes; and the testbed that makes all three measurable (the paper, §7). §5
-says how far the experiments support it, and `TODO.md` what follows.
+TRACE-Eval uses replay to classify tests before calling a model, measures whether recorded answers can
+stand in for fresh ones, and fits a stopping threshold on past regressions. The miss-rate bound assumes
+exchangeable calibration and future regressions within a group. [Stopping rule](#34-stopping-with-a-bounded-miss-rate) ·
+[Experimental results](#5-results)
 
 ---
 
@@ -197,26 +156,20 @@ ground truth. With $K$ repetitions per variant, the ground truth "$t$ reveals $\
 baseline pass rate is $\ge 0.5$ and the variant pass rate is $< 0.5$. A test that the model fails on the original
 app cannot reveal anything; its fail rate there, $f_t$, is a direct input to the selectors.
 
-Two more rules keep the ground truth to what the change did:
-
-- **The empty change.** The baseline runs one test at a time, because it records coverage, and the changed copies
-  many at a time. A recording therefore also runs the original app the way the changed copies are run. A test
-  that fails there by majority reveals no change: the way of running fails it.
-- **Missing pairs.** A (change, test) pair with no valid run has no outcome. It reveals nothing, no strategy is
-  given the test on that change, and the report counts such pairs.
+The empty-change control runs the original app under the same schedule as the changed copies. When the
+control fails by majority, the test cannot attribute a failure to this change. A pair with no valid
+changed-copy observation is missing and unavailable to the strategies. The diagram uses majority
+outcomes over valid runs.
 
 ```mermaid
-flowchart LR
-    B["repeated runs on the original app,<br/>one at a time"] --> PB["majority: pass?"]
-    U["the empty change: the original app,<br/>run as the changed copies are"] --> PU["majority: pass?"]
-    V["repeated runs on the changed copy"] --> PV["majority: fail?"]
-    PB --> AND{"all three?"}
-    PU --> AND
-    PV --> AND
-    AND -->|"yes"| REV["the test reveals the change"]
-    AND -->|"no"| NO["it does not"]
-    I["a run the environment broke<br/>(INFRA_INVALID)"] -.->|"left out"| B
-    I -.->|"left out"| V
+flowchart TD
+    Pair["Test on a changed copy"] --> Valid{"Valid observations?"}
+    Valid -->|No| Missing["Record pair as missing"]
+    Valid -->|Yes| Base{"Passes baseline and empty-change controls?"}
+    Base -->|No| Unrevealing["No new failure"]
+    Base -->|Yes| Changed{"Fails on changed copy?"}
+    Changed -->|No| Unrevealing
+    Changed -->|Yes| Reveal["Test reveals the change"]
 ```
 
 ---
@@ -229,8 +182,7 @@ truth.
 
 Every strategy is run the same way (`selection/base.py`), so that they are compared like for like:
 
-- a test the model already fails on the current app is not run: it fails on the changed copy too, whatever the
-  change, so it cannot reveal anything;
+- skip a baseline-failing test because its failure on the changed copy cannot establish a new regression;
 - a run ends at its first failure: a test that passed on the current app now fails, which is a regression.
 
 What differs is which tests a strategy picks, in what order, and when a run without a failure ends:
@@ -342,8 +294,8 @@ $O(|T||C|)$. This does not model arbitrary interactions between edits.
 preserve the initial predicted failure probabilities but lose within-changelist detail. Both variants use the
 existing replay, coverage, confirmation and execution loop. The original exact method remains the default.
 Calibration is separate for each strategy, with one fixed training set purged of overlap with calibration
-batches and their members. `check --no-early-stop` disables early clean verdicts when comparable calibration
-is unavailable; a budget-limited run remains inconclusive.
+batches and their members. `traceeval check` gives no early clean verdict unless `--miss-rate` is set; a
+budget-limited run remains inconclusive.
 
 ### 3.2 Why these baselines
 
@@ -365,19 +317,8 @@ setting:
 
 ### 3.3 Replay-first
 
-The strategies choose among all the tests. Replay-first (`experiment/replay_first.py`) comes before them: it
-finds, without a model, which tests the change can reach at all, and a strategy then orders those.
-
-```mermaid
-flowchart LR
-    C["cassette: the answers the model<br/>gave the original app"] --> R["every test on the changed copy,<br/>answered from the cassette"]
-    R -->|"every request is one the<br/>original app made"| K["replays to the end:<br/>outcome known, no tokens"]
-    R -->|"a request the original<br/>app never made"| D["diverges: needs the<br/>model from there on"]
-    K -->|"fails, and passes on<br/>the original app"| REG["regression, before<br/>any model call"]
-    D --> S["a strategy orders<br/>the diverged tests"]
-    S -->|"one fails"| REG2["regression"]
-    S -->|"all pass"| CL["clean: nothing the change<br/>reaches is left untested"]
-```
+Replay runs each test on the changed application before a strategy selects any tests. It establishes both
+which tests the change reaches and how much of each test can run on recorded answers. [Replay walkthrough](../README.md#how-replay-first-works)
 
 - **What runs, and what is answered.** Only the model's calls are answered from the cassette. Everything else
   runs as the changed copy has it: the harness, the tools and the services behind them, the starting data and the
@@ -404,13 +345,16 @@ flowchart LR
 - **The divergence point.** A test diverges at its first request the cassette does not hold. That request either
   opens an agent's conversation, and then what the agent is sent up front changed (its prompt, skills, tools or
   task), or comes later, and then a tool result changed.
-- **What a run costs.** Replaying a copy takes a few seconds of CPU. A diverged test is charged its tokens after
-  the divergence point, since the requests before it are answered from the cassette.
-  - That charge is what the replay alone can say, and it is an upper bound: after its divergence point a run
-    still sends requests the original app made (the turn of an agent the change does not touch, say), and a check
-    answers those from the cassette too.
-  - A recording counts their tokens (`llm/cache.py::Compare`), and the report gives the strategies' tokens both
-    ways.
+- **What a run costs.** Replaying a copy takes a few seconds of CPU. Counting every token from the
+  first unmatched request onward gives an upper bound on the model tokens of that recorded run. A live check
+  can reuse later matching requests as well. The report gives both the suffix cost and the cost of new requests
+  measured by `llm/cache.py::Compare`. For example, a selected test can make these three requests in sequence.
+
+  | Request on the changed app | Initial replay | Selected live check |
+  |---|---|---|
+  | The orchestrator receives its original prompt | Reuse the answer | Reuse the answer |
+  | A changed tool result appears in the conversation | Record divergence and stop this replay | Call the model |
+  | Another agent receives a request already in the cassette | Beyond the divergence point | Reuse the answer |
 - **What the verdicts mean.** A replayed failure of a test that passes on the original app is a regression found
   for no tokens. A strategy that orders the whole suite and runs every diverged test without a failure gives a
   clean verdict that leaves no reachable test untested.
@@ -458,21 +402,26 @@ Changed model, catalog or serving identity requires a fresh recording. The comma
 
 After the replay, a clean verdict that leaves nothing untested costs every diverged test. A rule that stops
 sooner has to say how often it is wrong. `scripts/analysis/stop_with_guarantee.py` measures such rules (§5.4),
-and `traceeval check --miss-rate` stops by one of them.
+and `traceeval check --miss-rate` stops by one of them. Without `--miss-rate` a check has no early clean verdict:
+§5.4 ends with the evidence for that default.
+
+- **Budget or early clean verdict.** The budget caps what a check spends: it ends the check inconclusive and
+  never calls a regression clean. An early clean verdict claims that nothing broke and can be wrong. It saves
+  tokens only on changes that broke nothing, since a regression ends the check at its first failure anyway. The
+  promise below is about the early clean verdict alone.
 
 ```mermaid
-flowchart LR
-    P["past changes whose diverged<br/>tests were all run"] --> L["some: what a rule learns from"]
-    P --> Q["the others: for each regression, the value<br/>at its first revealing test"]
-    Q --> T["threshold: a low quantile<br/>of those values"]
-    N["a new change"] --> R["replay"] --> O["its diverged tests, in the rule's<br/>order, each with a value"]
-    L --> O
-    O --> W{"value under<br/>the threshold?"}
-    T --> W
-    W -->|"no: run the test"| F{"it fails?"}
-    F -->|"yes"| REG["regression"]
-    F -->|"no: next test"| W
-    W -->|"yes"| CL["clean, with a miss rate<br/>of at most the target"]
+flowchart TD
+    Learn["Learning changes"] --> Order["Fit the test order"]
+    Cal["Calibration regressions"] --> Score["Score the first revealing test"]
+    Order --> Score
+    Score --> Threshold["Freeze each group's threshold"]
+    Order --> Check["Check a new change"]
+    Threshold --> Check
+    Check -->|Failure confirmed| Reg["Regression"]
+    Check -->|Threshold and coverage met| Early["Early clean"]
+    Check -->|All eligible tests passed| Done["Clean"]
+    Check -->|Budget exhausted| Budget["Inconclusive"]
 ```
 
 - **A rule** puts the diverged tests of a change in an order and gives each a value: how much reason is left to
@@ -481,8 +430,8 @@ flowchart LR
 - **The threshold** comes from past changes with known outcomes, by split conformal prediction, the case of
   conformal risk control in which the loss is "the regression was missed" (`docs/related_work.md` §6). With $n$
   past regressions, each with the value $s_i$ at its first revealing test, the threshold for a target miss rate
-  $\alpha$ is the $k$-th smallest $s_i$, $k = \lfloor \alpha (n+1) \rfloor$. With $k = 0$ no threshold is safe
-  and every diverged test runs.
+  $\alpha$ is the $k$-th smallest $s_i$, $k = \lfloor \alpha (n+1) \rfloor$: about the lowest $\alpha$ share of
+  the past regressions' values. With $k = 0$ no threshold is safe and every diverged test runs.
 - **What is promised.** A new regression is called clean with probability at most $\alpha$, whatever the rule,
   provided the past regressions and the new one are exchangeable. A better rule does not make the promise
   safer; it makes the clean verdicts cheaper.
@@ -1011,6 +960,29 @@ no budget, a repetition being another recorded run of the same test on the same 
   for about a point and a half of the suite's tokens; two failures of three lose least on the one regression whose
   only revealing test fails three runs of five.
 
+**What an early clean verdict buys, study by study, and the default.** `adaptive_bayes` at a 10% target, with a
+threshold per group unless a row says otherwise. "Costs" is what a clean verdict costs on the changes no test
+reveals, with the early verdict and with every reached test run. Each study is one script measuring
+`experiment/stopping.py` (`scripts/analysis/README.md`, "The stopping studies"):
+
+| measured on | regressions called clean | costs, early / every reached test | report |
+|---|---|---|---|
+| Gemma, the 43 hand-written changes, thresholds from the generated ones | 0 of 25 | 15.3% / 37.0% | [Gemma](results/gemma8_gen/stopping.md) |
+| Qwen, the same | 1 of 28 | 5.3% / 11.0% | [Qwen](results/qwen8_gen/stopping.md) |
+| Gemma, held-out batches of 12–24 components, one threshold | 0 of 12 | 8.7% / 20.6% | [Batches](results/sparse_batches/report.md) |
+| Qwen, the same | 0 of 16 | 6.3% / 6.3% | [Batches](results/sparse_batches/report.md) |
+| Gemma, generated changes, within (means over twenty splits) | 5.3% | 17.5% / 20.1% | [Gemma](results/gemma8_gen/stopping.md) |
+| Qwen, the same | 4.4% | 11.6% / 15.0% | [Qwen](results/qwen8_gen/stopping.md) |
+| GPT-OSS, 68 held-out generated changes (§5.8) | 4 of 44 | 2.88% / 2.97% | [GPT-OSS](results/gptoss_stopping/report.md) |
+
+- *It pays where a clean change reaches many tests:* on the hand-written changes and Gemma's batches it cuts a
+  clean verdict's cost by about half or more, and calls 1 of their 65 regressions clean.
+- *Elsewhere it saves a quarter of that cost or less,* nothing on Qwen's batches and 3% on GPT-OSS, and where it
+  saves anything it calls 4% to 9% of the regressions clean.
+- *Hence the default:* `traceeval check` gives no early clean verdict. `--miss-rate` allows one where a compatible
+  recording has enough regressions per group and its clean changes reach many tests. The miss rate the Adobe
+  Team would accept is still open (§8).
+
 ### 5.5 Batches of changes
 
 A nightly run sees a day's merges at once, and a pull request several related edits. A batch is replayed and
@@ -1081,21 +1053,11 @@ costs 514,964 tokens for Gemma and 697,383 for Qwen. Checking the final source t
 replays all 180 tests with zero model tokens. This is a two-edit validation sequence, not a production workload
 distribution; a sample watches R without establishing it for all requests.
 
-A full fresh recording of the identical day-two source collects three observations of every test, then audits
-20 sampled tests twice. With that audit included, the comparison is:
-
-| Model | Day-two refresh tokens | Full recording tokens | Saving |
-|---|---:|---:|---:|
-| Gemma | 514,964 | 6,645,117 | 92.3% |
-| Qwen | 697,383 | 7,355,125 | 90.5% |
-
-The cold denominator excludes 10,326 / 27,701 tokens repeated after a scheduling handoff; the report retains
-these in actual spend. All 540 fresh observations per model agree with the incremental cassette's verified
-pass/fail, classification and failed checks. The cold audits add 182 / 176 matching requests with no outcome
-changes. Warm recordings ran on fmi0, cold recordings began on HPC, and then both sites shared the remaining
-cold cases, one test per GPU. Hardware placement and contention preclude a wall-time speedup claim. Both days'
-incremental totals, including both audits, cost 13.0% / 14.7% of one cold recording. Full costs, scheduling,
-provenance and audit evidence: [`refresh_live/report.md`](results/refresh_live/report.md).
+Against a fresh recording of the identical day-two source with the same audit, the incremental refresh saved
+92.3% of tokens for Gemma and 90.5% for Qwen. All 540 fresh observations per model agreed with the
+incremental cassette on pass/fail, classification and failed checks. The comparison excludes tokens repeated
+during a scheduling handoff. Hardware placement and contention preclude a wall-time comparison.
+[Warm and cold costs, audit outcomes and scheduling](results/refresh_live/report.md)
 
 **Adaptive ordering beyond eight components (2026-11-30).** The new `adaptive_factorized` strategy retains
 every changed component; `adaptive_grouped` compares one latent variable per disjoint changelist. They share
@@ -1112,25 +1074,11 @@ single changes train each batch, excluding its own members. Early clean stopping
 threshold is not transferred. Each reached case has two valid observations, with a third required on
 disagreement; none disagreed. All three methods use this same recorded pool, including confirmation cost.
 
-| Method | Gemma detected / regressions | Mean tokens (% suite) | Qwen detected / regressions | Mean tokens (% suite) |
-|---|---:|---:|---:|---:|
-| Exact, capped at eight | 7 / 7 | 3.39 | 7 / 7 | 4.31 |
-| Factorized, all components | 7 / 7 | 3.33 | 7 / 7 | 4.14 |
-| Grouped by changelist | 7 / 7 | 3.31 | 7 / 7 | 4.14 |
-
-These are means with a full-suite nominal allowance; all methods find six of seven at 2%, and all seven by
-20% for Gemma and 50% for Qwen. Actual test and confirmation costs can overrun a nominal budget. The intended-benign
-control also regresses (one revealing test for Gemma, two for Qwen), costing 20.29% / 25.18% of a suite to detect.
-There is no passing batch, so this study cannot assess false alarms or clean-check costs. The small cost
-differences do not establish superiority; the exact reference's coverage floor already considers the full diff.
-
-The recording collects 2,002 / 2,004 valid reached-case observations for Gemma / Qwen, plus 40 fresh audit runs
-per model over 20 sampled replayed pairs. All 308 audit requests match, with no changed outcome. Including audits,
-collection costs 19,395,646 / 22,169,850 tokens; these are separate from the per-strategy table. No retry or unknown
-request cost remains. A separate fresh-call check of client reuse costs 8,154 tokens and retains exact known
-answers. Reusing the bare client avoids repeated local tokenizer initialization while each observation keeps
-fresh requests, counters and budgets; the study's running workers predate that optimization. Full evidence,
-hardware identities and limitations: [`scalability/report.md`](results/scalability/report.md).
+All seven batches regressed for both models, including the intended-benign control. All three methods found
+six at a 2% budget, then all seven by 20% for Gemma and 50% for Qwen. With a full-suite allowance, their
+mean costs spanned 3.31–3.39% of a Gemma suite and 4.14–4.31% of a Qwen suite. This sample cannot
+measure clean-check cost or false alarms. All 308 fresh audit requests matched. A separate 8,154-token
+check validated reuse of the bare client after collection. [Per-method costs, capacity profile and audit evidence](results/scalability/report.md)
 
 **Calibration with passing and sparse-fault batches (2026-12-01).** The
 follow-up freezes 48 batches per model, split into 24 calibration and 24 held-out evaluation batches. Each
@@ -1146,53 +1094,26 @@ Holding out prose families introduces a distribution shift; the nominal 10% cali
 established production miss-rate bound. All policies use the coverage floor and failure confirmation.
 A budget that leaves attainable coverage unfinished yields an inconclusive verdict, even below the clean threshold.
 
-Gemma's calibration has eight passing controls and sixteen regressions. Its held-out split has twelve
-regressions and twelve clean batches: all eight controls still pass, as do four of the sixteen previously
-revealing fault candidates. All three calibrated methods find all twelve regressions without a token limit,
-with no incorrect clean verdict, false alarm or inconclusive result. Costs below are percentages of a
-baseline suite; the final column averages only each model's observed clean batches.
+Both calibration splits had eight passing controls and sixteen regressions. In held-out evaluation,
+four of Gemma's sixteen intended fault batches passed. All eight intended-clean controls passed on
+each model. With unlimited tokens, calibrated detection was:
 
-| Model | Method | Detected / regressions | False clean | Calibrated mean cost | No early stop mean cost | Clean, calibrated mean cost |
-|---|---|---:|---:|---:|---:|---:|
-| Gemma | Exact | 12 / 12 | 0 | 5.74 | 11.71 | 8.68 |
-| Gemma | Factorized | 12 / 12 | 0 | 9.28 | 11.12 | 16.95 |
-| Gemma | Grouped | 12 / 12 | 0 | 7.55 | 11.83 | 12.07 |
-| Qwen | Exact | 16 / 16 | 0 | 10.24 | 10.24 | 6.28 |
-| Qwen | Factorized | 15 / 16 | 1 | 9.96 | 10.56 | 6.28 |
-| Qwen | Grouped | 16 / 16 | 0 | 9.14 | 10.14 | 3.29 |
+| Model | Held-out regressions | Exact | Factorized | Grouped |
+|---|---:|---:|---:|---:|
+| Gemma | 12 | 12 | 12 | 12 |
+| Qwen | 16 | 16 | 15 | 16 |
 
-Detection and false-clean counts refer to the calibrated policy. Qwen's held-out split has sixteen
-regressions and eight clean controls, with eight regressions at each component count. Disabling early
-stopping finds all sixteen regressions with every method. Factorized inference's one incorrect clean
-decision is on a twelve-component batch: 56 tests cost 29.91% of a suite, but leave 104 runnable tests
-untested despite completing the coverage floor. Without the early stop, `WF4-02` reveals the regression
-after 71 tests at 44.32%. Every other factorized check costs the same, so the entire mean-cost reduction
-comes from the miss. Its frozen threshold is retained. The observed miss fraction, 1/16 (6.25%), is not
-a validated production bound. The clean-cost column averages twelve observed clean batches for Gemma
-and eight for Qwen; neither model has a false alarm or an inconclusive check with unlimited allowance.
+Gemma's calibrated exact method cut mean suite cost from 11.71% to 5.74%. On Qwen the entire saving
+from factorized stopping came from the missed regression. It called the change clean after 56 tests with
+104 runnable tests left. With early clean stopping disabled, `WF4-02` revealed the regression on test 71.
+All methods caught all sixteen Qwen regressions with early clean stopping disabled. The observed miss
+fraction of 1/16 applies only to these batches.
 
-Without early stopping, Gemma's clean mean cost is 20.63% for every method. Exact inference is cheaper overall
-with calibration, but a tight budget changes the comparison: at a nominal 10% budget, exact, factorized and
-grouped inference find 11, 12 and 10 regressions, with three, five and six inconclusive checks respectively
-and no incorrect clean verdict. Budget exhaustion remains separate from a clean decision; actual cost can
-overrun the nominal allowance when a test or its confirmation costs more than estimated.
-At that same budget on Qwen, exact, factorized and grouped inference detect 9, 9 and 10 of sixteen
-regressions, with eight, eight and seven inconclusive checks and no incorrect clean verdict. Their mean
-costs are 4.08%, 4.09% and 3.78%; calibration does not change these finite-budget results.
-
-Gemma's recording is complete and validated: 6,494 valid reached-case observations, no disagreements or
-retries, and 40 planned fresh audit observations making 246 matching requests with no changed outcome.
-Collection and planned audits cost 52,192,658 tokens, separate from the policy costs above. Qwen's calibration
-also has eight passing controls and sixteen regressions. Its complete recording has 6,508 valid observations,
-no disagreements or retries, and 40 planned fresh audit observations making 224 matching requests with no
-changed outcome. Qwen's total collection cost is 78,725,172 tokens including the additional checks below.
-Four H100 GPUs began the study, two per model. After Gemma finished, Qwen continued on the freed GPUs,
-retaining complete cases and the calibration hash across checkpointed scheduling changes. The additional
-endpoint checks contribute 56 matching fresh answers over 24 observations and 130,024 paid tokens, reported
-separately from the planned end audits. All 526 fresh audit requests across both models and the scheduling
-checks match. The exact method remains the default. Sources, assignments, cost journals and audit observations
-are under `runs/sparse_batches/`; the validated report and compact evidence are in
-[`sparse_batches/report.md`](results/sparse_batches/report.md).
+At a nominal 10% budget, exact, factorized and grouped detection fell to 11, 12 and 10 on Gemma,
+and 9, 9 and 10 on Qwen. Budget-limited checks were inconclusive. The measured costs include confirmation,
+which can overrun a nominal allowance. The report separates per-policy costs from collection and audit
+spend, including the handoff to additional endpoints. All 526 fresh audit requests matched.
+[Per-budget tables, case identities and audit evidence](results/sparse_batches/report.md)
 
 ### 5.6 Without the replay: the strategies over the whole suite
 
@@ -1295,7 +1216,7 @@ fails. The rule never caused a false verdict. Below a 10% budget it often cannot
 
 ### 5.8 Serving variation and GPT-OSS repeatability
 
-Both were recorded on the app as it was before the fixes of `TODO.md` §3, with five repetitions, the baseline one
+The early Qwen and GPT-OSS studies used the app as it was before the fixes in [the work plan](../TODO.md), with five repetitions, the baseline one
 test at a time and the changed copies many at once: Qwen3.8-27B (`runs/qwen7`, `docs/results/qwen7/`) and
 gpt-oss-120b (`runs/gptoss7`, `docs/results/gptoss7/`). Neither is a clean ground truth (`docs/EXPERIMENT.md` §6
 has the tests each model gets wrong):
@@ -1325,186 +1246,97 @@ What follows for a pipeline:
 - before trusting a ground truth or a stopping rule, measure how much the model's answers vary under the serving
   setup the selection will run on, one test at a time and in batches. The empty change measures exactly that.
 
-**Current GPT-OSS controls with prefix caching disabled.** `runs/gptoss8_exact` fixes the current source and
-catalog and makes three sequential passes over all 180 tests in each of three phases: reference, same-start
-control and restart control. One GPT-OSS-120B copy spans both fmi0 H100 80 GB GPUs with vLLM 0.31.0, tensor
-parallelism 2, seed 0, a 32,768-token context and a 4,096-token response limit. The agents and judge share the
-model. Every request is fresh; client answer caches, prefix caching and automatic HTTP retries are disabled.
+**Which GPT-OSS recordings can be compared?** The 43-change comparison and the later stopping study use
+separate baselines. Agreement on one server start did not establish compatibility on a later start.
 
-All 1,620 observations are valid. Each phase makes 3,075 requests over 913 distinct keys, with no key receiving
-multiple application-visible answers. All 6,150 control requests match the fixed reference; no control request
-is novel. The same 153 tests pass and 27 fail in every phase, with no change in classification or failed checks.
-Each phase costs 5,538,231 tokens, or 16,614,693 for the complete setup and validation study. Server request
-counts and independently recomputed answer/cost journals agree. See the [report](results/gptoss8_exact/repeatability.md)
-and adjacent `evidence.json`.
+| Recording or control | Observation | Consequence |
+|---|---|---|
+| Initial reference, same-start and restart controls | All 1,620 observations were valid. All 6,150 control requests matched the reference, with 153 baseline-passing tests. | The original comparison used the qualified restart. [Control protocol and costs](results/gptoss8_exact/repeatability.md) |
+| Later start with matching recorded settings | 429 known requests had different answers and 17 tests flipped pass/fail, despite agreement within that start. | The next study required a fresh reference. [Later-start audit](results/gptoss_stopping/report.md) |
+| Fresh batch-invariant reference | All 1,620 sequential observations agreed across the reference and its controls. An additional 540 observations agreed at the intended 16-worker load on fmi0. An eight-worker HPC audit had 426 different known answers and 11 pass/fail flips. | Only the qualified fmi0 start supplied changed-source observations. [Fresh controls](results/gptoss_stopping/repeatability.md) · [Serving diagnostics](results/gptoss_stopping/serving_diagnostics.json) |
 
-Answer equality excludes generated tool-call identifiers, usage and hidden reasoning. This finite agreement
-supports the current reference under the measured settings, without guaranteeing future agreement. The older
-study used another application and serving configuration, so the two studies do not isolate the causal effect
-of prefix caching.
+Answers are compared on application-visible content and tool calls, excluding generated call IDs, usage
+and hidden reasoning. The earlier and later studies changed the source or serving configuration as well
+as cache settings, so their differences cannot be attributed to prefix caching alone.
 
-**GPT-OSS's frozen 43-change comparison.** The 7,740 changed test pairs split into 1,406 reached pairs and
-6,334 pairs that replay to the end. Three fresh observations per reached pair give 4,218 valid observations,
-with no variation in complete outcomes. Replayed pairs enter the histories as marked stand-ins, not as
-independent live validation of unchanged-request behavior. All 11,766 known requests among the 29,985 fresh
-calls match the reference, and none of the 5,757 distinct request keys across changed runs has multiple
-application-visible answers. These changed runs use the audited second server start only. Collection costs
-54,752,505 tokens and takes about 5 hours 54 minutes on both fmi0 GPUs; the attempted HPC endpoint cannot
-start because another process occupies an assigned GPU and contributes no observations. All owned GPU
-resources are released after collection.
+**Frozen comparison of 43 changes.** Three fresh observations for each of 1,406 reached pairs gave
+4,218 agreeing outcomes. The other 6,334 pairs used marked replay stand-ins. Twenty-seven changes
+regressed, including three intended benign edits. Two regressions were found entirely by replay.
+At a 20% budget, `observed_diverse` and `risk_aware_ts` found all 27 for mean new-request costs
+of 1.50% and 1.64% of a baseline suite. Fixed-threshold `adaptive_bayes` found 24 for 0.84% and
+still missed three at a full budget. The exact-cache whole-suite baseline cost 14.31%. These are
+offline decision costs over all 43 changes. Setup and fresh observation costs are reported separately.
+[All orders, costs and intervals](results/gptoss8_exact/report.md) · [Comparison evidence](results/gptoss8_exact/comparison_evidence.json)
 
-Full histories, including replayed failures, reveal **27 regressing changes**. Three of the nine intended
-benign changes regress: `benign_orchestrator_prompt_wording`, `benign_routing_guidance_reordered` and
-`benign_skill_prose_reflow`. Ten intended regressions reveal no new failure. Intentions remain metadata;
-detection uses observed failures relative to the 153 tests passing on the baseline. Two regressions have
-a failure caught entirely by replay, and four other changes reach no test, so six checks need no model.
-The full suite through an exact request cache, with no stop at failure, costs 14.31% of one baseline suite
-on average. The baseline suite costs 1,846,077 tokens.
+**Held-out stopping comparison.** The new study fixed 160 distinct source edits before observing outcomes.
+It used 24 to learn sensitivities and 68 to fit thresholds, then sealed those thresholds before evaluating
+the remaining 68. All three policies used the same exact Bayesian order, coverage floor, confirmation rule
+and recorded outcomes. Four of the held-out changes were comment controls and all passed. Of 44 observed
+regressions, replay caught one before any live call.
 
-Selection code is fixed and every evaluated change is held out of training. Five seeds and the existing
-2%, 5%, 10%, 20%, 30%, 50% and 100% budgets give 16,555 conventional rows and 19,565 replay-first rows.
-This is an offline comparison of recorded outcomes and costs, not independent live execution of each
-strategy. No stopping threshold is fitted or transferred from another model. At a nominal 20% budget:
+| Early clean stopping | Regressions found | False clean verdicts | Mean live tokens per change |
+|---|---:|---:|---:|
+| Fixed threshold 0.05 | 39/44 | 5 | 49,887 |
+| Calibrated by change group | 40/44 | 4 | 52,347 |
+| Disabled | 44/44 | 0 | 55,188 |
 
-| replay-first order | regressions found | mean suffix cost | mean new-request cost |
-|---|---|---|---|
-| `observed_diverse` | 27/27 | 1.92% | 1.50% |
-| `risk_aware_ts` | 27/27 | 2.06% | 1.64% |
-| `adaptive_bayes` (default stopping) | 24/27 | 1.06% | 0.84% |
+The table holds at each tested budget from 20% of a suite through unlimited. No policy exhausted those
+budgets or raised a false alarm. At 10%, the three policies exhausted the budget on four, four and five
+changes respectively. Calibration reduced text misses from four to one, while code misses rose from one
+to two and configuration misses from zero to one. On the changes no test reveals, calibration saved 3% of a clean
+verdict's cost (2.88% against 2.97% of a suite). This study is the main reason `traceeval check` gives no early
+clean verdict by default (§5.4).
 
-Costs average all 43 changes and are percentages of a baseline suite. Suffix cost charges every request
-after divergence; new-request cost also caches known requests after divergence. Setup and collection costs
-are excluded. No strategy raises a false alarm in this sample. Full tables for all thirteen orders,
-budget curves and intervals over changes are in the [report](results/gptoss8_exact/report.md); the separate
-[comparison evidence](results/gptoss8_exact/comparison_evidence.json) retains the frozen inputs, full
-revealing-test sets, metrics and hashes. The earlier control evidence remains unchanged.
-
-The default Bayesian rule incorrectly calls `benign_orchestrator_prompt_wording`,
-`benign_routing_guidance_reordered` and `skill_publish_drop_link_validation` clean even at a nominal 100%
-budget. These early-stop misses motivate GPT-OSS-specific calibration. The separate study below uses new
-changes assigned in advance to learning, calibration and evaluation, including passing controls and
-prompt/prose edits. It compares early clean stopping policies under the same exact inference method.
-
-**Later-start qualification (2026-12-02).** An additional three-pass audit completed all 540 observations,
-but did not reproduce the fixed GPT-OSS reference. Of 2,904 requests, 1,572 were known and 429 of those
-received different answers; 1,332 were new after divergence. Seventeen tests flipped pass/fail and 24
-changed complete outcomes. Within this start, repeated answers and outcomes agreed. Model revision, GPU
-UUIDs, software versions and captured serving settings matched; metadata alone did not establish compatibility.
-Client journals retain all 5,142,972 paid tokens. The original published control and comparison evidence stays
-unchanged. A new 160-source plan is frozen (24 learning, 68 calibration, 68 evaluation), excluding aliases
-of all earlier changes; it requires a fresh qualified reference and inherits no previous mutation outcomes.
-
-The candidate HPC endpoint also fails compatibility with that fresh reference. Its eight-worker control
-has 540 valid observations, 426 different answers among 1,608 known requests, 11 pass/fail flips and
-15 complete-outcome differences. Within the endpoint, repeated answers and outcomes agree. A sequential
-diagnostic on three selected tests reproduces nine answer differences and two outcome flips; another
-start with eager execution preserves all nine outcomes but still differs on six known answers. These
-diagnostics do not qualify an endpoint or isolate a cause. Their combined 5,437,593 tokens and verified
-request counts are retained in [the serving evidence](results/gptoss_stopping/serving_diagnostics.json).
-The fresh fmi0 reference agrees across all 1,620 sequential observations and 9,108 requests, with 157 passing
-and 23 failing tests. Its sixteen-worker audit also agrees across 540 observations and 3,036 requests;
-the server log verifies the intended peak of sixteen simultaneous requests. The recovered workers completed
-3,656 of 3,658 fitting pairs on that same start, including all 3,003 policy-eligible reached pairs and all
-nine fresh audits. The 24 learning changes supplied the test sensitivities. Two calibration sources yielded
-no valid observation for `WF4-01` after three attempts each. That test failed every original-application
-control. A dated amendment retains these two pair outcomes as missing and requires valid observations for
-every selectable pair and fresh audit. The thresholds were frozen before any held-out collection.
-[Reference controls](results/gptoss_stopping/repeatability.md) ·
-[Fitting checkpoint and costs](results/gptoss_stopping/collection.md)
-
-**Held-out stopping comparison.** Of the 68 held-out changes, 44 regressed, including one caught by replay.
-All four held-out comment controls passed. At each tested budget from 20% through unlimited, fixed 0.05
-detected 39/44 and issued five false clean verdicts for 49,887 mean live tokens. Calibrated stopping
-detected 40/44 and issued four for 52,347 tokens. Disabling early clean stopping detected 44/44 for
-55,188 tokens, or 3.03% of a full baseline suite. All three had zero false alarms and zero budget
-exhaustions at these limits. At a 10% budget, four fixed, four calibrated and five disabled checks
-ended inconclusively through budget exhaustion. Calibration reduced text misses from four to one,
-while code misses rose from one to two and configuration misses from zero to one.
-
-All 2,391 selectable held-out pairs and 11 fresh audits were valid. On one further source,
-`g_paramdesc_route_to_agent_4`, `WF4-01` returned the server error on all three attempts. Its held-out
-outcome remains missing. Across all splits there were
-three missing pair outcomes, 5,394 valid selectable pairs, and agreement on all 196 fresh audit answers.
-Independent replay of the recorded costs and outcomes verified all 1,428 policy decisions.
-[Held-out report](results/gptoss_stopping/report.md) · [Evidence](results/gptoss_stopping/evidence.json)
+**Missing observations.** Two calibration sources repeatedly failed to produce a valid `WF4-01`
+observation, including on isolated retry. The test had failed every original-application control.
+Before threshold fitting or held-out collection, a dated amendment retained those outcomes as missing
+and required valid observations on every policy-eligible pair and fresh audit. A third pair on the
+same test was missing in held-out evaluation. All 5,394 eligible pairs and all 20 fresh audit pairs
+met the observation rule. All 196 fresh audit answers agreed, and independent replay verified all
+1,428 policy decisions. [Fitting checkpoint and amendment](results/gptoss_stopping/collection.md) ·
+[Held-out report](results/gptoss_stopping/report.md) · [Policy evidence](results/gptoss_stopping/evidence.json)
 
 ### 5.9 Take-aways
 
-What the experiments say, in the order a team would act on them. The numbers are Gemma's.
-
-1. **Keep the model's answers, not only the traces.** A cassette keyed by the exact request lets every test run
-   again after a change in seconds; a fifth of the changes then need no model, and the others reach 40 of the 180
-   tests on average (§5.2, §5.3).
-2. **Measure whether each server repeats its answers and outcomes,** with the empty change, across starts
-   and at the intended collection load (§5.8, §5.2). Sequential execution without prefix caching established
-   agreement under the measured Gemma and Qwen settings; it does not certify another endpoint or future start.
-3. **Compare with a cache, not with the full suite.** The cache brings a second run of the suite to 13.5% of its
-   tokens with no method; replay-first costs 5% to 7%, because knowing which tests a change reaches lets a run end
-   at its first failure (§5.2).
-4. **Compare strategies under the same rules:** end every run at its first failure, and leave out the tests the
-   model already fails (§3).
-5. **Order for cost, not for detection.** Over the reached tests every order finds nearly every regression, and a
-   good one does it for half the tokens of a random one (§5.2). Without the replay, the strategies that do not read
-   the change stay at a random order's level (§5.6).
-6. **Stop early only with a miss rate you chose,** set per group of changes and on a score that travels to changes
-   unlike the past ones, and record enough changes of the groups whose clean verdicts cost the most (§5.4).
-7. **Confirm a failure, and make the mandatory properties a rule.** Running a failing test again removes most false
-   alarms (§5.4); testing every mandatory property a change may affect costs under one extra test per change and
-   catches a change the stopping rule alone misses (§5.7).
-8. **Know which prompts every test reads, and record traces all the same.** An edit to such a prompt reaches the
-   whole suite (153 of the 180 tests here). Traces give the dependencies an order and a coverage report need, where
-   hand-written metadata finds 61% of the regressions (§5.6).
-
----
+1. **Record exact requests, answers and traces.** The cassette settles tests whose requests are already
+   known. Traces help order the remaining tests and report coverage. A shared prompt edit reached 153 of
+   Gemma's 180 tests. Hand-written dependency metadata alone found 61% of the regressions (§5.2, §5.6).
+2. **Qualify the serving setup.** Compare fresh answers and complete test outcomes on the unchanged app
+   within a start, across starts and at the intended load. Agreement on an earlier endpoint was insufficient
+   for GPT-OSS (§5.8).
+3. **Use a whole-suite exact-match cache as the cost baseline.** On Gemma it cost 13.5% of the suite,
+   compared with 5–7% for replay-first. Apply the same rules to every order: skip tests already failing on
+   the original app and stop on the first failure. A good order cost about half as many tokens as a random
+   one on Gemma's reached tests (§3, §5.2).
+4. **Leave early clean verdicts off unless a workload earns them.** The budget alone never calls a regression
+   clean. An early clean verdict halved the cost of clearing hand-written changes but saved 3% on GPT-OSS, where
+   it missed four of 44 regressions (§5.4). Before allowing one, fit a threshold per group on compatible past
+   regressions and evaluate it on held-out changes. The nominal miss rate assumes exchangeability.
+5. **Confirm failures and cover mandatory properties.** On Gemma, repeating a failure removed most false
+   alarms. Covering the mandatory properties affected by a change cost under one extra test per change and
+   caught a regression the stopping rule alone missed (§5.4, §5.7).
 
 ## 6. Roadmap
 
-The plan the work follows, with what is done and what is open, is [`TODO.md`](../TODO.md). In short:
+The next external validation is the tau2-bench airline pilot. Its 50 tasks have a reward based on database
+state and the agent's communication. The plan uses the local model for both the agent and simulated user,
+with six policy edits, four tool-code edits and two benign controls. The pilot has been scoped only.
+[Implementation priorities and pilot details](../TODO.md)
 
-| | state |
-|---|---|
-| the testbed, the strategies, replay-first, the stop with a bounded miss rate, the generated changes, the batches | done on Gemma's recordings (§5.2 to §5.6) and on Qwen's (§5.2 to §5.4) |
-| daily operation: live isolation and versioned baseline refresh with fresh audits | implemented; two-day refresh and full-recording comparison validated on Gemma and Qwen (§5.5) |
-| adaptive ordering for larger batches, retaining every changed component instead of truncating to eight | implemented; held-out comparison, capacity through 256 components, seven initial batches and a separate 48-batch calibration study per model are complete (§5.5); calibrated factorized inference misses one Qwen regression; representative production calibration remains open, see TODO §9 |
-| GPT-OSS repeatability, 43-change comparison and separate stopping study | complete (§5.8). Three default clean-stop misses on the original 43 changes. On 68 new held-out changes, calibrated stopping found 40/44 regressions and disabling early clean stopping found 44/44 at budgets of 20% and above. |
-| a second application: tau2-bench, a public benchmark of tool-using agents with a simulated user (`docs/REFERENCES.md`). The airline domain has 50 tasks with a reward computed from the database state and the agent's communication, and no model judge. The local model plays both the agent and the user, the controlled changes mutate the policy and the tool code (12 mutations: 6 policy, 4 tool-code, 2 benign), and the replay evaluator and the strategies run unchanged | after GPT-OSS stopping calibration; scoped but not installed or run |
-| open questions of method | tuning $\varepsilon$, the priors and the discount; sensitivity to budget definitions (time against tokens); more repetitions for the models whose answers vary |
-| the paper | drafted: `docs/paper/main.tex` (§7) |
-
-Re-planning after a failed step is built on a branch and waits for one product decision (`docs/AEM_ALIGNMENT.md`
-§4.1).
-
----
+Open research questions include how the stopping threshold, priors and discount transfer to a new workload,
+how the comparison changes under time budgets, and how many repetitions models with variable answers require.
+The product decision about re-planning after a failed step is tracked in [AEM alignment](AEM_ALIGNMENT.md).
 
 ## 7. Paper
 
-The draft is `docs/paper/main.tex` (build with `latexmk -pdf main`), written around replay-first from the numbers
-of §5.2 to §5.4. Its sections, in order:
+The manuscript describes replay-first, adaptive ordering, stopping, live isolation and baseline refresh.
+Its evaluation compares these methods on the recorded changes and discusses the limits of reusing model
+answers. The appendix specifies the strategies and constants. To rebuild the PDF, run
+`latexmk -pdf main` from `docs/paper/`. [Paper](paper/main.pdf) · [LaTeX source](paper/main.tex)
 
-1. the setting, what is new, and how to read the paper;
-2. the terms and the notation;
-3. replay-first: the mechanism, its two conditions, what a reached test costs;
-4. ordering and stopping over the reached tests, a failure confirmed by a repetition, batch isolation and audited baseline refresh;
-5. the testbed: the application, the tests, the changes, the models and the recordings;
-6. the evaluation in five questions, each opening with its answer, and its threats;
-7. the take-aways;
-8. the conclusion with future work.
-
-The strategies' constants and algorithms are in an appendix.
-
-The venues are ASE, ISSTA or ICST, with a software-engineering framing: regression test selection for LLM-based
-systems, a mutation-based ground truth, a stopping rule with a guarantee. The alternative is NeurIPS D&B or
-EMNLP, with the testbed as the headline.
-
-Positioning, from the related work (`docs/related_work.md` §8 and its list of claims to avoid):
-
-| | |
-|---|---|
-| not new | replaying recorded answers into changed code (test factoring, Chronicle); paying a test only after its divergence (mutable replay, exact-match caches) |
-| what the paper claims | the replay as a classification of the suite, before any model call, into tests whose outcome is known and tests the change reaches; selection, ordering and stopping on the reached tests, against test-selection baselines, on hand-written and generated changes; the condition measured at the level of the request, the run and the outcome, with the empty change as reference; a clean verdict with a bounded miss rate (§5.4) |
-| the baseline in every cost | the whole suite re-run through an exact-match cache (§5.2) |
-
----
+ASE, ISSTA and ICST are candidates for the regression-testing contribution. A benchmark-centered paper
+would instead target NeurIPS D&B or EMNLP. Position the method against test factoring, Chronicle and
+whole-suite exact-match caching. [Literature comparison](related_work.md#closest-competitors-ranked)
 
 ## 8. Questions still to settle with the Adobe Team
 
@@ -1521,8 +1353,8 @@ budgets with early stopping.
 3. Eval datasets. Can items be run individually and their costs attributed? Our dataset items are selectable
    units; the routing dataset is run in route-only mode.
 4. Oracles. Which properties are deterministic and which are judged? Which are release blockers (the safety set)?
-5. Budgets. Tokens, time or both; per PR or nightly? Is a partial run with an explicit "clean with probability p"
-   statement acceptable to the team? This is what the stopping rule outputs.
+5. Budgets. Tokens, time or both; per PR or nightly? Would the team accept an early clean verdict at a calibrated
+   group-level miss rate, and how should a budget-limited inconclusive run affect a release?
 6. Re-planning. Should a single publish request for a page with a broken link be repaired or refused? The
    re-planning branch waits for this answer (`docs/AEM_ALIGNMENT.md` §4.1).
 

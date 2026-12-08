@@ -1,27 +1,12 @@
-"""contract clause -> property test (L2) and, for pure functions, a proof attempt (L5).
+"""Check function and behavioral contracts with generated tests and an experimental Z3 translation.
 
-Two shapes.
+Function contracts use inputs, assume and ensures fields. Hypothesis searches for counterexamples;
+the optional solver path translates a limited straight-line function into a symbolic expression.
+That translation has known fidelity gaps: a successful solver result is not a general proof of the
+Python implementation. See scripts/analysis/sdd/probe_contracts.py and TODO.md.
 
-A function contract (pure function of the implementation):
-    function: services/workflow.py::review_age_ok
-    inputs: {age_days: int, max_age_days: int}
-    assume: max_age_days >= 1                         # domain, optional
-    ensures: result == (0 <= age_days <= max_age_days)
-    probe_outside_domain: true                        # report violations outside `assume` as a gap
-  Hypothesis searches for a counterexample (L2). Then the function's source is translated into a Z3
-  expression - straight-line bodies only: assignments and one return over arithmetic, comparisons and
-  boolean operators - and ``assume and not ensures`` is handed to the solver: unsat = proven for all
-  inputs (L5), sat = counterexample. Loops, branches and calls are not translated: the clause then
-  stays at L2 and the record says so.
-
-A behavioural contract (property of the agent system, quantified over the product model or over data):
-    forall: {tool: write_tools}                       # a finite set: write_tools, catalog_cases, [a, b, c],
-                                                      # {skill_write_tools: <skill>}; or a Hypothesis strategy
-                                                      # {n: {integers: {min_value: 1, max_value: 120}}}
-    scenario: {case: "=first_case_calling(tool)", fault_profile: "='ack_timeout_once:' + tool"}
-    ensures: run.passed and audit_count(run, tool) == audit_count(baseline_run(run.test_id), tool)
-  Model sets are enumerated exhaustively; Hypothesis strategies are sampled (``examples``, default 40).
-"""
+Behavioral contracts enumerate a finite product-model domain or sample a Hypothesis strategy, run
+the specified scenarios and check ensures. Clause templates and examples are in spec/catalog.yaml."""
 
 import ast
 import copy

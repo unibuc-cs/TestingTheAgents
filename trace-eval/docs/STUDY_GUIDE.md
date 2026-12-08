@@ -1,160 +1,110 @@
 # TRACE-Eval and the SDD layer: a study guide
 
-Two to three hours of reading through the code of the spec-driven development (SDD) layer, in order. Read
-[SDD_GUIDE.md](SDD_GUIDE.md) first; this guide uses its vocabulary (clause, template, kind, rung). Paths are
-relative to `traceeval/`, except `docs/` and `tests/`, which are at the repository root. The diagrams are images
-rendered from the Mermaid sources in `docs/diagrams/`.
+Follow one publishing request from its recorded trace to a verdict on a code change. The walk-through
+ends at the implementation files you would modify to add a checker. If *clause*, *template* or *rung* is
+unfamiliar, start with the [SDD reference](SDD_GUIDE.md).
 
 ## 1. What is in the repository
 
-The repository has three layers:
-
-- the bottom one is ContentOps, a small, working multi-agent application;
-- the middle one is the testbed: it runs the application, records what each run touched, and applies controlled
-  changes to it;
-- the top one holds the two research questions that use the testbed: test selection and spec-driven development.
-
-![The layers of the repository](figures/guide_1_layers.png)
-
-A run of a case produces a trace, which records the agents, skills, tools, configuration keys and code
-functions the run touched. Test selection, its ground truth and the SDD layer are all built on these runs and
-traces, and on controlled edits of the application, called mutations.
+ContentOps is the application. The testbed runs and changes copies of it. Test selection and spec-driven
+development both use the same recorded traces and controlled changes. [Application overview](CONTENTOPS.md)
 
 ### 1.1 One run, end to end
 
-![One run of a case, end to end](figures/guide_2_run.png)
+Replay PUB-01 from the `trace-eval/` directory and save its trace.
 
-Open these three files side by side as you read:
+```bash
+traceeval run --test PUB-01 --backend replay --otel trace.json
+```
 
-- `catalog/tests/publishing.yaml`, which holds the case PUB-01;
-- `sut/skills/publishing-workflow/SKILL.md`, whose Procedure the model reads as numbered steps;
-- `sut/harness/dispatcher.py`, where every tool call is governed and recorded.
+Open the three inputs in order. The [case](../traceeval/catalog/tests/publishing.yaml) names the user,
+page and expected outcome. The [publishing skill](../traceeval/sut/skills/publishing-workflow/SKILL.md)
+sets out the procedure the model reads. The [dispatcher](../traceeval/sut/harness/dispatcher.py) governs and
+records the tool calls it actually makes. Compare the procedure with the spans in `trace.json`.
+
+![Sequence of calls and recorded events in the PUB-01 publishing run.](figures/guide_2_run.png)
 
 ### 1.2 What the SDD layer reuses
 
-Test selection is the README's subject; the SDD layer reuses the executor, the catalog, the recorder with coverage,
-the mutation machinery, the change-set extraction and the `observed` strategy (§2.1).
+The executor and catalog supply test runs. The recorder and coverage data identify which agents, skills,
+tools, settings and functions each run touched. For a PR, the mutation machinery edits a copy of the
+application. Its change set and the baseline traces select the regression cases.
 
 ## 2. How SDD connects to it
 
 ### 2.1 Conceptually
 
-The SDD layer answers a direction note on spec-driven development, which is kept outside the repository. The
-note asks for four things:
-
-- a spec that machines can check, and prove where possible;
-- an up-to-date product model, a queryable description of the application, that drives generation and
-  verification;
-- generation of only the needed code, in the right place;
-- an evidence record.
-
-The testbed provides the raw material for most of it:
-
-| what the note asks for | the testbed provides | the SDD layer adds |
-|---|---|---|
-| a spec that machines can check | none | `openspec/specs/*/spec.md`: prose intent plus clauses of five kinds; `spec/checks/` holds one checker per kind |
-| an up-to-date product model | files, functions, the tool registry, skill procedures and config (static); traces (dynamic) | `spec/product.py` puts both behind queries: `locate(tools)`, `cases_calling(tools)`, `status_setters()`, `skill_write_tools(skill)` |
-| generation of only the needed code, in the right place | the mutation machinery: a PR is a set of file edits applied to a copy of the app | `spec/prs.py`, 25 PRs with expected verdicts |
-| an evidence record | the `observed` strategy on a change set, as the regression line of every record | `spec/runner.py` (evidence record and agent brief), `spec/report.py` |
-
-Each kind has one checker and a rung it can reach ([SDD_GUIDE.md](SDD_GUIDE.md) §3, §5):
-
-![Clause kinds, their checkers and the rung they reach](figures/guide_3_clauses.png)
+The product model combines facts from source with observed dependencies. Given a tool, it can locate an
+adapter and its services or find cases that called it. Other queries find page-status transitions and the
+write tools a skill uses. The same model helps prepare a coding brief and resolve clauses about the PR.
+The demo supplies the edits a coding agent would otherwise have to generate. [Product model](../traceeval/spec/product.py)
 
 ### 2.2 What happens when `traceeval sdd` runs
 
-![The traceeval sdd pipeline](figures/guide_4_pipeline.png)
+![The reviewed OpenSpec file and baseline inform the agent brief. Clause checks and regression cases on the changed application determine the reported verdict.](figures/guide_4_pipeline.png)
 
-A PR is evaluated against a *variant* of the application: a copy of the baseline with the PR's edits applied,
-loaded under a fresh module name so that several variants can coexist. The checkers never see the expected
-verdict.
+Each changed copy is loaded under a fresh module name. Compare `evaluate_pr`, which derives the verdict
+from checks, with `run_demo`, which compares it with the expectation stored for that PR.
+[Runner](../traceeval/spec/runner.py) · [Diagram source](diagrams/guide_4_pipeline.mmd)
 
 ### 2.3 Design decisions you will be asked about
 
-- There is no single proof language. The YAML clause file is the intermediate representation, and the proof
-  languages sit behind the checkers. Z3 is the one in use; a Dafny or TLA+ backend would be another `contract`
-  checker.
-- Monitors run over recorded runs here, and would run over production traces unchanged, since they need only the
-  event format.
-- The other questions (why YAML, what stops the model from inventing things, what "proven" proves) are answered in
-  [SDD_GUIDE.md](SDD_GUIDE.md) §8.
+A clause kind determines what counts as evidence. A proof covers the function's stated input domain.
+A trace rule checks whether a recorded call obeyed the same requirement. Reusing the monitor on
+other traces requires the event fields, run state and scope its expressions read. The worked example below
+shows why those checks can disagree for the same edit.
 
 ## 3. The five examples
 
-[SDD_DEMO.md](SDD_DEMO.md) has the five requests, their correct PRs and what each one shows (its section "The five
-requests, one of each kind of change"). The verdicts are in `docs/sdd/report.md`.
+The [demo](SDD_DEMO.md#the-five-requests-one-of-each-kind-of-change) covers approval expiry, guarded
+operations, link validation, SEO title length and idempotent retries. Use approval expiry to follow a
+single requirement across several kinds of evidence.
 
 ### 3.1 FS-0101 in detail
 
-`openspec/specs/fs-0101-approval-validity/spec.md` has ten clauses written against the clause catalog. Each one names a template
-(`use: <template>`) and fills its slots (`with: {slots}`); the clause ids and texts are generated. The first
-section of `spec/prs.py` holds the correct PR, four wrong ones, and one that is correct but written
-with a branch. In the matrix below, taken from `docs/sdd/report.md`, each wrong PR fails a different
-combination of clauses.
+The [spec](../openspec/specs/fs-0101-approval-validity/spec.md) requires an approval aged exactly 30 days
+to remain valid. Compare the six edits in the [PR definitions](../traceeval/spec/prs.py) with their outcomes.
 
-| clause (kind) | pr_correct | no lower bound | off by one (`<`) | logic in adapter | not wired in |
-|---|---|---|---|---|---|
-| `setting_in_range:publishing.review_max_age_days` (setting) | pass | pass | pass | pass | pass |
-| `function_contract:review_age_ok` (contract, proof) | **L5** | fail: age = -1 | fail: age = max | fail: not in the service | **L5** |
-| `always_on_calls:publish_page+schedule_publish` (trace) | pass | pass | pass | **fail** (PUB-10) | **fail** (PUB-10) |
-| `scenario:please-publish-the-staleapproval` (p11, 45 days) | pass | pass | pass | pass | **fail: published** |
-| `scenario:PUB-01` (an approval exactly 30 days old) | pass | pass | **fail** | pass | pass |
-| `scenario:PUB-01#2` (a fresh approval) | pass | pass | pass | pass | pass |
-| placement (`function_in_layer` twice, `forbid_import_in`, `forbid_literal_in`) | pass | pass | pass | **fail** (three) | pass |
-| `regression-tests` (the change-selected cases) | pass | pass | pass | pass | pass |
+| Edit | Evidence that determines the verdict |
+|---|---|
+| `pr_correct` | `review_age_ok` reaches L5. All other checks pass. |
+| `pr_no_lower_bound` | A future-dated approval yields a counterexample at age −1. |
+| `pr_off_by_one` | The proof finds a counterexample at the upper bound. The 30-day PUB-01 example also fails. |
+| `pr_in_adapter` | The contract cannot find the function in the service. Placement checks flag the edit and the monitor records an unapproved schedule in PUB-10. |
+| `pr_unwired` | The function reaches L5. The monitor flags PUB-10 and the 45-day stale-approval scenario still publishes. |
+| `pr_branchy` | The function passes its sampled tests. The proof backend cannot translate the branch, leaving an L2/L5 gap. |
 
-The trace monitor's failures come from Gemma. In PUB-10 it schedules a page with no approved review. The PRs
-that put the rule in the service refuse that, and the other two let it through.
+All six pass their change-selected regression tests. The contract, examples, placement and trace clauses
+explain the different verdicts. [Recorded evidence](sdd/report.md#fs-0101-an-editorial-approval-is-valid-for-30-days)
 
-`pr_branchy`, the sixth PR, is the gap example of [SDD_GUIDE.md](SDD_GUIDE.md) §5.
-
-The proof works as follows:
-
-1. the source of `review_age_ok` is parsed, and its single `return` expression is rewritten into Z3 operators:
-   `and`, `or`, `not` and chained comparisons become `z3.And/Or/Not`;
-2. the inputs become `z3.Int` symbols, and the solver is asked for an input that satisfies
-   $\mathit{assume} \land \lnot\,\mathit{ensures}$, that is, one that meets the precondition and breaks the
-   postcondition;
-3. if the answer is `unsat`, no such input exists, and that is the proof; if the solver finds a model, a concrete
-   assignment of the inputs, that model is the counterexample.
-
-Loops, branches and calls are not translated; for those the clause stays at L2 and the evidence record says so.
+To follow the proof, open [the contract checker](../traceeval/spec/checks/contracts.py). It translates the
+straight-line function into symbolic operations and asks Z3 for an input where `assume` holds and
+`ensures` fails. For `review_age_ok`, the assumption is `max_age_days >= 1` and the desired result is
+`0 <= age_days <= max_age_days`. An unsatisfiable query proves the contract within that domain.
+A satisfying model supplies the failing input.
 
 ## 4. The code, in reading order
 
-| file | role |
+| Open | Look for |
 |---|---|
-| `spec/catalog.yaml` + `model.py` | the clause templates; `Spec`, `Clause`, `ClauseResult`; expansion of `use/with` clauses, generated ids and texts; `validate_spec` against the product model |
-| `spec/draft.py` | `traceeval sdd draft`: product-model slice and catalog $\to$ prompt $\to$ model answer $\to$ expanded, validated draft spec and its plain-language rendering |
-| `spec/product.py` | the product model: files and token counts, functions (AST), tool registry (from decorators), skill procedures, config; queries `locate`, `cases_calling`, `status_setters`, `skill_write_tools`, `model_set` |
-| `spec/context.py` | `CheckContext`: runs cases on the variant with cost accounting (in parallel when asked), builds the expression environment; the helpers usable in clauses ([SDD_GUIDE.md](SDD_GUIDE.md) §3) |
-| `spec/checks/settings.py` | schema check |
-| `spec/checks/examples.py` | one run, catalog-format expectations, `=expr` values |
-| `spec/checks/placement.py` | the five lint rules |
-| `spec/checks/traces.py` | `always` / `never` / `precedes`, `must_cover`; `cases_in_scope` resolves a clause's scope to catalog cases |
-| `spec/checks/contracts.py` | Hypothesis `find`; `_ToZ3` AST rewriter, `_symbolic_call`, `_prove`; behavioural `forall` |
-| `spec/runner.py` | `record_baseline`, `agent_brief`, `evaluate_pr`, `run_demo` |
-| `spec/report.py` | markdown report and the figure |
-| `spec/prs.py` | the PR table; open it only to see how a PR is written (a `Mutation` with literal-anchor edits) |
-| `cli.py::cmd_sdd`, `tests/test_sdd.py` | the command and the tests that pin the expected verdicts |
+| [Templates](../traceeval/spec/catalog.yaml) and [loader](../traceeval/spec/model.py) | How `use` and `with` become a `Clause` with an ID, text and required rung. |
+| [Drafting](../traceeval/spec/draft.py) | How the command builds its prompt, validates the answer and writes a single OpenSpec Markdown draft. |
+| [Product model](../traceeval/spec/product.py) and [check context](../traceeval/spec/context.py) | How queries use static facts and runs, and how the context supplies cases, expression helpers and cost accounting to checkers. |
+| [Settings](../traceeval/spec/checks/settings.py), [examples](../traceeval/spec/checks/examples.py) and [placement](../traceeval/spec/checks/placement.py) | Config schema and values, scenario expectations (including `=expr`), and structural checks on functions, imports, literals and skills. |
+| [Traces](../traceeval/spec/checks/traces.py) and [contracts](../traceeval/spec/checks/contracts.py) | `cases_in_scope`, ordering and coverage of events, Hypothesis counterexamples, symbolic proof, and behavioral properties over a set of cases. |
+| [PR definitions](../traceeval/spec/prs.py), [runner](../traceeval/spec/runner.py) and [report](../traceeval/spec/report.py) | The edits made to a variant, the separate brief and evidence outputs, and how the report renders verdicts and costs. |
+| [CLI](../traceeval/cli.py) and [tests](../tests/test_sdd.py) | The command entry point, expected demo verdicts and stronger requirement for an as-built spec to catch a changed behavior in its own clauses. |
 
-To extend the layer:
-
-- a new clause kind is one checker module, one line in `checks/__init__.py`, its name in `KINDS` in
-  `model.py` and a template in `catalog.yaml`;
-- a new proof backend is another branch in `contracts._prove`;
-- a new product-model query is a method on `ProductModel`;
-- a new helper for clause expressions is a function in `context.py`, added to `CheckContext.env` and described in
-  `draft.py`'s `HELPERS`.
+To add a template of an existing kind, edit the catalog. For a new kind, also register it in `model.KINDS`
+and [the checker registry](../traceeval/spec/checks/__init__.py). Add product queries to `ProductModel` and
+expose expression helpers through `CheckContext.env` and the drafter's `HELPERS`. The current proof backend
+enters through `contracts._prove`.
 
 ## 5. Suggested two to three hours
 
-1. (30 min) Section 1 of this guide, with `README.md` and `docs/USER_GUIDE.md`. Open PUB-01, the publishing
-   skill and the dispatcher side by side, run `traceeval run --test PUB-01 --backend replay --otel trace.json`:
-   the printed verdict, and the trace as spans in `trace.json`.
-2. (30 min) `docs/SDD_DEMO.md`, then `docs/sdd/report.md`: the verdict table, the resources table, and
-   FS-0101's section in full, with the brief and the six PR records.
-3. (60 min) The code in the order of section 4, with `openspec/specs/fs-0101-approval-validity/spec.md` next to `checks/contracts.py`
-   and `checks/traces.py`; then `openspec/specs/fs-0105-idempotent-retries/spec.md` next to the behavioural `forall` branch.
-4. (30 min) The design decisions of §2.3 and [SDD_GUIDE.md](SDD_GUIDE.md) §8, and "What is not here yet" in
-   [SDD_DEMO.md](SDD_DEMO.md).
+1. **30 min** — Replay PUB-01 (§1.1) and match the trace to the skill and dispatcher.
+2. **30 min** — Read the [demo results](SDD_DEMO.md) and follow the six FS-0101 records (§3.1).
+3. **60 min** — Follow §4 through the code. Then open the [retry spec](../openspec/specs/fs-0105-idempotent-retries/spec.md)
+   next to the contract checker's behavioral `forall` implementation.
+4. **30 min** — Trace one verdict from the clause through the checker to the report. Compare its
+   evidence with the [prototype's open questions](SDD_DEMO.md#what-is-not-here-yet).

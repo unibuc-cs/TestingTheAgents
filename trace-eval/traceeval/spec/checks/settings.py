@@ -1,12 +1,7 @@
-"""setting clause -> static check of the effective configuration (L4).
+"""Validate effective configuration values against setting-clause constraints.
 
-key: publishing.review_max_age_days
-type: integer | number | boolean | string | list
-min / max          numeric bounds
-value              the exact value this request requires
-contains           items a list must contain
-forbid             items a list must not contain
-"""
+Support type, numeric bounds, exact value, required members and forbidden members.
+Clause templates are defined in spec/catalog.yaml."""
 
 from ..model import ClauseResult
 

@@ -1,30 +1,11 @@
-"""Change-set extraction: baseline SUT tree vs. variant tree -> changed *components*.
+"""Compare application trees and describe the changed components that selection strategies may inspect.
 
-This is the only information about a change that the strategies receive (they never see the
-mutation label). Components use the same identifiers as observed/declared dependencies:
+Component ids match baseline dependencies: code functions/files/lines, tool schemas, skill sections,
+agent fields, configuration keys and fixture entries. Mutation labels are never part of a change set.
 
-    code:<relpath>::<qualname>      function-level code change (AST-normalised, docstrings ignored)
-    code:<relpath>                  module-level change outside any function (class attributes included)
-    tool:<name>                     a changed function is a registered tool adapter
-    tool:<name>#schema              what the model is told about that tool changed (description, parameters)
-    line:<relpath>:<n>              baseline code line <n> inside a changed hunk
-    skill:<name>#procedure|#prose|#meta
-    agent:<name>.<key>              changed key of an agent definition (tools, triggers, system_prompt, ...)
-    agent:<name>.specialists        the specialists an orchestrator is shown changed (one added or taken away)
-    config:<dotted.key>             changed effective configuration value
-    fixture:<name>
-
-Comments do not count. An edit that provably cannot change what the harness does (comments, docstrings,
-blank lines and formatting, YAML comments, the order of config mappings) adds nothing to the change set:
-no component, no file and no diff line, so no strategy and no probability depends on it. For the same
-reason the diff and the line components are computed on the code alone, with comments, docstrings and
-blank lines removed.
-
-What the model is sent counts as it is sent. A skill file goes into the prompt word for word, so its front
-matter and its prose are compared as text, line breaks included; its procedure is shown as numbered steps
-written from the parsed YAML, so it is compared parsed, with the order of the steps and of each call's
-arguments, which are shown in that order. A tool's description and parameters reach every agent that is
-offered the tool, whether it calls it or not, hence a component of their own."""
+Ignore Python comments, docstrings and formatting, YAML comments and configuration mapping order.
+Preserve changes to text sent to the model, including prompt prose and tool schemas. Skill procedures
+are compared as parsed steps, retaining the order of steps and arguments shown in the prompt."""
 
 import ast
 import copy

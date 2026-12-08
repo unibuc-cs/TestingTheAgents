@@ -2,12 +2,7 @@
 
 ## Purpose
 
-An agent's next move comes from a chat model. One backend, `llm_openai`, asks the model at every step through an
-OpenAI-style client, and the same runtime carries out what it proposes, whichever engine serves the model: `hf`
-(Gemma in-process), `vllm` (Gemma on a vLLM server), `llm` (Qwen or gpt-oss through vLLM's chat API) or `replay`
-(recorded answers, no model). A skill is the workflow the model reads: its procedure is shown as numbered plain
-steps, with included skills written out and settings shown with their values. Code: `traceeval/sut/harness/backends/`,
-`traceeval/sut/harness/skills.py`, `traceeval/sut/harness/runtime.py`, `traceeval/llm/`.
+At each step the agent receives its conversation, available tools and skill procedure. The runtime executes the proposed tool calls. The engine can run Gemma in process (`hf`), call a Gemma vLLM server (`vllm`), use an OpenAI-compatible chat endpoint (`llm`) or return recorded answers (`replay`). [Agent runtime](../../../traceeval/sut/harness/) · [Model clients](../../../traceeval/llm/)
 
 ## Requirements
 
@@ -116,8 +111,8 @@ Malformed output from a model MUST reach the runtime as a refused call and MUST 
 
 ### Requirement: A run replays exactly from recorded answers
 
-Decoding SHALL be greedy, at temperature 0, and the app has no clock and no randomness, so the same request MUST build
-the same prompts. An answer SHALL be recorded under a hash of the whole request and replayed from it.
+The client SHALL request greedy decoding at temperature 0. The application MUST build the same prompt from the
+same state and conversation. The cache SHALL record and retrieve an answer by a hash of the whole request.
 
 #### Scenario: A recorded request is answered from the file
 

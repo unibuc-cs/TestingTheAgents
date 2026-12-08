@@ -1,10 +1,8 @@
-"""A second model from a recording whose ground truth is not clean: leave out the tests that carry the run-to-run
-variation (those that "reveal" one of the benign changes, and those whose own baseline runs disagree), take the
-ground truth over the remaining tests, and replay every strategy on them. Indicative only: the unstable tests are
-found from the same recording.
+"""Re-evaluate strategies after excluding tests with inconsistent or unexpectedly failing recorded outcomes.
 
-    python scripts/analysis/other_models_stable_tests.py [recording]       # default runs/qwen7
-"""
+This is an exploratory analysis: excluded tests are identified from the same recording being evaluated.
+
+    python scripts/analysis/other_models_stable_tests.py [recording]   # default runs/qwen7"""
 
 import pandas as pd
 from replaylib import CachedAB, leave_one_out, load, recording, replay

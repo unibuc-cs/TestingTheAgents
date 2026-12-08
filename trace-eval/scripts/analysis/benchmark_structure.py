@@ -1,10 +1,8 @@
-"""The shape of the benchmark behind a recording's results: the suite by kind of test, how many tests reveal each
-regression and how many regressions rest on a single test, the cheapest revealing test per regression (what an
-oracle would spend), how many hypotheses the adaptive method reasons about per change, and how selective the
-dependencies observed in traces are.
+"""Summarize test types, revealing tests, component counts and trace selectivity in a recording.
 
-    python scripts/analysis/benchmark_structure.py [recording]     # default runs/gemma8
-"""
+Also report regressions revealed by only one test and the cost of their cheapest revealing test.
+
+    python scripts/analysis/benchmark_structure.py [recording]   # default runs/gemma8"""
 
 from collections import Counter
 

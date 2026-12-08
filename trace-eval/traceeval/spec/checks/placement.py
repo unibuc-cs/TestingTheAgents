@@ -1,18 +1,8 @@
-"""placement clause -> static lint over the variant's files (L4): where code must and must not live.
+"""Check where definitions, imports, names, literals and skill steps occur in the changed source.
 
-    rules:
-      - define: {function: review_age_ok, in: services/workflow.py}      the function exists there
-      - forbid_import: {module: datetime, in: [tools, harness]}           no import of the module there
-      - forbid_name: {name: TransientError, in: [tools]}                  identifier not used there
-      - forbid_literal: {value: 60, in: [tools, skills/seo-metadata/SKILL.md]}   literal not written there
-      - skill_order: {skill: publishing-workflow, first: {include: link-validation}, then: {call: publish_page}}
-            in the skill's procedure, the step matching `first` comes before the step matching `then`
-      - skill_text: {skill: routing, contains: "call `request_approval`"}
-            the skill's text states the sentence (runs of whitespace count as one space): a rule that lives in
-            a skill's prose is in the prompt, which says nothing about whether the model follows it
-`in` is a file or a directory prefix (list allowed). Python files are inspected via their AST; other
-files textually.
-"""
+Inspect Python through its AST and other files as text. Rules can target files or directory prefixes;
+skill_order compares parsed steps and skill_text checks their wording. These structural checks do not establish
+that the placed code executes. Clause syntax is documented in spec/catalog.yaml and docs/SDD_GUIDE.md."""
 
 import ast
 import re

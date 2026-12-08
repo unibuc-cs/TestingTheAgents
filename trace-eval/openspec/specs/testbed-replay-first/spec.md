@@ -2,15 +2,7 @@
 
 ## Purpose
 
-The models decode greedily and the app has no clock and no randomness, so a model call is a function of its request.
-The answers recorded on the original app (a recording's cassette) can therefore stand in for the model on a changed
-copy for as long as the copy sends requests the original app sent. Replaying every test that way, with no model,
-splits the suite in two: the tests that replay to the end, whose outcome on the copy is known for no tokens, and the
-tests that diverge at the first request the original app never made, which need the model from there on. The same
-replay drives the evaluation (`testbed-record-replay`), the live check of one change, the generated changes, and the
-culprits of a failing batch. The condition it rests on is the serving setup's to keep, and is measured on a
-recording. Code: `traceeval/experiment/replay_first.py`, `check.py`, `stopping.py`, `generated.py`, `culprits.py`,
-`traceeval/llm/cache.py`, `traceeval/mutation/generator.py`.
+Run the changed application using the original model answers. A test that finishes in replay yields an outcome immediately. An unseen request identifies a reached test for live selection. Using a replayed outcome in place of a live observation assumes repeatable answers under the serving setup and deterministic application behavior given those answers. The experiments measure repeatability with controls and fresh audits. [Replay implementation](../../../traceeval/experiment/replay_first.py) · [Live check](../../../traceeval/experiment/check.py) · [Measurement protocol](../../../docs/RESEARCH_PLAN.md#33-replay-first)
 
 ## Requirements
 
@@ -71,12 +63,14 @@ model behind the cassette, so that only the requests from its divergence on are 
 
 #### Scenario: The check stops
 
-- **WHEN** a test fails, every diverged test has passed, the method is confident nothing broke, or the budget is spent
+- **WHEN** a test fails, every diverged test has passed, the budget is spent, or, with `--miss-rate`, the method's
+  probability that something broke falls under its threshold
 - **THEN** the check stops and says why
 
 ### Requirement: A clean verdict can promise a miss rate
 
-With a target miss rate `alpha` (`--miss-rate`), the threshold under which the method says clean SHALL be set on
+Without `--miss-rate`, a check SHALL NOT say clean before every diverged test it can run has passed. With a target
+miss rate `alpha` (`--miss-rate`), the threshold under which the method says clean SHALL be set on
 the recording's own changes: per group of changes, the k-th smallest of the n values of the regressions the replay
 leaves open, with `k = floor(alpha (n + 1))`. A change MUST get the threshold of its own group, and a group with too
 few recorded regressions MUST have none.

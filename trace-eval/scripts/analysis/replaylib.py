@@ -1,6 +1,6 @@
-"""Shared helpers of the analysis scripts: load a recording, replay a strategy offline exactly as the evaluator
-does (``experiment/evaluate.py``: same context, same oracle, same seeds), and variants of the adaptive method with
-one ingredient changed. Nothing here writes to a recording."""
+"""Shared offline-analysis helpers for loading histories and evaluating strategy variants.
+
+Use the evaluator's context, oracle and seed rules. These helpers do not write to the input recording."""
 
 import random
 import sys

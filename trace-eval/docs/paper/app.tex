@@ -1,35 +1,30 @@
-% ContentOps, the application under test (the figure of section 2). No numbers on the figure: it shows the shape.
+% Request handling and shared components of ContentOps.
 \begin{tikzpicture}[
-  node distance=6mm and 5mm,
-  box/.style={draw, rounded corners=2pt, align=center, font=\small, inner sep=4pt, minimum height=9mm},
-  shared/.style={box, fill=black!8},
-  arr/.style={-{Stealth[length=2mm]}, thick},
-  lbl/.style={font=\scriptsize, fill=white, inner sep=1pt}
+  box/.style={draw=black!70, rounded corners=2pt, align=center, font=\small,
+              inner xsep=4pt, inner ysep=5pt},
+  shared/.style={box, fill=black!7},
+  arrow/.style={-{Stealth[length=2mm]}, thick},
+  label/.style={font=\footnotesize, fill=white, inner sep=2pt}
 ]
-\node[box, text width=46mm] (req) {a request in plain language,\\or a dataset prompt};
-\node[box, text width=74mm, below=of req] (orch) {\textbf{orchestrator}, with the routing skill:\\delegate to one specialist, or plan the steps, hand the ids\\one step reports to the next, ask a person before going live};
-\node[box, text width=118mm, below=of orch] (spec)
-  {\textbf{specialists}, each following its own skill (prose rules and a procedure the model reads as numbered steps):\\
-   authoring, publishing, SEO, assets, translation, governance, maintenance, brand governance, data insights,
-   site optimization};
-\node[shared, text width=118mm, below=of spec] (inc)
-  {\textbf{shared skills}, written into every skill that includes them:\\
-   governance checks (every specialist that changes something) and link validation (the specialists that write,
-   publish or roll back)};
-\node[shared, text width=80mm, below=of inc] (disp)
-  {\textbf{harness}: the agent loop and the dispatcher every tool call passes through:\\schema check, permission and
-   approval gates, retries with idempotency keys, fault injection};
-\node[box, text width=32mm, right=of disp] (cfg) {\textbf{configuration}:\\limits, flags, defaults,\\read by skills and\\by the dispatcher};
-\node[box, text width=36mm, below=of disp.south west, anchor=north west] (tools) {\textbf{tools}: thin adapters\\with a schema and a kind\\(read, write, guarded)};
-\node[box, text width=46mm, right=of tools] (svc) {\textbf{services}: pages and versions, review and publish, links, SEO, roles, consent and audit, translation, brand, analytics};
-\node[box, text width=24mm, right=of svc] (state) {\textbf{state}:\\in-memory, loaded\\from a fixture};
-\draw[arr] (req) -- (orch);
-\draw[arr] (orch) -- node[lbl] {delegates, one step at a time} (spec);
-\draw[arr] (inc) -- node[lbl] {included} (spec);
-\draw[arr] (spec.west) -- ++(-4mm,0) |- node[lbl, pos=0.75] {tool calls} (disp.west);
-\draw[arr] (disp) -- (tools);
-\draw[arr] (tools) -- (svc);
-\draw[arr] (svc) -- (state);
-\draw[arr] (cfg.west) -- (disp.east);
-\draw[arr] (cfg.east) -- ++(3mm,0) |- node[lbl, pos=0.25, right] {settings shown in the steps} (spec.east);
+\node[box,text width=48mm] (orch) at (0,0)
+  {\textbf{Orchestrator}\\Receives a task, delegates steps and obtains approvals.};
+\node[box,text width=64mm] (spec) at (7.2,0)
+  {\textbf{Specialist agents}\\Follow their assigned skills and choose tools for each step.};
+\node[shared,text width=48mm] (skills) at (0,-2.05)
+  {\textbf{Included skills}\\Governance checks and link validation are reused across workflows.};
+\node[shared,text width=64mm] (disp) at (7.2,-2.05)
+  {\textbf{Harness and dispatcher}\\Validate arguments, enforce permissions and approvals, handle retries and faults.};
+\node[box,text width=48mm] (cfg) at (0,-4.05)
+  {\textbf{Configuration}\\Supplies runtime limits, feature flags and skill settings.};
+\node[box,text width=64mm] (tools) at (7.2,-4.05)
+  {\textbf{Tools and services}\\Tool adapters call services for pages, reviews, assets and other content.};
+\node[box,text width=64mm,below=4mm of tools] (state)
+  {\textbf{State}\\Each test starts from its own in-memory fixture.};
+\draw[arrow] (orch) -- node[label,above] {Delegate} (spec);
+\draw[arrow] (skills.east) -- node[label,sloped,above] {Include} (spec.south west);
+\draw[arrow] (spec) -- node[label,right] {Tool call} (disp);
+\draw[arrow] (cfg.east) -- node[label,sloped,above] {Configure} (disp.south west);
+\draw[arrow] (cfg.north) -- (skills.south);
+\draw[arrow] (disp) -- (tools);
+\draw[arrow] (tools) -- (state);
 \end{tikzpicture}

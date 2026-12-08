@@ -1,7 +1,7 @@
-"""Per-test code coverage of the SUT via coverage.py dynamic contexts, reduced to *functions*.
+"""Collect per-test source-line and function coverage with coverage.py dynamic contexts.
 
-The function level is the unit at which change sets are expressed (``code:<relpath>::<qualname>``),
-so observed coverage and diff-derived components can be intersected directly."""
+Emit code:<file>::<function>, code:<file> and line:<file>:<n> dependencies using the same identifiers
+as mutation change sets. Coverage is restricted to the loaded application copy."""
 
 import ast
 import os

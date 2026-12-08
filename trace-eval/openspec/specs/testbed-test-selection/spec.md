@@ -2,11 +2,7 @@
 
 ## Purpose
 
-After a change, a strategy decides which tests run and in what order under a token budget. Strategies are compared by
-replay, so what each may know has to be strict: otherwise a result could come from information a real selector would
-not have. Every run follows the same two rules, so that strategies are compared like for like. Code:
-`traceeval/selection/` (`base.py` the interface and the two rules, `strategies.py` the baselines, `adaptive_bayes.py`
-the proposed method, `adapted.py` two methods from the literature, `extras.py` two more baselines).
+Each strategy chooses which tests to run and in what order under a token budget. Shared eligibility, cost and stopping rules make their results comparable. During evaluation the selector has access only to information that would be available when checking a new change. [Strategy interface](../../../traceeval/selection/base.py) · [Implementations](../../../traceeval/selection/)
 
 ## Requirements
 

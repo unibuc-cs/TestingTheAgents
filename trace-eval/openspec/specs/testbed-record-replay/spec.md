@@ -2,14 +2,7 @@
 
 ## Purpose
 
-Strategies are compared without re-running agents: the full suite is recorded once per change, and every strategy is
-then replayed offline against those recordings. This decouples method development from execution cost, and is what lets
-detection be measured honestly against a known fault matrix. The agents are played by a real model (Gemma by default),
-so a test may pass in some repetitions and fail in others: the ground truth is a vote over K repetitions, and a run that
-the environment broke (`INFRA_INVALID`: a server down, an answer the cassette lacks) is left out of it. A recording
-also keeps every answer the model gave on the original app (its cassette), which replay-first testing answers from
-(`testbed-replay-first`), and says what it was made from and with (its manifest). Code: `traceeval/experiment/`,
-`traceeval/cli.py`.
+Recording captures test outcomes on the original and changed applications. The evaluator compares strategies offline against the same recorded outcomes. Ground truth comes from valid repetitions, with replay stand-ins identified in reached-only recordings. The cassette stores original model answers and the manifest identifies the source, catalog and serving setup. [Experiment code](../../../traceeval/experiment/) · [Replay-first specification](../testbed-replay-first/spec.md)
 
 ## Requirements
 

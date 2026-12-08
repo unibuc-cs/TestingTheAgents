@@ -1,14 +1,9 @@
-"""The live checks of a recording's changes, against the evaluator's runs of the same method on the recorded runs.
+"""Compare saved live-check logs with the evaluator's offline results for the same changes.
 
-``traceeval check <change> --history <recording> --budget B --backend vllm``, run on every change one at a time,
-leaves one log per change in a folder (``<change>.log``). The evaluator ran the same method replay-first on the
-recorded runs, offline (``results/replay_first.csv``, five seeds). This script puts the two side by side, per
-change: the verdict, the tests run with the model, and the tokens. It prints markdown.
+Print per-change verdicts, model-tested cases and token costs. Inputs are <change>.log files and
+the recording's results/replay_first.csv; this script makes no model calls.
 
-"Offline" below is the evaluator; "the replay" is the first phase of a check, which both of them start from.
-
-    python scripts/analysis/live_checks.py runs/gemma8 runs/live_check8 [budget]     # budget 0.2 by default
-"""
+    python scripts/analysis/live_checks.py runs/gemma8 runs/live_check8 [budget]"""
 
 import re
 import sys

@@ -1,19 +1,12 @@
-"""The generated changes of a recording, replayed for free.
+"""Replay automatically generated application edits using saved model answers. This is CPU-only work.
 
-``mutation/generator.py`` enumerates several hundred changes of the app. Recording each of them with the model
-would cost what the 43 hand-written ones cost, many times over. Replaying them costs CPU only: each change is
-applied to a copy of the recording's original app in a temporary folder, every test is run on it with the model's
-calls answered from the recording's cassette (``replay_first.py``), and the copy is thrown away. What comes out,
-per change, is which tests replay to the end, with their outcome, and which diverge and would need the model.
+mutation/generator.py creates the edits. This module applies each edit to a temporary copy of a recording's
+baseline and runs its tests against the saved answers (the cassette). A missing answer marks a test as
+reached: that test would need a live model call in a later recording or check.
 
-``replay_generated`` writes ``history/generated.jsonl``, one line per change (the first is the original app):
-
-    id, kind, category, description     the change
-    files, components                   what its diff touched (the change set)
-    rows                                one per test, as in ``history/replay_first.jsonl``, without the run's shape
-
-``Generated`` reads it back as the report and the recorder need it.
-"""
+replay_generated writes history/generated.jsonl: the unchanged baseline first, then one record per edit,
+with its changed files, components and per-test replay results. Generated loads those records for the
+recorder, evaluator and reports. Worker processes parallelize the CPU work; temporary app copies are removed."""
 
 import json
 import os
@@ -31,31 +24,31 @@ from .manifest import baseline_copy
 from .replay_first import Replays, cassette_replay, recording_engine
 from .sutloader import load_sut
 
-# what a row keeps: enough to say whether the test replays, how it ends and where it diverges
+# Fields retained from each test's replay result.
 ROW = ("test_id", "replayed", "passed", "failed_checks", "requests", "tokens", "diverged_in")
 
 
 def generated_path(workdir: Path) -> Path:
-    """Where a recording keeps the replay of its generated changes."""
+    """Path to the recording's generated-change replay results."""
     return Path(workdir) / "history" / "generated.jsonl"
 
 
 def _replay_one(job: tuple[str, str | None, str, list[str]]) -> dict:
-    """One line of the file (a worker process's task): the recording, the change (None: the original app), the
-    engine whose requests the cassette is keyed by, and the recording's tests."""
+    """Replay one generated edit, or the unchanged baseline, and return its summary record.
+
+    The job contains the recording path, optional edit id, cassette engine and test ids."""
     workdir, mid, engine, tests = job
     workdir, tests = Path(workdir), set(tests)
     cases = [c for c in load_catalog() if c.id in tests]
     original = baseline_copy(workdir)
-    # the changes are those of the recording's own app, so that every edit finds the line it names
+    # Generate from the saved baseline so every edit matches its source-line anchor.
     change = generated(original)[mid] if mid else None
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         sut_dir, cs = materialize_variant(change, Path(tmp), baseline=original)
         try:
             sut = load_sut(sut_dir)
         except Exception as exc:  # noqa: BLE001 - whatever importing the changed app raises
-            # The app does not even load with this change: every test fails before it sends the model anything,
-            # which is a replayed failure of every test.
+            # An import failure settles every test without a model call.
             failed = {"replayed": True, "passed": False, "failed_checks": [f"load: {type(exc).__name__}"]}
             rows = [{"test_id": c.id, **failed, "requests": 0, "tokens": 0, "diverged_in": None} for c in cases]
         else:
@@ -75,9 +68,9 @@ def _replay_one(job: tuple[str, str | None, str, list[str]]) -> dict:
 
 
 def replay_generated(workdir: Path, workers: int = 4, per_kind: int | None = None, seed: int = 0) -> Path:
-    """Replay every generated change, or ``per_kind`` of each kind (``generator.sample``), against the recording's
-    cassette, and write ``history/generated.jsonl``. Calls no model; a change takes a few seconds, and ``workers``
-    of them are replayed at a time, each in a process of its own."""
+    """Replay edits in CPU worker processes and write ``history/generated.jsonl``.
+
+    ``per_kind`` limits edits of each kind; ``seed`` fixes the sample. No live model calls are made."""
     workdir = Path(workdir)
     engine = recording_engine(workdir)
     tests = list(dict.fromkeys(r["test_id"] for r in read_jsonl(workdir / "history" / "baseline.jsonl")))
@@ -87,28 +80,25 @@ def replay_generated(workdir: Path, workers: int = 4, per_kind: int | None = Non
     jobs = [(str(workdir), mid, engine, tests) for mid in [None, *(m.id for m in changes)]]
     out = generated_path(workdir)
     with ProcessPoolExecutor(max_workers=min(workers, os.cpu_count() or 1)) as pool, open(out, "w") as fh:
-        for line in pool.map(_replay_one, jobs):  # in the order of the jobs, written as each is done
+        for line in pool.map(_replay_one, jobs):  # Preserve job order regardless of worker completion order.
             fh.write(json.dumps(line, default=str) + "\n")
     return out
 
 
 class Generated:
-    """``history/generated.jsonl`` as its readers want it: the changes in the order they were generated, what
-    each one's diff touched, and the replay of all of them."""
+    """Read edit metadata and per-test replays from ``history/generated.jsonl``."""
 
     def __init__(self, lines: list[dict]):
-        # every change but the original app, by id
         self.changes: dict[str, dict] = {line["id"]: line for line in lines if line["id"] != "baseline"}
-        # the rows of all of them and of the original app, as the replay of a recording's own copies is read
         self.replays = Replays([{**row, "variant": line["id"]} for line in lines for row in line["rows"]])
 
     @classmethod
     def load(cls, workdir: Path) -> "Generated | None":
-        """The replay of a recording's generated changes, or None when it has not been made."""
+        """Load saved results, or return None if replay has not run."""
         path = generated_path(workdir)
         return cls(read_jsonl(path)) if path.exists() else None
 
     def changeset(self, mid: str) -> ChangeSet:
-        """The change set of one generated change (without its diff, which the file does not keep)."""
+        """Reconstruct a change set without diff text, which the replay file omits."""
         line = self.changes[mid]
         return ChangeSet.from_dict({"variant": mid, "files": line["files"], "components": line["components"]})

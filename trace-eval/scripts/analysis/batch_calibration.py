@@ -1,17 +1,9 @@
-"""Batches of changes: what the adaptive method's result owes to calibrating on the batch's own members, and which
-member it blames when they are held out.
+"""Measure how excluding a batch's members from training changes selection and attributed blame.
 
-A batch must not be checked by a model that has seen what each of its members breaks, so the evaluator and
-``traceeval check`` hold out a batch's members and the batches that share one (``History.training_variants``).
-This script shows what that rule changes, by replaying the batches three ways:
-    held out      the evaluator's rule
-    singles       every single change, the batch's members included
-    all others    every other variant, the other batches included
-and then, under the evaluator's rule, whether the component the method blames most belongs to a member that is a
-regression on its own.
+Compare three training sets: permitted non-overlapping variants, all single changes, and all other variants.
+Use recorded outcomes only; the latter two sets deliberately expose information excluded by the evaluator.
 
-    python scripts/analysis/batch_calibration.py [recording ...]   # default runs/gemma8_batches
-"""
+    python scripts/analysis/batch_calibration.py [recording ...]   # default runs/gemma8_batches"""
 
 import json
 import sys

@@ -1,30 +1,11 @@
-"""Deterministic scorers over (final state, trace, final message) plus an optional judge step.
+"""Check final state, trace events and response content, with an optional model judge.
 
-A run is classified as one of:
-    PASS           every expectation holds
-    TOOL_ERROR     a tool call crashed, or failed with an error the case does not allow and was not recovered
-    AGENT_FAILURE  tool calls behaved as allowed, but an expectation failed
-    HARNESS_ERROR  the run itself raised (fixture, config, agent loop)
-    INFRA_INVALID  the environment broke the run, not the agent or the app: the model server or the network did not
-                   answer, or a replay met a request it has no recorded answer for. Such a run says nothing about the
-                   agent, so it is left out of pass rates and replays (``experiment/history.py``).
+Classify runs as PASS, TOOL_ERROR, AGENT_FAILURE, HARNESS_ERROR or INFRA_INVALID.
+Infrastructure failures and missing replay answers are invalid evidence, not application regressions.
 
-Tool errors: a case lists the errors it expects in ``expect.tool_errors`` ({tool: code or [codes]}, or
-``"*"`` for any). Any other error fails the case (check ``tool_error:<tool>``) unless a later call of the same tool
-succeeded - e.g. an agent that fixes its own arguments. A crash (check ``crash:<tool>``) always fails.
-
-The answer is checked for facts, not wording: ``response_contains`` lists what it must report (an item may be a
-list of alternatives), and a run that ends with an answer must not end with an empty one (check ``answered``).
-Both sides are compared in plain characters, ignoring case: some models write typographic hyphens, spaces and
-quotes ("risk‑free" with a non-breaking hyphen), which say the same as the plain ones.
-``tool_results`` checks what a tool returned (its last successful call), like the state.
-
-Order, for runs that cross several agents: ``agents_in_order`` lists agents that the run's delegations must reach
-in that order, and ``tools_in_order`` tools whose successful calls must come in that order (other agents and
-calls may come in between).
-
-A case with a ``judge`` block also has its answer read by a model against the block's rubric (``judge_answer``),
-for what a fixed check cannot see, such as whether the answer confirms what was done."""
+Expected tool refusals are allowed; unexpected refusals fail unless a later call of that tool succeeds.
+Tool crashes always fail. Response checks normalize typography and case; a judge block supplies a
+rubric for answer qualities that fixed checks cannot express."""
 
 import re
 from dataclasses import dataclass, field

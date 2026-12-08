@@ -1,11 +1,9 @@
-"""Detection against tokens on a finer grid of budget caps than the report's, for the orders of the registered
-strategies and for three two-line orders that combine the traced dependencies with the text similarity. Every
-order runs under the two rules of a run (``selection/base.py``): the tests the model already fails on the original
-app are left out, and the run ends at the first failure. Outcomes are each test's majority over its recorded runs.
-The adaptive method is printed last, for comparison.
+"""Compare detection and token cost over a fine budget grid using recorded majority outcomes.
 
-    python scripts/analysis/stop_rule_frontier.py [recording] [--keep-red]   # --keep-red: run the red tests too
-"""
+Evaluate registered strategies and three simple orders combining text similarity with dependencies.
+Apply the common baseline-pass and first-failure rules; --keep-red deliberately includes baseline failures.
+
+    python scripts/analysis/stop_rule_frontier.py [recording] [--keep-red]"""
 
 import random
 import sys

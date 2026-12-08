@@ -1,6 +1,4 @@
-"""The eval catalog: scenario tests and dataset items, loaded as ``EvalCase``s, the catalog of properties they
-check, loaded as ``Property``s, the multi-agent workflows some of them run, loaded as ``Workflow``s, and the
-application's features, loaded as ``Feature``s."""
+"""Load evaluation cases, properties, workflows and application features from the YAML catalog."""
 
 from .loader import (
     CATALOG_ROOT,

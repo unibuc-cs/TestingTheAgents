@@ -2,12 +2,7 @@
 
 ## Purpose
 
-A run of a case produces a trace, and the trace says what the run touched. These observed dependencies are the
-central input of trace-informed selection and of the spec layer's product model, and they use the same identifiers
-as change sets so that the two can be intersected directly. A trace can also leave the testbed as OpenTelemetry
-spans, and the traces of the whole suite give its coverage by dimension. Code: `traceeval/tracing/`,
-`traceeval/experiment/executor.py`, `traceeval/experiment/coverage.py`, and the events emitted in
-`traceeval/sut/harness/`.
+A trace records what a test received and executed. The selector matches those dependencies against change-set component identifiers. The same events support coverage reports, OpenTelemetry export and the spec layer's product model. [Tracing](../../../traceeval/tracing/) · [Coverage](../../../traceeval/experiment/coverage.py) · [Application events](../../../traceeval/sut/harness/)
 
 ## Requirements
 

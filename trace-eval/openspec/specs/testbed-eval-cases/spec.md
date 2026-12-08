@@ -2,12 +2,7 @@
 
 ## Purpose
 
-The eval catalog is the test suite that selection strategies choose from, and scoring is the deterministic oracle
-that decides whether a run passed. Regression tracking must not depend on judge noise, so every check is
-deterministic and a judge only runs on cases that already passed. Next to the cases, the catalog holds the
-properties the cases check (`properties.yaml`), the multi-agent workflows some cases run end to end
-(`workflows.yaml`) and the features of the application (`features.yaml`). Code: `traceeval/catalog/`,
-`traceeval/scoring/`, `traceeval/experiment/executor.py`.
+A catalog case describes the request, context and expected behavior. Scoring checks the final state, trace and response. A case with a rubric can also use a model judge after its deterministic checks pass. The catalog links cases to properties, workflows and application features. [Catalog](../../../traceeval/catalog/) · [Scoring](../../../traceeval/scoring/) · [Executor](../../../traceeval/experiment/executor.py)
 
 ## Requirements
 

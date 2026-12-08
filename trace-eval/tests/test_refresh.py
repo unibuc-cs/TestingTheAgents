@@ -363,7 +363,8 @@ def test_refresh_reuses_matching_live_check_evidence(daily):
 
 
 @pytest.mark.parametrize("strategy", ["adaptive_bayes", "adaptive_factorized"])
-def test_check_without_early_stopping_runs_uninformative_tests(daily, monkeypatch, strategy):
+def test_check_by_default_runs_uninformative_tests(daily, monkeypatch, capsys, strategy):
+    """With no miss rate a check never stops early as clean: it runs even the tests that cannot move P(broken)."""
     from traceeval.experiment.check import check
     from traceeval.mutation.changeset import ChangedComponent, ChangeSet
     from traceeval.selection.adaptive_bayes import AdaptiveBayes
@@ -374,11 +375,10 @@ def test_check_without_early_stopping_runs_uninformative_tests(daily, monkeypatc
     )
     monkeypatch.setattr("traceeval.experiment.check.compute_changeset", lambda *a, **k: change)
     monkeypatch.setattr(AdaptiveBayes, "sensitivity", lambda *a, **k: 0.0)
-    log = check(str(daily.source), daily.parent, 3, "vllm", strategy=strategy, no_early_stop=True)
+    log = check(str(daily.source), daily.parent, 3, "vllm", strategy=strategy)
     assert log.stop_reason == "exhausted" and set(log.executed) == {c.id for c in daily.cases}
     assert log.cost > 0
-    with pytest.raises(ValueError, match="either no_early_stop or miss_rate"):
-        check(str(daily.source), daily.parent, 3, "vllm", no_early_stop=True, miss_rate=0.1)
+    assert "no early clean stop" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("field", ["app", "catalog", "parent_identity", "serving", "max_calls"])

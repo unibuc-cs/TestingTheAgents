@@ -1,18 +1,36 @@
 # Analysis scripts
 
-Checks of the results, behind the plan in [`TODO.md`](../../TODO.md). Run them from the repository root with the
-project's Python. Most read a recording (`runs/<name>`, `runs/gemma8` unless another is given) and the test suite's
-recorded answers, call no model and leave the recording unchanged. Their outputs normally go under the ignored
-`runs/analysis/` directory; report scripts accept an explicit output path. The live helpers `stand_ins_live.py`,
-`isolation_live.py`, `refresh_live.py`, `refresh_parallel.py`, `repeatability.py record|audit` and
-`gptoss_changes.py record` call models.
-The refresh helpers build or resume baseline generations, as described below.
+Run the commands from the directory containing `pyproject.toml`, using the project interpreter. Most
+analysis scripts read an existing recording (usually `runs/gemma8`) without calling the model. Outputs
+normally go under `runs/analysis/`; report writers accept an explicit destination. Run shared study
+modules as `python -m scripts.analysis.<module>` so package imports resolve.
 
-```
-python scripts/analysis/<script>.py [recording]
-```
+| Task | Start here |
+|---|---|
+| Record or audit GPT-OSS on a new server start | [Reference controls](#reference-controls), then the [43-change comparison](#43-change-comparison) or [held-out stopping study](#held-out-stopping-study) |
+| Measure refresh, batch diagnosis or larger adaptive orders | [Refresh](#baseline-refresh), [isolation](#batch-isolation), [scalability and sparse batches](#scalability-and-sparse-batches) |
+| Inspect an existing recording | [Replay probes](#replay-probes), [strategy comparisons](#the-comparison-in-the-report), [measurement probes](#probes-of-the-measurement-chain-probes) |
+| Compare what an early clean verdict saves and misses | [The stopping studies](#the-stopping-studies) |
+
+Live calls occur during recording, reference and endpoint audits, baseline refresh, isolation and stand-in
+checks. Preparing CPU replays and evaluating policies on recorded outcomes can run offline.
+
+## The stopping studies
+
+The early clean verdict has one implementation, `traceeval/experiment/stopping.py`, which `traceeval check
+--miss-rate` uses. Each script below measures it on one population for the paper; none is used by a check.
+[The studies side by side](../../docs/RESEARCH_PLAN.md#54-stopping-with-a-bounded-miss-rate-and-a-failure-confirmed)
+
+| Script | Question | Report |
+|---|---|---|
+| `stop_with_guarantee.py` | Does the miss-rate bound hold on Gemma's and Qwen's generated changes, per group, on kinds never seen and on the hand-written changes? What coverage remains at each clean verdict? | [Gemma](../../docs/results/gemma8_gen/stopping.md) · [Qwen](../../docs/results/qwen8_gen/stopping.md) |
+| `gptoss_stopping.py` | Does it hold on a third model, GPT-OSS-120B, with every split frozen before any outcome? It compares a fixed threshold, a calibrated one and none. | [Held-out comparison](../../docs/results/gptoss_stopping/report.md) |
+| `sparse_evaluate.py` | Does it hold for held-out batches of 12–24 components, passing batches included? | [Sparse batches](../../docs/results/sparse_batches/report.md) |
+| `scalability_evaluate.py` | Do the exact, factorized and grouped orders keep their thresholds on held-out small changes? Its larger batches run with no early clean verdict. | [Scalability](../../docs/results/scalability/report.md) |
 
 ## Replay-first
+
+### Reference controls
 
 `repeatability.py` checks GPT-OSS on the unchanged current application across two server starts. Start its
 two-GPU preset with `TRACEEVAL_VLLM_ARGS="--no-enable-prefix-caching"`, save the host's process identity,
@@ -44,7 +62,9 @@ identity in `endpoint_audits/<name>/hardware.json` under the same run folder. Th
 Its checkpoints, cost and agreement result stay separate from the original three-phase protocol. Require
 all answers and outcomes to match before combining recordings from the two endpoints.
 
-The conditional GPT-OSS comparison uses the existing catalog changes and the shared recorder/evaluator:
+### 43-change comparison
+
+Use the audited reference to record the existing catalog changes and compare orders offline.
 
 ```bash
 python -m scripts.analysis.gptoss_changes prepare
@@ -65,16 +85,24 @@ Complete changes can be assigned to different endpoints without sharing a manife
 the full frozen comparison before publishing its manifest and cost summary. It also checks answer consistency
 across changed sources, including new request keys absent from the reference. Evaluation uses the existing
 training exclusions and budgets; this helper sets no stopping thresholds.
-The completed [GPT-OSS report](../../docs/results/gptoss8_exact/report.md) keeps setup and collection costs
-separate from offline policy costs. Its adjacent `comparison_evidence.json` records full revealing-test
-sets, including replayed failures; the collector's per-change labels cover reached tests only. All fresh
-observations agree, but the default Bayesian clean stop misses three regressions, so calibration remains
-a separate study.
+The report includes replayed failures when defining ground truth. The collector's per-change labels cover
+only reached tests. [Results and comparison evidence](../../docs/results/gptoss8_exact/report.md)
 
-`gptoss_stopping.py` prepares that separate study. Its frozen 160-source plan excludes every original
-43-change source and its aliases, then assigns 24 sources to learning, 68 to calibration and 68 to evaluation
-using source information only. Text, steps, code and configuration edits are sampled across operators;
-comment edits supply controls. Intended labels never determine regression truth.
+### Held-out stopping study
+
+Freeze source identities and their roles before collecting outcomes. Exclude the earlier 43 sources and
+their aliases. Sample text, skill steps, code and configuration changes across operators and include comment
+controls. Regression labels come from observed failures on the changed application.
+
+```mermaid
+flowchart TD
+    Plan["Freeze 160 source edits and their roles"] --> Train["24 learning edits: fit test sensitivities"]
+    Plan --> Cal["68 calibration edits: record outcomes"]
+    Train --> Seal["Fit and seal per-group thresholds"]
+    Cal --> Seal
+    Seal --> Hold["68 held-out edits: collect evaluation outcomes"]
+    Hold --> Compare["Compare fixed, calibrated and disabled early clean stopping"]
+```
 
 A later server start failed to reproduce the original GPT-OSS reference. The new study therefore requires
 a fresh reference with `VLLM_BATCH_INVARIANT=1`, prefix caching disabled, and no inherited mutation outcomes.
@@ -98,15 +126,11 @@ disjoint catalog subsets (`--tests`, catalog positions modulo sixteen), with thr
 `qualify-parallel` checks observations, overlapping worker intervals and a logged peak matching the assigned
 worker count. Recording enforces the frozen start, shard assignment and qualification hash. The same code
 supports two qualified sites, with `--endpoint hpc` selecting the separate HPC qualification.
-The worker count was amended from four before any changed-source live collection because the HPC pair
-was unavailable. `plan.initial.json` and the amendment retain the initial plan hash and source-membership hash.
-The HPC pair became available during the controls. Its eight-worker audit produced 426 different answers
-among 1,608 known requests, 11 pass/fail flips and 15 complete-outcome differences in 540 valid observations.
-Sequential and eager-execution diagnostics also failed exact answer compatibility. Their observations,
-hardware, request journals and verified server logs are retained; `serving_diagnostics.json` seals their
-summaries and costs before fitting. The attempted two-site assignment is preserved separately. Scheduling
-changes do not alter the source split or experimental policies. HPC pinned the cached model revision
-explicitly because its cache has no `main` reference.
+The split and policy definitions stayed fixed when an execution amendment raised concurrency from four
+workers to sixteen. `plan.initial.json` and the amendment retain the original hashes. The HPC endpoint
+pinned the cached revision explicitly because its cache lacked a `main` reference. Its eight-worker
+control and two follow-up diagnostics failed qualification. Keep its observations and costs separate.
+[Endpoint controls and execution amendments](../../docs/results/gptoss_stopping/report.md)
 
 ```bash
 python -m scripts.analysis.gptoss_stopping prepare
@@ -130,17 +154,18 @@ Reached pairs receive two runs with only baseline-known requests cached; complet
 requires a third. Twenty preselected replayed pairs receive two fully fresh audits. The recorder retains all
 paid attempts. CPU replay preparation does not alter source membership; fitting reads only learning and
 calibration outcomes, and evaluation live calls require unchanged, sealed calibration evidence.
-In this study two calibration changes produced terminal server errors on `WF4-01`, a test that failed
-every baseline control. The dated completeness amendment retains both outcomes as missing. Every
-policy-eligible pair and fresh audit still requires valid observations. The same test lacked a held-out
-outcome on one source after its isolated retry. The analysis verifies individual checkpoint hashes and
-terminal-error receipts and includes their costs. [Amendment](../../docs/results/gptoss_stopping/completeness_amendment.json)
-and [final comparison](../../docs/results/gptoss_stopping/report.md)
-The three policies share exact Bayesian ordering, exhaustive fallback, coverage floor and failure
-confirmation: fixed threshold 0.05, calibrated stopping at the nominal 10% target, and no early clean stop.
-The fixed policy is not the previous shipped-default configuration. Fewer than nine eligible calibration
-regressions in a group disable its early clean stop. All policy comparisons use the same recorded observations;
-control and collection costs remain separate. Raw answers stay in the ignored run folder.
+The frozen study allowed a documented exception for missing `WF4-01` pairs after isolated retries.
+Verify the checkpoint hashes and terminal-error receipts and include paid attempts. Every selectable pair
+and fresh audit must meet the original observation requirement.
+[Fitting checkpoint and amendment](../../docs/results/gptoss_stopping/collection.md)
+
+All policies share exact Bayesian ordering, exhaustive fallback, the coverage floor and failure
+confirmation. Compare fixed 0.05, calibrated at a nominal 10% miss rate, and disabled early clean stopping.
+Groups with fewer than nine eligible calibration regressions disable early clean stopping. The extra controls
+distinguish this fixed policy from the earlier shipped default. Report collection costs separately from the
+cost of each policy on the same recorded observations. [Held-out results](../../docs/results/gptoss_stopping/report.md)
+
+### Baseline refresh
 
 `refresh_live.py --history <recording> --backend vllm|llm --url <endpoint> --mode warm|cold --out <folder>`
 measures baseline maintenance. Warm applies a code comment/docstring edit on day 1 and a brand-skill prose edit
@@ -161,6 +186,8 @@ merges the workers' cost journals. The normal refresh still verifies and audits 
 metadata records the scheduling change, and elapsed time includes the pause. The report shows actual paid costs
 and removes interrupted recording overhead from the cold comparison denominator.
 
+### Batch isolation
+
 `isolation_live.py` measures real batch diagnosis, with and without the replay-derived suspects. It selects one
 revealing test per batch and every recorded interaction (`--all` selects every revealing pair), rechecks the
 failure live and saves the complete subset evidence. Run one process per GPU endpoint with `--shard` and
@@ -170,13 +197,7 @@ while `--reference` selects the cases (default: `runs/gemma8_batches`). It never
 writes the comparison plus `isolation_evidence.json`; the four-GPU results are in
 [`isolation_live.md`](../../docs/results/gemma8_batches/isolation_live.md).
 
-Replay-first itself is part of the testbed: `traceeval replay-first`, the report's section 7, and
-`docs/RESEARCH_PLAN.md` §5.2. These scripts go beyond it:
-
-The scalability study uses four scripts:
-
-Invoke these shared study modules as `python -m scripts.analysis.<script_name>` (without `.py`) from the
-repository root, so their package imports resolve. The same form applies to the sparse-batch and GPT-OSS helpers.
+### Scalability and sparse batches
 
 - `scalability.py profile` measures scoring and traced allocations over 4–256 components, taking medians of
   seven repetitions. `prepare` freezes seven disjoint-file catalog batches and their source fingerprints before
@@ -213,37 +234,37 @@ The sparse-fault follow-up uses the same recorder and shared evaluator:
   training separation and fresh audits before writing the report and compact evidence. Intended labels do not
   determine whether a batch actually regresses. The nominal 10% target is not a production miss-rate claim.
 
-The table below lists the earlier probes.
+### Replay probes
 
-| script | what it shows | on `runs/gemma8` |
+| Script | Question | Recorded comparison |
 |---|---|---|
-| `prompt_only_edits.py` | edits that reach the model only through its prompt: tests the traces link against tests whose requests diverge | 46, 153, 46 and 46 linked, the very tests that diverge; each of the four has a component |
-| `two_recordings.py <recording> <the same changes recorded again>` | the empty change, the labels, the revealing tests and the requests answered otherwise, side by side | against `runs/gemma8_restart`: no test flips under either empty change; 2 of 1,442 labels differ; 28 and 29 regressions. Against `runs/gemma8_exact`: 3 labels differ; 28 and 30 regressions |
-| `answered_otherwise.py <recording> ...` | the empty change of each recording: the requests answered otherwise than the cassette, and whether a test has them in every run or in some | with the cassette of `runs/gemma8`: 1.9% to 3.9% of the requests under four settings of the server, the tests' runs one and the same when they run one at a time; in `runs/gemma8_exact` (no prefix cache, one test at a time) none of 5,505, under two starts of the server |
-| `live_checks.py <recording> <folder of check logs>` | `traceeval check` run live on every change, against the evaluator's runs of the method: verdict, tests and tokens per change | with `runs/live_check8`: the same verdict on 41 of 43, after as many tests; 1.6% of the suite per check live, 2.1% as the evaluator charges. With the logs of checks made with `--miss-rate 0.1 --confirm` and a budget of 1.0 as the third argument: all 28 regressions found, no false alarm, 2.8% per check |
-| `stop_with_guarantee.py [recording [second recording]]` | a clean verdict before every reached test has run, with a threshold set on past changes for a target miss rate: six rules, one threshold, one per group of changes or one that holds for nine sets of past regressions in ten, the per-group ones also with the coverage floor, measured within the changes, with one kind left out, and on a second recording's changes, beside a fixed minimal set and the floor alone; with the coverage of each clean verdict | on `runs/gemma8_gen` and `runs/gemma8`: every rule at its target on average; a clean verdict for 7.8% of the suite instead of 20.1% at a 10% target with one threshold, which misses 87% of the regressions among edits to text; `adaptive_bayes` with a threshold per group misses none of 25 hand-written regressions at 5% and 10%; with the coverage floor every clean verdict covers what the change touches, for a few tenths of a point, and a fixed minimal set of 15 tests misses 13 of the 25 (`docs/RESEARCH_PLAN.md` §5.4) |
-| `confirm_failures.py [recording ...]` | a failure confirmed by running the test again before it ends a run: false regression verdicts, regressions called clean and tokens, under three rules | on `runs/gemma8_restart`: regression verdicts on changes no test reveals from 6% to 8% of the runs to under 2%, for a point and a half of the suite's tokens; on `runs/gemma8` from under 2% to none |
+| `prompt_only_edits.py` | Which tests diverge when an edit reaches the model only through its prompt? | The trace links and replay agreed on all four edits. [Generated and hand-written changes](../../docs/RESEARCH_PLAN.md#53-generated-changes) |
+| `two_recordings.py <first> <second>` | How do the unchanged controls, labels, revealing tests and answers differ between recordings? | [Second Gemma recording](../../docs/results/gemma8/second_recording.md) |
+| `answered_otherwise.py <recording> ...` | How often does a repeated request get a different answer? Is variation within a test or across runs? | [Serial and batched controls](../../docs/RESEARCH_PLAN.md#52-replay-first) |
+| `live_checks.py <recording> <logs> [budget]` | How do live verdicts, tests and tokens compare with the evaluator? | [Live check logs and comparison](../../docs/results/gemma8/live_checks.md) |
+| `stop_with_guarantee.py [recording [second-recording]]` | How do six stopping rules compare across groups, held-out kinds and recordings? What coverage remains at each clean verdict? | [Generated changes and held-out comparisons](../../docs/RESEARCH_PLAN.md#54-stopping-with-a-bounded-miss-rate-and-a-failure-confirmed) |
+| `confirm_failures.py [recording ...]` | How do three confirmation rules affect false alarms, missed regressions and cost? | [Live checks with confirmation](../../docs/results/gemma8_gen/live_checks_miss_rate.md) |
 
 ## The comparison in the report
 
-The report itself (`traceeval report`, `docs/results/gemma8/report.md`) runs every strategy under the same two
-rules and gives the intervals and the verdicts. These scripts go further into one question each. Tokens are a mean
-over all changes, as in the report.
+`traceeval report` compares the strategies under common rules and gives intervals over changes. The
+scripts below isolate the source of a difference. Unless otherwise specified, tokens are means over
+all changes in `runs/gemma8`. [Main recording and report](../../docs/results/gemma8/report.md)
 
-| script | what it shows | on `runs/gemma8`, unless another recording is named |
-|---|---|---|
-| `stop_rule_frontier.py` | the strategies' orders on a finer grid of budgets, with three two-line orders that combine the traces and the text | `adaptive_bayes` 0.78 for 2.7% and 0.81 for 5.1%; the traced tests ordered by text 0.75 for 1.7%, 0.96 for 6.0%, every regression for 11.4% |
-| `method_ablations.py` | the stopping threshold swept, each ingredient removed, less history, the regressions behind the differences | at a 20% budget: shipped 0.81, no history 0.85, no per-test record 0.89, TF-IDF text 0.86, no text 0.71, no mandatory rule 0.78 |
-| `test_text.py` | `ir_tfidf` and the method with the declared block out of the test's text | `ir_tfidf` at 20%: 0.93, 0.78 without the block, 0.74 with name and request only |
-| `batch_calibration.py` | batches replayed with their members held out (the evaluator's rule), with the single changes, and with every other variant; then whom the method blames | on `runs/gemma8_batches`: at a 5% budget detection 0.88 with the members held out after 4.0 tests, 0.90 calibrated on the single changes, 0.95 on every other change after 2.4; the blame on a member that is a regression alone in 88 of 95 runs |
-| `culprits_by_replay.py <recording of batches> [live checks] [--md out.md]` | the day's map of each batch: the members that reach no test, those that fail one in their own replay, the tests the batch reaches against those its members reach alone, by how many members each is reached, and its tokens checked once against once per member; then for each pair of a batch and a test that reveals it, the members whose own replay reaches the test or fails it (the suspects) against those the test reveals alone (the culprits), and the runs of the failing test that find a culprit by halving, among the suspects and among all the members; the same for the test each live check failed on | on `runs/gemma8_batches`: a batch reaches exactly what its members reach (2,766 tests); 18 of 117 members reach none; 1,505 tests have one owner; 55% of the tokens; every culprit a suspect (273 of 273), 1.9 suspects of 5.7 members, the culprit alone in 85; 0.9 runs instead of 2.5 (`docs/results/gemma8_batches/culprits.md`) |
-| `stand_ins_live.py <recording> --backend vllm\|llm [--changes 100] [--tests 30]` | calls the model: a sample of the (change, test) pairs a `--reached-only` recording did not run, because the test replays to the end, run live and compared with the replay's stand-in | on `runs/gemma8_gen`: all 2,973 pairs of 100 changes end like their stand-in, 2,503 as the same conversation (`docs/results/gemma8_gen/stand_ins_live.md`); on `runs/qwen8_gen`, served so that every answer repeats: all 1,000 pairs of 100 changes, each the same conversation (`docs/results/qwen8_gen/stand_ins_live.md`) |
-| `benchmark_structure.py` | the suite by kind, revealing tests per regression, hypotheses per change, how selective the traces are | 7 of 28 regressions rest on one test; 34 of 43 changes have one hypothesis; 94 of 180 tests reveal nothing |
-| `other_models_stable_tests.py` | a second model with its unstable tests left out (default `runs/qwen7`) | on `runs/qwen7` and `runs/gptoss7`, indicative: the same ranking as under Gemma |
-| `model_updates.py` | tests that flip between the models' baselines: changes without a diff | on the three recordings of the earlier app: six ordered pairs, 3 to 23 tests regress |
-| `paper_counts.py` | the draft's floats, words and citation keys | 24 tables; every key resolves |
+| Script | What to inspect |
+|---|---|
+| `stop_rule_frontier.py` | Sweep a finer budget grid and compare the strategies with three orders combining trace and text features. |
+| `method_ablations.py` | Change the threshold, remove one ingredient or reduce the available history. Inspect which regressions explain the difference. |
+| `test_text.py` | Remove declared metadata from the test text to measure how much it contributes to TF-IDF and adaptive ordering. [Results for these three probes](../../docs/RESEARCH_PLAN.md#56-without-the-replay-the-strategies-over-the-whole-suite) |
+| `batch_calibration.py` | Compare member-excluded training with training on singles or all other variants. Inspect detection and component blame. [Batch results](../../docs/RESEARCH_PLAN.md#55-batches-of-changes) |
+| `culprits_by_replay.py <recording> [live-checks] [--md out.md]` | Compare member reach, shared tests, tokens, replay suspects and halving estimates with detected culprits. [Batch map and suspects](../../docs/results/gemma8_batches/culprits.md) |
+| `stand_ins_live.py <recording> --backend vllm\|llm [--changes 100] [--tests 30]` | Run sampled replay-settled pairs live. Compare outcomes and conversations with their stand-ins. [Gemma](../../docs/results/gemma8_gen/stand_ins_live.md) · [Qwen](../../docs/results/qwen8_gen/stand_ins_live.md) |
+| `benchmark_structure.py` | Count revealing tests, hypotheses per change and selective traces. In the main Gemma recording, seven of 28 regressions rested on one test. |
+| `other_models_stable_tests.py` | Repeat the comparison after excluding unstable tests from an earlier model recording (default `runs/qwen7`). |
+| `model_updates.py` | Count tests that flip between model baselines when there is no source diff. The six ordered pairs on the earlier app had 3–23 regressions. |
+| `paper_counts.py` | Recount the current draft's tables, figures, words and citation keys. |
 
-`replaylib.py` holds what they share: loading a recording, the evaluator's replay loop, and variants of the method.
+`replaylib.py` supplies the shared recording loader, evaluator loop and method variants.
 
 ## Probes of the measurement chain (`probes/`)
 

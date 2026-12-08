@@ -1,30 +1,11 @@
-"""OpenTelemetry export of a run's trace, as one OTLP/JSON document.
+"""Export recorded execution events as an OTLP/JSON trace without the OpenTelemetry SDK.
 
-``to_otlp`` turns the trace of one run into the JSON form of an OTLP ``ExportTraceServiceRequest``, the document an
-OpenTelemetry collector accepts on ``/v1/traces`` and trace viewers import. It reads the trace document
-(``TraceRecorder.to_dict()``) or a run record kept with ``keep_state=True`` (``experiment/executor.py::run_case``):
-both carry the ``events``. It is built from plain dicts and ``json``, without the opentelemetry packages.
+Create spans for the run, agent turns, tool calls, model calls and skill loads. Plans, routing,
+approvals and consultations become agent-span events. Span ids are derived from the recorded run
+and event indices, so exporting a trace twice gives the same ids.
 
-Spans, named and tagged after the OpenTelemetry GenAI semantic conventions where they fit:
-
-    run <test id>          the root: from ``run.start`` to ``run.end``; test, run id, variant, backend, request,
-                           termination, steps, token totals, config keys read
-    invoke_agent <agent>   one per agent turn, from ``agent.start`` to its ``agent.end``; a delegated agent's span
-                           is a child of the delegating agent's span; tokens of the agent's own model calls
-    execute_tool <tool>    one per tool call, child of the calling agent's span; ``error.type`` when the call was
-                           refused or crashed, status ERROR when it crashed
-    chat                   one per model call, child of the agent's span, with its tokens; zero duration, since
-                           the trace records only when the answer came back
-    load_skill <skill>     one per skill load, an instant span under the agent's span
-
-The "cognition events" are span events on the agent span: ``plan`` (a ``make_plan`` call: goal and steps),
-``route`` (each delegation, accepted or refused), ``approval`` (a ``request_approval`` call: approved or not, by
-whom) and ``consult`` (the specialist definitions an orchestrator read to choose).
-
-Times: the recorder's ``t`` is seconds since the recorder started; the wall-clock ``started_at`` (epoch seconds)
-is the origin. Ids come from a sha256 digest of the run id and the index of the event that opens the span, never
-from a random source, so the same trace always gives the same document.
-"""
+Model-call spans have zero duration because the source trace records only answer arrival.
+Inputs may be TraceRecorder documents or executor records saved with keep_state=True."""
 
 import hashlib
 import json

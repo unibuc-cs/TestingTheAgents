@@ -1,67 +1,14 @@
-"""A clean verdict with a bounded miss rate, before every diverged test has run (``TODO.md`` section 5).
+"""Compare calibrated stopping rules offline on reached tests.
 
-Replay-first leaves, for a change, the tests that diverge. Running all of them gives a clean verdict that leaves
-nothing untested, and that is what stays expensive: a change that reaches most tests and breaks none costs most
-of the suite. This script measures rules that stop earlier and say how often they are wrong:
+Evaluate random, text, learned and Bayesian scores with pooled, per-group and confidence-adjusted
+thresholds. Measure coverage-floor variants and compare within-sample splits, unseen mutation kinds
+and a second recording. Changes already settled by replay are excluded.
 
-1. a rule puts the diverged tests of a change in an order and gives each a value, which only goes down along the
-   order: how much reason is left to go on;
-2. the tests run in that order, and the run ends at the first failure (a regression) or at the first test whose
-   value is under a threshold (clean);
-3. the threshold comes from other changes with known outcomes, by split conformal prediction: over the
-   calibration changes that are regressions, take the value at each one's first revealing test; the threshold is
-   the k-th smallest of those, with k = floor(alpha (n + 1)). A new regression is then missed with probability at
-   most ``alpha``, whatever the rule, as long as the calibration changes and the new one are exchangeable.
+Threshold arithmetic is in experiment/stopping.py. The miss-rate guarantee assumes exchangeable
+calibration and future regressions; cross-kind and cross-recording results test departures from that assumption.
+The experiment design and results are documented in docs/RESEARCH_PLAN.md, Section 5.4.
 
-The rules:
-
-- ``random``: the tests in an order drawn at random, the value a random number. What a threshold buys with no
-  information at all;
-- ``text (TF-IDF)``: the tests by the similarity of their text to the diff (``ir_tfidf``'s order), the value that
-  similarity;
-- ``learned``: a logistic model of "this diverged test reveals this change" over the features of ``history_ml``,
-  fitted on other changes; the value is its probability. ``learned + replay`` adds what the replay says about the
-  test: where the change reaches it and how far in;
-- ``adaptive_bayes``: the method's own order, the value its probability that the change broke something given
-  that every test so far passed. Its clean verdict compares that probability with a constant (``eps_clean``);
-  here the calibrated threshold takes the constant's place. ``adaptive_bayes, reached tests`` is the same method
-  taught on the tests each past change reaches only, instead of every test whose traces touch the change.
-
-A threshold is set in three ways (``traceeval/experiment/stopping.py`` has the arithmetic):
-
-- ``one``: one for all changes. Its promise is over all changes together, and a rule may keep it by missing most
-  regressions of one group and none of another;
-- ``per group``: one per group of changes, a group being what the change edits (a skill's steps, text the model
-  reads, an agent's tools and skills, the configuration, the starting data, code), which its change set tells
-  before any test runs. It promises the miss rate within each group, from fewer past regressions; a group with
-  too few has no threshold, and every test its changes reach runs;
-- ``one, sure``: one for all changes, lower, so that the miss rate is under its target for nine sets of past
-  regressions in ten and not only on average over such sets.
-
-The per-group thresholds are also measured with the change's coverage floor (``coverage.coverage_floor``: the
-cheapest diverged tests that, with the replayed ones, cover every changed component and affected mandatory
-property), run before a clean verdict (``floor last``) or before the plan (``floor first``). Every table gives the
-coverage of the clean verdicts too: the share of what the tests can cover of the change that the tests run and the
-replayed ones cover, when the verdict is clean.
-On the second recording, for comparison, two selections that never stop on a value: a fixed minimal set of the
-whole suite (test-suite minimization, chosen once without the change) and the coverage floor alone.
-
-Three measurements:
-
-- *Within one set of changes.* The changes are split three ways by their ids (``generator.split``): one part is
-  what a rule learns from, one calibrates the threshold, and the rule is measured on the third, which neither has
-  seen. The split is drawn ``SPLITS`` times and the tables give the means.
-- *A kind of change never seen.* The changes of one kind are measured with rules and thresholds that have seen
-  the other kinds only; the kinds are then pooled.
-- *On other changes* (a second recording of the same original app): the rules learn from one half of the first
-  recording's changes, the other half sets the thresholds, and the rules are measured on the second recording's
-  changes. Changes written by hand are not exchangeable with generated ones, so this shows what the promise is
-  worth when the changes to come are not like those the threshold was set on.
-
-A change the replay already settles (no test diverges, or a replayed test fails) needs no rule and is left out.
-
-    python scripts/analysis/stop_with_guarantee.py [recording [second recording]]   # default runs/gemma8_gen
-"""
+    python scripts/analysis/stop_with_guarantee.py [recording [second_recording]]"""
 
 import math
 import random

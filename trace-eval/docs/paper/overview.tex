@@ -1,36 +1,33 @@
-% The end-to-end overview (Figure 1 of main.tex). No numbers on the figure: it shows the mechanism, not a result.
+% Inputs and observations used by the adaptive selector.
 \begin{tikzpicture}[
-  node distance=5mm and 8mm,
-  box/.style={draw, rounded corners=2pt, align=center, font=\small, inner sep=4pt, minimum height=11mm, text width=34mm},
-  model/.style={box, fill=black!6, text width=40mm, minimum height=16mm},
-  stop/.style={box, text width=36mm, fill=black!3},
-  arr/.style={-{Stealth[length=2mm]}, thick},
-  lbl/.style={font=\scriptsize, fill=white, inner sep=1pt}
+  box/.style={draw=black!70, rounded corners=2pt, align=center, font=\small,
+              inner xsep=3pt, inner ysep=4pt, text width=40mm},
+  input/.style={box, fill=black!7, minimum height=12mm},
+  arrow/.style={-{Stealth[length=2mm]}, thick},
+  label/.style={font=\footnotesize, fill=white, inner sep=2pt}
 ]
-% inputs, left column
-\node[box] (sys) {agent system\\skills, agents, tools,\\harness code, settings};
-\node[box, below=of sys] (run) {full run of the\\current version,\\traced};
-\node[box, below=of run] (hist) {earlier changes\\with their known\\outcomes};
-% what the inputs become, middle-left column
-\node[box, right=of sys] (cs) {change set\\components $C(\Delta)$};
-\node[box, right=of run] (deps) {per test: observed\\dependencies, cost,\\pass rate};
-\node[box, right=of hist] (cal) {calibration: reveal\\ratio per kind,\\record per test};
-% the model and the loop
-\node[model, right=12mm of deps] (bayes) {Bayesian model\\prior $\pi_c$, sensitivities $s_{tc}$,\\posterior over the subsets\\of broken components};
-\node[box, right=of bayes] (pick) {pick the test with\\the most information\\per token};
-\node[box, below=of pick] (exec) {run it on the\\changed version};
-\node[box, below=of exec] (upd) {update the posterior\\with the outcome};
-\node[stop, above=of pick] (stop) {stop: regression,\\clean ($P<\varepsilon$) or budget;\\mandatory properties\\checked before clean};
-% edges
-\draw[arr] (sys) -- node[lbl] {diff} (cs);
-\draw[arr] (run) -- node[lbl] {traces} (deps);
-\draw[arr] (hist) -- (cal);
-\draw[arr] (cs.east) -- (bayes.west);
-\draw[arr] (deps.east) -- (bayes.west);
-\draw[arr] (cal.east) -- (bayes.west);
-\draw[arr] (bayes) -- (pick);
-\draw[arr] (pick) -- (exec);
-\draw[arr] (exec) -- (upd);
-\draw[arr] (upd.west) -| (bayes.south);
-\draw[arr] (pick) -- (stop);
+\node[input] (diff) at (-5,0) {\textbf{Current change}\\components in the diff};
+\node[input] (base) at (0,0) {\textbf{Baseline runs}\\traces, cost, pass rate};
+\node[input] (past) at (5,0) {\textbf{Training changes}\\known failures};
+\node[box,text width=61mm] (model) at (0,-1.65)
+  {Set priors for changed components.\\Estimate test sensitivities.};
+\draw[arrow] (diff.south) |- (model.west);
+\draw[arrow] (base.south) -- (model.north);
+\draw[arrow] (past.south) |- (model.east);
+\node[box,text width=42mm] (choose) at (0,-3.45)
+  {\textbf{Choose the next action}\\Rank eligible tests by\\information per token,\\weighted by risk.};
+\node[box] (finish) at (-5,-3.45)
+  {Check coverage and\\report the stop reason.};
+\node[box] (run) at (5,-3.45)
+  {Run the selected test.\\Charge its actual cost.};
+\draw[arrow] (model) -- (choose);
+\draw[arrow] (choose) -- node[label,above] {Stop} (finish);
+\draw[arrow] (choose) -- node[label,above] {Test} (run);
+\node[box] (update) at (0,-5.45)
+  {Update fault estimates.\\Discount similar tests.};
+\node[box] (fail) at (5,-5.45)
+  {Report a regression after\\any requested confirmation.};
+\draw[arrow] (run.south west) -- node[label,above] {Pass} (update.north east);
+\draw[arrow] (update.north) -- (choose.south);
+\draw[arrow] (run.south) -- node[label,right] {Fail} (fail.north);
 \end{tikzpicture}

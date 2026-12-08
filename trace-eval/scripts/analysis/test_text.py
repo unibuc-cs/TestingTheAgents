@@ -1,10 +1,9 @@
-"""What is "the text of a test"? ``EvalCase.text()`` joins the id, name, request, context, properties, workflow and
-the hand-declared dependency block, which shares words with the component ids of a change. ``ir_tfidf`` and the
-adaptive method are replayed with the declared block taken out of the text, and with the name and request alone, in
-this process only.
+"""Measure how test-text choices affect TF-IDF and Bayesian test ordering.
 
-    python scripts/analysis/test_text.py [recording]               # default runs/gemma8
-"""
+Compare the full EvalCase text, text without declared dependencies, and the name/request alone.
+The alternate text definitions are installed only in this analysis process.
+
+    python scripts/analysis/test_text.py [recording]   # default runs/gemma8"""
 
 import json
 

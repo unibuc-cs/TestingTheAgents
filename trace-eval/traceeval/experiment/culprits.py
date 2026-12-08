@@ -1,25 +1,9 @@
-"""A batch's members, each replayed alone: which tests each reaches (the day's map), and which member a failure
-points to.
+"""Map batch members to the tests they reach and prioritize suspects for a batch failure.
 
-A batch bundles several changes (a day's changelists, say) and is tested as one change. Each member can also be
-replayed alone against the recording's cassette, in a few seconds and with no model. Before any model call, those
-replays give the day's map (``day_map``):
-
-- the tests each member reaches: those that need the model because of it;
-- the members that reach no test and fail none: the suite cannot tell them from the original app, so they need
-  no model at all (under conditions R and D, ``replay_first.py``);
-- a member whose own replay fails a test that passes on the original app: a regression, found with its culprit;
-- for each test the batch reaches, the members that reach it.
-
-When a test fails on the batch, the member to blame is one whose own replay reaches that test, or fails it. A member
-whose own replay runs the test to the end and passes sends the model nothing new on that test and leaves its outcome
-as it was, so on its own it cannot make the test fail. The suspects of a failure are therefore known before any
-further call:
-
-- one suspect: it is the culprit, with no further run;
-- several: only they need to be told apart, by running the failing test on halves of them;
-- none: the failure comes from the members together (an interaction), which only the batch shows.
-"""
+Each member is replayed alone against the baseline cassette. day_map reports reached tests, replayed
+failures and members settled without model calls. A suspect reaches the failing test or fails its replay.
+This identifies possible standalone causes under replay's repeatability and determinism assumptions.
+A passing member can still participate in an interaction; isolation.py checks reproducing subsets live."""
 
 import math
 from pathlib import Path
@@ -36,7 +20,7 @@ def suspects(member_rows: dict[str, dict], test: str) -> list[str]:
 
 
 def halving_runs(n: int) -> int:
-    """How many runs of the failing test find one culprit among ``n`` suspects by halving them: none for one."""
+    """Idealized binary-split depth; excludes confirmation, interactions and invalid subsets (not live cost)."""
     return 0 if n <= 1 else math.ceil(math.log2(n))
 
 

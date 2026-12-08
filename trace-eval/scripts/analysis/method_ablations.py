@@ -1,10 +1,8 @@
-"""Where the adaptive method's result comes from, by offline replay: its stopping threshold swept, each ingredient
-removed in turn, the calibration given fewer earlier changes to learn from, and the regressions on which the
-shipped method, the method without any history and the method without the tests' own records differ. Takes a few
-minutes.
+"""Evaluate the adaptive method with varied thresholds, removed features and reduced training history.
 
-    python scripts/analysis/method_ablations.py [recording]        # default runs/gemma8
-"""
+Use recorded outcomes to compare costs and identify regressions affected by each ablation.
+
+    python scripts/analysis/method_ablations.py [recording]   # default runs/gemma8"""
 
 import random
 
