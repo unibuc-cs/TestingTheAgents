@@ -3,7 +3,9 @@
 Run the commands from the directory containing `pyproject.toml`, using the project interpreter. Most
 analysis scripts read an existing recording (usually `runs/gemma8`) without calling the model. Outputs
 normally go under `runs/analysis/`; report writers accept an explicit destination. Run shared study
-modules as `python -m scripts.analysis.<module>` so package imports resolve.
+modules as `python -m scripts.analysis.<module>` so package imports resolve. The frozen studies (GPT-OSS,
+scalability, sparse batches) refuse to run on any other selection code than the one they were frozen with: run
+them at commit `935aa2d`.
 
 | Task | Start here |
 |---|---|

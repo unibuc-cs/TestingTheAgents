@@ -1,11 +1,10 @@
-"""Register test-ordering baselines and expose them by name.
+"""Keep the registry of strategies by name (``STRATEGIES``) and define the simple baseline orders.
 
-full and random use the whole suite. declared and observed select by dependencies; ir_tfidf ranks by
-text similarity; cost_aware combines risk, affinity and failure history per token. cheapest and
-late_divergence provide reference orders for the replay-first comparison.
-
-Adaptive and literature-based methods are in adaptive_bayes.py, adapted.py and extras.py.
-All strategies use the execution rules in base.py."""
+The baselines here: ``full`` (the whole suite) and ``random``; ``declared`` and ``observed``, the tests whose
+declared or observed dependencies a change touches; ``ir_tfidf``, by text similarity; ``cost_aware``, by risk,
+affinity and failure history per token; ``cheapest`` and ``late_divergence``, reference orders for replay-first.
+The proposed adaptive method is in adaptive_bayes.py (and factorized.py), the other strategies to compare with in
+adapted.py and extras.py. Every strategy's run keeps the two rules of base.py."""
 
 import math
 import re
@@ -58,7 +57,7 @@ def change_text(change) -> str:
 
 @register
 class Full(Strategy):
-    """The whole suite in catalog order: the reference, not a method."""
+    """The whole suite in the recording's order: the reference, not a method."""
 
     name = "full"
 
@@ -68,7 +67,7 @@ class Full(Strategy):
 
 @register
 class Random(Strategy):
-    """The suite in a random order drawn from the replay seed: the baseline every method must beat."""
+    """The suite in a random order, drawn with ``ctx.rng``: the baseline every method must beat."""
 
     name = "random"
     stochastic = True
@@ -81,12 +80,13 @@ class Random(Strategy):
 
 @register
 class Declared(Strategy):
-    """Select tests whose hand-written dependencies mention a changed component; order by risk, then cost."""
+    """Select the tests whose hand-written (declared) dependencies name a changed component."""
 
     name = "declared"
 
     def order(self, ctx):
-        """Riskiest first, then the most changed components declared, then the cheapest; the rest is left out."""
+        """Riskiest first (the case's ``severity``), then the most changed components declared, then the cheapest;
+        the rest is left out."""
         scored = []
         for t in ctx.tests():
             # how many changed components the author's declared dependencies name
@@ -107,7 +107,9 @@ def tfidf_relevance(ctx) -> dict[str, float]:
             df[w] += 1
     n = len(docs)
 
-    def vec(toks):  # sublinear tf x smoothed idf
+    # a text's vector: each word weighs 1 + log(its count in the text) (sublinear tf) times
+    # log((n + 1) / (1 + the tests that have it)) (smoothed idf), so a word most tests share weighs little
+    def vec(toks):
         tf = defaultdict(int)
         for w in toks:
             tf[w] += 1
@@ -138,8 +140,8 @@ class IRTfidf(Strategy):
 
 @register
 class Observed(Strategy):
-    """Select tests whose baseline traces exercised a changed component (agents, skills, tools, config
-    reads, code functions/lines); order by affinity x risk / cost."""
+    """Select the tests whose observed dependencies (what their baseline runs were sent and ran: agents, skills,
+    tools, settings read, functions, lines) include a changed component; order by affinity x risk per token."""
 
     name = "observed"
 
@@ -169,9 +171,9 @@ class CostAware(Strategy):
             # ChangeAffinity: the changed components the test's observed dependencies hold, weighted by how often
             a = weighted_affinity(ctx.change, st.dep_frequency)
             if line_hit(ctx.change, st.deps):
-                a += 1.0  # executed a changed line: strongest static evidence
-            # 0.05 keeps unaffected tests in the ranking; 2 - pass_rate is the failure history (1 if the test
-            # always passed at baseline, up to 2)
+                a += 1.0  # it ran a changed line: the strongest evidence that the change reaches it
+            # 0.05 keeps unaffected tests in the ranking; 2 - pass_rate is the failure history (1 for a test that
+            # passed in every baseline run, up to 2)
             score = ctx.catalog[t].severity * (0.05 + a) * (2.0 - st.pass_rate) / ctx.cost(t)
             scored.append((-score, t))
         return [t for _, t in sorted(scored)]

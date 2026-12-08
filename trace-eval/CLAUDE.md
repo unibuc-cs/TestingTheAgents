@@ -134,7 +134,7 @@ The tests use Gemma's committed cassette by default. See [Gotchas](#gotchas) bef
   gpt-oss's recordings have no such source: `traceeval replay-first` refuses them until their baseline is
   recorded again.
 - Any edit under `traceeval/selection/`, a comment included, changes `selection_digest()` (`experiment/manifest.py`):
-  the frozen GPT-OSS studies (`scripts/analysis/gptoss_*.py`) then refuse to run, and cached stop values are
-  recomputed once.
+  the frozen studies (`scripts/analysis/gptoss_*.py`, `scalability*.py`, `sparse_*.py`) then refuse to run, and
+  cached stop values are recomputed once. Their plans hold the selection code of commit `935aa2d`: run them there.
 - Record experiments on Python 3.12: on 3.15 coverage.py uses its sys.monitoring core, which does not support the
   per-test dynamic contexts (warning `no-sysmon-context`), so observed code dependencies may be incomplete.

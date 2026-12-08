@@ -1,9 +1,10 @@
-"""Adapt CASPER and Risk-Aware Adaptive Evaluation as comparison strategies.
+"""Adapt two methods from the literature as strategies to compare with: CASPER (``casper_slices``) and Risk-Aware
+Adaptive Evaluation (``risk_aware_ts``).
 
-casper_slices groups tests by baseline behavior and uses representatives to rank the groups.
-risk_aware_ts selects tests by sampled failure probability and impact; risk_aware_ts_per_token also
-divides that score by cost. These methods do not inspect the diff. Class docstrings explain the
-adaptations; docs/related_work.md gives the references."""
+``casper_slices`` groups the tests by how their baseline runs behaved, and ranks the groups by what a few
+representatives show on the changed copy. ``risk_aware_ts`` picks each next test by a sampled failure probability
+times its impact; ``risk_aware_ts_per_token`` also divides by cost. Neither looks at the diff. The class docstrings
+say how each was adapted; docs/related_work.md gives the references."""
 
 import math
 import statistics
@@ -110,9 +111,9 @@ class CasperSlices(Strategy):
        to fall in slices of their own; the number of slices follows from the target slice size, and a slice
        smaller than the minimum joins the slice whose centre is nearest.
     3. Representatives. CASPER runs K instances of every slice on the changed app (V1), the nearest to the centroid
-       or chosen by furthest-point sampling. Here K = 2, among the slice's tests that pass on V0 (no strategy runs
-       the others): the one nearest the centroid, then the one farthest from it. Cheaper slices go first, so that a
-       small budget samples many slices.
+       or chosen by furthest-point sampling. Here K = 2, among the slice's tests that can be run (``ctx.runnable``):
+       the one nearest the centroid, then the one farthest from it. Cheaper slices go first, so that a small budget
+       samples many slices.
     4. Ranking. CASPER scores a slice by how much a model trained on V0 signals changes its predicted success from
        V0 to V1. Here the model is a logistic regression of the baseline outcome on the ten signals, and a slice's
        score is the mean rise of the predicted failure probability of its representatives, from their signals on V0
@@ -175,7 +176,7 @@ class CasperSlices(Strategy):
             if t in ran or not ctx.runnable(t):
                 return False
             if ctx.cost(t) > remaining:
-                kept_out = True  # the budget, not the order, left it unrun
+                kept_out = True  # the budget, not the end of the order, left it unrun
                 return False
             passed, spent = oracle(t)
             ran.add(t)
@@ -200,6 +201,7 @@ class CasperSlices(Strategy):
         weights = fit_logistic(np.hstack([np.ones((len(tests), 1)), (raw - mean) / spread]), fails)
 
         def predicted_failure(run_signal_values) -> float:
+            """The model's probability that a run with these signals fails."""
             return float(sigmoid(np.r_[1.0, (np.array(run_signal_values) - mean) / spread] @ weights))
 
         # step 4, the score of a slice: how much the model's prediction rose for its representatives, from their
@@ -263,7 +265,7 @@ class RiskAwareTS(Strategy):
       whether the change broke anything, so the run ends at the first failure and what it learns from is the tests
       that passed: the model lowers the failure probability of the tests that resemble them;
     - the budget is in tokens, so the run ends when no test that can be run fits, and each test runs at most once,
-      like every strategy here, because the models decode greedily and a rerun would repeat the answer (the paper
+      like every strategy here: confirming a failure by running it again is the caller's business (the paper
       reruns its stochastic scenarios up to their recorded trials);
     - the choice does not look at a test's cost, as in the paper, where every trial costs one;
       ``risk_aware_ts_per_token`` divides by it.
@@ -294,7 +296,7 @@ class RiskAwareTS(Strategy):
         able = np.array([ctx.runnable(t) for t in tests])
         # per test: times run (at most once here) and times failed, the test's own outcomes
         pulls, fails = np.zeros(len(tests)), np.zeros(len(tests))
-        draws = np.random.default_rng(ctx.rng.getrandbits(32))  # the posterior draws, seeded by the replay seed
+        draws = np.random.default_rng(ctx.rng.getrandbits(32))  # the posterior draws, seeded from ``ctx.rng``
         # w: the weights of the pooled logistic model, warm-started from one round to the next
         w, remaining = None, ctx.budget
         while True:

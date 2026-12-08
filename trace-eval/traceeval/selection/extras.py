@@ -1,7 +1,7 @@
-"""Additional comparison strategies: observed_diverse and history_ml.
+"""Two more strategies to compare with: ``observed_diverse`` and ``history_ml``.
 
-observed_diverse favors coverage of distinct behaviors. history_ml fits a logistic failure predictor
-from the allowed earlier changes, using affinity, risk and cost features."""
+``observed_diverse`` spreads the budget over tests of distinct behaviours. ``history_ml`` learns which tests
+reveal a change from the other recorded changes (``ctx.train_variants``), with affinity, risk and cost features."""
 
 import math
 from collections import defaultdict
@@ -15,14 +15,15 @@ from .strategies import CostAware, register
 
 @register
 class ObservedDiverse(Strategy):
-    """The tests ``observed`` would select, grouped by behaviour (agents, tools, faulty or not) and taken one
-    group at a time, so that the budget covers many behaviours before it repeats one."""
+    """The tests ``observed`` would select, grouped by behaviour (agents, tools, an injected tool fault or not) and
+    taken one group at a time, so that the budget covers many behaviours before it repeats one."""
 
     name = "observed_diverse"
 
     def order(self, ctx):
-        """Round-robin over the behaviour groups of the tests observed would select, riskiest group first."""
-        # the tests observed would select, grouped by behaviour: first run's agents and tools, faulty or not
+        """Round-robin over the behaviour groups of the tests ``observed`` would select, riskiest group first."""
+        # the tests ``observed`` would select, grouped by behaviour: the agents and tools of their first baseline
+        # run, and whether they inject a tool fault
         groups: dict[tuple, list[str]] = defaultdict(list)
         for t in ctx.tests():
             if weighted_affinity(ctx.change, ctx.history.baseline[t].dep_frequency) <= 0:
@@ -38,7 +39,7 @@ class ObservedDiverse(Strategy):
         for sig in groups:
             groups[sig].sort(key=lambda t: (-ctx.catalog[t].severity, ctx.cost(t)))
         order = []
-        while any(groups.values()):  # round-robin over behaviour signatures, riskiest group first
+        while any(groups.values()):  # one test from each group in turn, the group with the riskiest test left first
             for sig in sorted(
                 groups, key=lambda s: -max(ctx.catalog[t].severity for t in groups[s]) if groups[s] else 0
             ):
@@ -48,7 +49,8 @@ class ObservedDiverse(Strategy):
 
 
 def _features(ctx, t, change):
-    """Feature vector of test ``t`` for ``change``: static impact evidence by kind, cost, risk, shape of the test."""
+    """The features of test ``t`` for ``change``: the evidence that the change reaches the test (observed,
+    declared, and by kind of component), then the test's cost, risk and shape, and the size of the change."""
     case, st = ctx.catalog[t], ctx.history.baseline[t]
     freq = st.dep_frequency
     deps = set(freq)
@@ -60,7 +62,8 @@ def _features(ctx, t, change):
     return [
         # a constant column
         1.0,
-        # the impact evidence: observed affinity (compressed), declared affinity, a changed line run
+        # the evidence that the change reaches the test: observed affinity (log-compressed), declared affinity,
+        # whether it ran a changed line
         math.log1p(weighted_affinity(change, freq)),
         float(affinity(change, case.declared_components())),
         float(line_hit(change, deps)),

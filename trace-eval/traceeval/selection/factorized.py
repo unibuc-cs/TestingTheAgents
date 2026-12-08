@@ -1,10 +1,15 @@
-"""Order tests over all changed components with linear-size probability state.
+"""Run the adaptive method on every changed component, with one probability each (``adaptive_factorized``).
 
-Under the existing noisy-OR likelihood, passing tests preserve independent component probabilities.
-Those updates and the first failure's marginals are exact. Ranking uses the sum of each component's
-information gain, a lower bound on joint information gain; it needs its own stopping calibration.
-The grouped comparison replaces each changelist's components with one latent fault indicator.
-"""
+``adaptive_bayes`` keeps a weight for every combination of broken components, 2^k of them, so it keeps only the
+likeliest few. Here each component has its own probability of being broken: the state grows linearly and no
+component is dropped. Under the method's noisy-OR likelihood (a test fails if any broken component it depends on
+makes it fail) this is exact while tests pass, because passes keep the components independent, and so are the
+marginals after the first failure. A test is ranked by the sum of its information gains about each component, a
+lower bound on its gain about the joint state. A clean-stop threshold must be set on this method's own values
+(experiment/stopping.py).
+
+``adaptive_grouped`` does the same for a batch, with one probability per member change (changelist) instead of
+one per component. Method: docs/RESEARCH_PLAN.md §3.1, "Scaling the adaptive order"."""
 
 import numpy as np
 
@@ -13,27 +18,33 @@ from .strategies import register
 
 
 def binary_entropy(p):
+    """The entropy, in nats, of a yes/no outcome of probability ``p``."""
     p = np.clip(p, 1e-15, 1 - 1e-15)
     return -p * np.log(p) - (1 - p) * np.log1p(-p)
 
 
 class FactorizedPosterior:
-    """Independent state up to the first failure; retain its exact marginals for the final blame report."""
+    """Each changed component's probability of being broken (``q``), independent while tests pass. The run must
+    end at the first failure: its exact marginals are kept for the blame, and P(broken) is fixed then."""
 
     def __init__(self, model):
         self.model = model
+        # the prior of each component, or of each group (``factor_prior``, set by ``adaptive_grouped``)
         self.q = np.array(model.get("factor_prior", [p for _, p in model["comps"]]), dtype=float)
         self.failed = False
-        self.final_risk = None
+        self.final_risk = None  # P(broken), once a test has failed
 
     @property
     def p_broken(self):
+        """P(broken) = 1 - P(no component is broken); after a failure, the value fixed then."""
         if self.final_risk is not None:
             return self.final_risk
         with np.errstate(divide="ignore"):
             return float(-np.expm1(np.log1p(-self.q).sum()))
 
     def predictions(self, sensitivity, fails_anyway):
+        """For tests with sensitivities ``sensitivity`` (a row per test) and P(fails anyway) ``fails_anyway``:
+        P(the test passes), and each component's probability of being broken after a pass and after a fail."""
         s = np.clip(sensitivity, 0, 0.999)
         denominator = 1 - s * self.q
         p_pass = (1 - fails_anyway) * np.exp(np.log(denominator).sum(axis=-1))
@@ -42,6 +53,7 @@ class FactorizedPosterior:
         return p_pass, np.clip(if_pass, 0, 1), np.clip(if_fail, 0, 1)
 
     def info_gain(self):
+        """For every test, the sum over components of what its outcome is expected to tell about each (in nats)."""
         if self.failed:
             raise ValueError("factorized inference requires stopping at the first failure")
         p, yes, no = self.predictions(self.model["S"], self.model["fails_anyway"])
@@ -49,6 +61,8 @@ class FactorizedPosterior:
         return np.maximum(gain.sum(axis=1), 0.0)
 
     def observe(self, i, passed):
+        """Update on test ``i``'s outcome. A failure ends the independence, so P(broken) is fixed at its exact value
+        then: one minus the probability that nothing is broken, given the failure."""
         if self.failed:
             raise ValueError("factorized inference requires stopping at the first failure")
         p, yes, no = self.predictions(self.model["S"][i], self.model["fails_anyway"][i])
@@ -59,19 +73,22 @@ class FactorizedPosterior:
         self.q = yes if passed else no
 
     def regression(self):
+        """The run's regression stop: a test that passes on the original app failed, so P(broken) = 1."""
         self.final_risk = 1.0
 
     def refresh_row(self, i):
-        # Predictions read the current sensitivities directly, including duplicate discounts.
+        # nothing to do: ``predictions`` reads the current sensitivities, near-duplicate discounts included
         pass
 
     def marginals(self):
+        """Each component's probability of being broken, for the blame."""
         return self.q
 
 
 @register
 class AdaptiveFactorized(AdaptiveBayes):
-    """Keep every component; approximate ranking by summed marginal information gain."""
+    """The adaptive method with every changed component kept and the factorized state above: a test is ranked by
+    the sum of its information gains about each component."""
 
     name = "adaptive_factorized"
 
@@ -79,6 +96,7 @@ class AdaptiveFactorized(AdaptiveBayes):
         super().__init__(max_components=None, **settings)
 
     def model(self, ctx):
+        """``model_inputs`` alone: there are no joint hypotheses to enumerate."""
         return self.model_inputs(ctx)
 
     def posterior(self, model):
@@ -87,12 +105,12 @@ class AdaptiveFactorized(AdaptiveBayes):
 
 @register
 class AdaptiveGrouped(AdaptiveFactorized):
-    """Compare changelist-level inference using a disjoint component membership map.
+    """The factorized method for a batch: one probability per member change (changelist) instead of one per
+    component, so that the blame names the member the outcomes point at.
 
-    Read component_groups from context options, or derive it from recorded batch membership.
-    A single change forms one group. Unassigned components remain separate; overlaps are rejected.
-    Blame identifiers name groups, rather than application dependency identifiers.
-    """
+    The groups (label -> component ids) come from ``ctx.options["component_groups"]`` or, failing that, from the
+    batch's recorded members; a single change is one group. A component in no group stays on its own; a component
+    in two groups is an error."""
 
     name = "adaptive_grouped"
 
@@ -109,6 +127,7 @@ class AdaptiveGrouped(AdaptiveFactorized):
                 if members
                 else {ctx.change.variant: set(columns)}
             )
+        # each group's columns among the changed components; then every component in no group, on its own
         assigned, packed = set(), []
         for label, ids in groups.items():
             present = sorted(set(ids) & columns.keys())
@@ -121,9 +140,9 @@ class AdaptiveGrouped(AdaptiveFactorized):
         priors = np.array([p for _, p in m["comps"]])
         group_priors, sensitivities = [], []
         for _, indices in packed:
-            prior = 1 - np.prod(1 - priors[indices])
+            prior = 1 - np.prod(1 - priors[indices])  # P(at least one component of the group is broken)
             group_priors.append(prior)
-            # Conditional probability of detection given at least one fault in this group.
+            # the group's sensitivity for each test: P(the test fails | at least one component of the group is broken)
             sensitivities.append((1 - np.prod(1 - m["S"][:, indices] * priors[indices], axis=1)) / prior)
         m["factor_prior"] = group_priors
         m["blame_ids"] = [label for label, _ in packed]
