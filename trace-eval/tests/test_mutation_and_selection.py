@@ -18,6 +18,7 @@ from traceeval.experiment.coverage import (
     affected_error_paths,
     affected_features,
     affected_properties,
+    change_coverage,
     coverage_floor,
     error_paths,
     suite_coverage,
@@ -150,6 +151,23 @@ def test_a_change_affects_the_features_and_the_refusals_it_touches():
     assert not {code for _, _, code in paths} & {"tool_crash", "control_tool"}  # neither is a refusal
     hit = affected_error_paths(change("code:services/governance.py::export_user_data"))
     assert {p.code for p in hit} == {"approval_required", "not_found"}
+
+
+def test_the_change_coverage_reads_the_refusals_off_the_app_the_runs_ran_on(tmp_path):
+    """A recording's line coverage holds the line numbers of the app its runs ran on, which need not be those of
+    traceeval/sut: a refusal is reached by them."""
+    app = copy_sut(tmp_path / "sut")
+    path = app / "services" / "governance.py"
+    text = path.read_text(encoding="utf-8")
+    path.write_text("\n" * len(text.splitlines()) + text, encoding="utf-8")  # every line moves past the old last
+    change = ChangeSet("v", components=[ChangedComponent("code:services/governance.py::export_user_data", "code", "")])
+    reached = {f"line:{p.file}:{p.first}" for p in affected_error_paths(change, app)}
+    history = SimpleNamespace(deps=lambda t: reached, baseline={"T": SimpleNamespace(runs=[{}])})
+
+    def share(sut_dir):
+        return change_coverage(change, ["T"], history, {}, {}, sut_dir, set(), set())["error_path_coverage"]
+
+    assert reached and share(app) == 1.0 and share(SUT_ROOT) == 0.0
 
 
 def test_adapted_baselines_helpers():

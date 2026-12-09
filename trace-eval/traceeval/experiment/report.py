@@ -22,7 +22,7 @@ from traceeval.mutation.generator import kind_of as kind_of_generated  # noqa: E
 from .evaluate import new_tokens  # noqa: E402
 from .generated import Generated  # noqa: E402
 from .history import History  # noqa: E402
-from .manifest import load_manifest  # noqa: E402
+from .manifest import load_manifest, original_app  # noqa: E402
 from .replay_first import Replays, cassette_path  # noqa: E402
 
 # the strategies, in the order the tables and figures show them; a strategy not listed here is not shown
@@ -361,10 +361,7 @@ def suite_coverage_lines(history, sut_dir) -> list[str]:
 def _coverage_section(workdir, history, df) -> list[str]:
     """Section 6: coverage of the test suite by dimension, and change coverage per strategy over every change (it
     needs no ground truth)."""
-    from traceeval.sut import SUT_ROOT
-
-    sut_dir = workdir / "variants" / "baseline" / "sut"
-    out = ["## 6. Coverage", "", *suite_coverage_lines(history, sut_dir if sut_dir.exists() else SUT_ROOT)]
+    out = ["## 6. Coverage", "", *suite_coverage_lines(history, original_app(workdir))]
     if "component_coverage" in df:
         # a run that found a regression is over whatever it left untested; the mandatory rule concerns the others
         open_runs = df[df.stop_reason != "regression"].astype({"mandatory_covered": float})

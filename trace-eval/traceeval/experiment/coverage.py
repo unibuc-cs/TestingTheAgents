@@ -5,7 +5,8 @@
   the original app invoked.
 - Change coverage (``change_coverage``): what the tests run or replayed cover of one change: its changed
   components, the properties, workflows and features it may affect, and the refusals in its code. What a change
-  may affect is read off the catalog and the baseline's runs (the tests that exercised a changed component).
+  may affect is read off the catalog and the baseline's runs (the tests that exercised a changed component), its
+  refusals off the original app those runs ran on.
 - The coverage floor (``coverage_floor``): the cheapest tests that cover every changed component and every
   affected mandatory property, by a greedy weighted set cover (an approximation of the cheapest set). The tests
   already run or replayed count as covering.
@@ -88,12 +89,21 @@ def tools_called(history, tests) -> set[str]:
 
 
 def change_coverage(
-    change, executed, history, catalog, props, affected: set | None = None, affected_wf: set | None = None
+    change,
+    executed,
+    history,
+    catalog,
+    props,
+    sut_dir: Path,
+    affected: set | None = None,
+    affected_wf: set | None = None,
 ) -> dict:
     """What the ``executed`` tests (those whose outcome is known: run, or replayed) cover of the change: shares of
     the changed components, of the affected properties, of the affected workflows, of the affected features and of
     the refusals in the changed code, and whether every affected mandatory property has at least one executed test.
-    ``affected`` and ``affected_wf`` may be passed when they are already known (they depend on the change only)."""
+    ``sut_dir`` is the original app the history's runs ran on: the refusals are read off it, since a run reached
+    one by its line numbers. ``affected`` and ``affected_wf`` may be passed when they are already known (they
+    depend on the change only)."""
     comps = changed_components(change)
     # every component the executed tests exercised on the original app, and the properties they check
     deps = set().union(*(history.deps(t) for t in executed)) if executed else set()
@@ -107,7 +117,7 @@ def change_coverage(
     # a feature is reached when an executed test called one of its tools
     feats, called = affected_features(change), tools_called(history, executed)
     reached = {f for f in feats if features()[f].tool_ids() & called}
-    paths = affected_error_paths(change)
+    paths = affected_error_paths(change, sut_dir)
     return {
         # the share of the changed components some executed test exercised
         "component_coverage": (sum(matches(c, deps) for c in comps) / len(comps)) if comps else None,

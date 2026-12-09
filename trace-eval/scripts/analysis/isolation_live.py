@@ -115,7 +115,12 @@ def main():
                             next(o.record for o in failure.observations if not o.record["passed"])
                         )
                         rows = member_replays(
-                            members, [catalog[test]], args.history, args.backend, Path(temp) / "members"
+                            members,
+                            [catalog[test]],
+                            args.history,
+                            args.backend,
+                            Path(temp) / "members",
+                            baseline_copy(args.history),
                         )
                         named = suspects(rows, test)
                         row["suspects"] = named

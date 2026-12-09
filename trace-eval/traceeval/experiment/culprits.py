@@ -49,10 +49,12 @@ def day_map(member_rows: dict[str, dict], passes: dict[str, bool]) -> dict:
     return {"reached": reached, "broken": broken, "settled": settled, "owners": owners}
 
 
-def member_replays(members, cases, history_dir: Path, backend: str, home: Path) -> dict[str, dict[str, dict]]:
-    """Each member applied alone to a copy of the app in traceeval/sut, under ``home``, and replayed on ``cases``
-    against the recording's cassette: member -> test id -> its replay's row. The cassette answers alone: no model
-    is called."""
+def member_replays(
+    members, cases, history_dir: Path, backend: str, home: Path, original: Path
+) -> dict[str, dict[str, dict]]:
+    """Each member applied alone to a copy of ``original``, the original app the batch was made from, under
+    ``home``, and replayed on ``cases`` against the recording's cassette: member -> test id -> its replay's row. The
+    cassette answers alone: no model is called."""
     from traceeval.mutation import get_mutation, materialize_variant
 
     from .replay_first import cassette_replay
@@ -60,7 +62,7 @@ def member_replays(members, cases, history_dir: Path, backend: str, home: Path) 
 
     rows = {}
     for member in members:
-        sut_dir, _ = materialize_variant(get_mutation(member), home)
+        sut_dir, _ = materialize_variant(get_mutation(member), home, baseline=original)
         sut = load_sut(sut_dir)
         try:
             rows[member] = {r["test_id"]: r for r in cassette_replay(sut, cases, history_dir, backend, member)}

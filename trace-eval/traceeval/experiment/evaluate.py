@@ -24,6 +24,7 @@ from traceeval.selection.strategies import REPLAY_FIRST
 
 from .coverage import affected_properties, affected_workflows, enforce_floor_verdict
 from .history import History
+from .manifest import original_app
 from .metrics import apfd, apfdc, evaluate_log
 from .replay_first import Replays
 
@@ -102,6 +103,9 @@ def _rows(job: tuple) -> list[dict]:
     history = _load(workdir)
     catalog = {c.id: c for c in load_catalog()}
     props = load_properties()
+    # the original app the recording's runs ran on: the change coverage reads the refusals off it, by the line
+    # numbers of the runs' coverage
+    original = original_app(workdir)
     replays = Replays.load(workdir) if replay_first else None
     if replay_first and replays is None:
         raise SystemExit(f"{workdir} has not been replayed: run traceeval replay-first --workdir {workdir}")
@@ -150,7 +154,9 @@ def _rows(job: tuple) -> list[dict]:
                         log = strat.run(ctx, oracle)
                         if getattr(strat, "cover_floor", False):
                             enforce_floor_verdict(ctx, log)
-                    row = evaluate_log(log, variant, history, catalog, budget, props, affected, affected_wf, known)
+                    row = evaluate_log(
+                        log, variant, history, catalog, budget, props, affected, affected_wf, known, sut_dir=original
+                    )
                     # the change's label, for the report's ground truth table; the strategy never sees it
                     row.update(
                         {

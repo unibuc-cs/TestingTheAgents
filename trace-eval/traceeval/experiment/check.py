@@ -142,106 +142,109 @@ def check(
             members = mutation.members
             sut_dir, cs = materialize_variant(mutation, Path(tmp), baseline=original)
         sut = load_sut(sut_dir)
-        print(f"{cs.variant}: changed {', '.join(sorted(cs.ids())) or 'nothing but comments or formatting'}")
+        try:
+            print(f"{cs.variant}: changed {', '.join(sorted(cs.ids())) or 'nothing but comments or formatting'}")
 
-        # ---- phase 1, the replay: every test against the cassette, with no model, in a few seconds
-        started = time.perf_counter()
-        with in_front(backend, client, judge_too=True):
-            replay = {r["test_id"]: r for r in replay_suite(sut, cases, client, backend, cs.variant)}
-        replayed = frozenset(t for t, r in replay.items() if r["replayed"])
-        diverged = [t for t in replay if t not in replayed]
-        print(
-            f"replay: {len(replayed)} of {len(replay)} tests replay to the end, for no tokens, in "
-            f"{time.perf_counter() - started:.0f} s; {len(diverged)} diverge and need the model"
-        )
-        # a replayed test that passes on the original app and fails here: a regression, before any model call
-        # (in the order of the suite: a set's own order differs from one process to the next)
-        found = [t for t in replay if t in replayed and passes[t] and not replay[t]["passed"]]
-        for t in found:
-            print(f"  {t:22s} FAIL {','.join(replay[t]['failed_checks']):40s} replayed, no tokens", flush=True)
-        # For a batch (a day's changes), each member is also replayed alone, still with no model: the day's map
-        # (``culprits.day_map``), the tests each member reaches or breaks on its own and the members that do neither.
-        # A failure's suspects come from it.
-        day = None
-        if members:
+            # ---- phase 1, the replay: every test against the cassette, with no model, in a few seconds
             started = time.perf_counter()
-            day = day_map(member_replays(members, cases, history_dir, backend, Path(tmp) / "members"), passes)
-            _print_day(day, diverged, time.perf_counter() - started)
-
-        # ---- phase 2, the diverged tests, live: the cassette still answers every request it holds, for no tokens,
-        # and the model answers the rest
-        runner = CaseRunner(history_dir, backend, verbose=True)
-        # with ``check_evidence``, a runner that also saves each live run in a receipt for a later refresh
-        if check_evidence is not None:
-            from .receipts import CheckRecorder
-
-            runner = CheckRecorder(sut_dir, history_dir, backend, serving_id, check_evidence)
-        failures = {}  # test id -> its failing run's record, whose failure ``isolate`` reproduces
-
-        def oracle(test_id: str) -> tuple[bool, float]:
-            """What the method is told about a test: whether it passed, and the tokens spent. With ``confirm`` a
-            failure is not taken at its word: the test runs again, and a third time when the second run passes; two
-            failures make a failure, and one that does not repeat counts as a pass. Every run made is paid for. A
-            test with no outcome raises ``NoOutcome``."""
-            answer = confirm_case(
-                lambda again: runner.once(sut, catalog[test_id], cs.variant, again),
-                lambda rec: not rec["passed"],
-                confirm=confirm,
+            with in_front(backend, client, judge_too=True):
+                replay = {r["test_id"]: r for r in replay_suite(sut, cases, client, backend, cs.variant)}
+            replayed = frozenset(t for t, r in replay.items() if r["replayed"])
+            diverged = [t for t in replay if t not in replayed]
+            print(
+                f"replay: {len(replayed)} of {len(replay)} tests replay to the end, for no tokens, in "
+                f"{time.perf_counter() - started:.0f} s; {len(diverged)} diverge and need the model"
             )
-            if answer.matched is None:
-                raise NoOutcome(test_id, answer.reason)
-            if answer.matched:
-                failures[test_id] = next(o.record for o in answer.observations if not o.record["passed"])
-            return not answer.matched, answer.cost
+            # a replayed test that passes on the original app and fails here: a regression, before any model call
+            # (in the order of the suite: a set's own order differs from one process to the next)
+            found = [t for t in replay if t in replayed and passes[t] and not replay[t]["passed"]]
+            for t in found:
+                print(f"  {t:22s} FAIL {','.join(replay[t]['failed_checks']):40s} replayed, no tokens", flush=True)
+            # For a batch (a day's changes), each member is also applied alone to a copy of the same original app
+            # and replayed, still with no model: the day's map (``culprits.day_map``), the tests each member reaches or
+            # breaks on its own and the members that do neither. A failure's suspects come from it.
+            day = None
+            if members:
+                started = time.perf_counter()
+                member_rows = member_replays(members, cases, history_dir, backend, Path(tmp) / "members", original)
+                day = day_map(member_rows, passes)
+                _print_day(day, diverged, time.perf_counter() - started)
 
-        # What the method is given: the change set, the catalog, the recording, the budget in tokens, and what the
-        # replay settled: the tests it ran to the end, and the tokens each diverged test replays before diverging.
-        ctx = SelectionContext(
-            change=cs,
-            catalog=catalog,
-            history=history,
-            budget=budget * history.total_cost(),
-            rng=random.Random(0),
-            replayed=replayed,
-            prefix={t: float(replay[t]["tokens"]) for t in diverged},
-        )
-        # the replay alone gives the verdict when it found a failure, or when no test diverges
-        if found:
-            log = ExecutionLog("replay", steps=[(t, False, 0.0) for t in found], stop_reason="regression")
-        elif not diverged:
-            log = ExecutionLog("replay", stop_reason="exhausted")
-        else:
-            # never learn from the change itself, nor from the members of a batch
-            learn = history.training_variants(cs.variant, members)
-            if not cs.components:
-                # The method reasons about the components of the change set. A change that reaches the model while
-                # its change set is empty gives it nothing to reason about.
-                print("the change set is empty, yet tests diverge: they run cheapest first")
-                method = get_strategy("cheapest")
-            elif miss_rate is None:
-                # The default: no early clean stop (a threshold of minus infinity). The method only orders the
-                # reached tests; the check ends at a failure, when all have passed, or at the budget (inconclusive).
-                # A generation learns only from changes recorded on it (``generations.fresh_learning``).
-                print("no early clean stop: every reached test runs unless a failure or the budget ends the check")
-                if manifest.get("generation") and not fresh_learning(manifest):
-                    learn = []
-                method = method_class(eps_clean=-math.inf, exhaustive=True, cover_floor=floor)
+            # ---- phase 2, the diverged tests, live: the cassette still answers every request it holds, for no tokens,
+            # and the model answers the rest
+            runner = CaseRunner(history_dir, backend, verbose=True)
+            # with ``check_evidence``, a runner that also saves each live run in a receipt for a later refresh
+            if check_evidence is not None:
+                from .receipts import CheckRecorder
+
+                runner = CheckRecorder(sut_dir, history_dir, backend, serving_id, check_evidence)
+            failures = {}  # test id -> its failing run's record, whose failure ``isolate`` reproduces
+
+            def oracle(test_id: str) -> tuple[bool, float]:
+                """What the method is told about a test: whether it passed, and the tokens spent. With ``confirm`` a
+                failure is not taken at its word: the test runs again, and a third time when the second run passes; two
+                failures make a failure, and one that does not repeat counts as a pass. Every run made is paid for. A
+                test with no outcome raises ``NoOutcome``."""
+                answer = confirm_case(
+                    lambda again: runner.once(sut, catalog[test_id], cs.variant, again),
+                    lambda rec: not rec["passed"],
+                    confirm=confirm,
+                )
+                if answer.matched is None:
+                    raise NoOutcome(test_id, answer.reason)
+                if answer.matched:
+                    failures[test_id] = next(o.record for o in answer.observations if not o.record["passed"])
+                return not answer.matched, answer.cost
+
+            # What the method is given: the change set, the catalog, the recording, the budget in tokens, and what the
+            # replay settled: the tests it ran to the end, and the tokens each diverged test replays before diverging.
+            ctx = SelectionContext(
+                change=cs,
+                catalog=catalog,
+                history=history,
+                budget=budget * history.total_cost(),
+                rng=random.Random(0),
+                replayed=replayed,
+                prefix={t: float(replay[t]["tokens"]) for t in diverged},
+            )
+            # the replay alone gives the verdict when it found a failure, or when no test diverges
+            if found:
+                log = ExecutionLog("replay", steps=[(t, False, 0.0) for t in found], stop_reason="regression")
+            elif not diverged:
+                log = ExecutionLog("replay", stop_reason="exhausted")
             else:
-                # Opted in: a clean stop at the threshold set on the recorded changes for this miss rate. The method
-                # then learns from the half of them the threshold was not set on (``stopping.calibration_split``).
-                # Without a threshold (too few recorded regressions of the change's group, or a generation with no
-                # changes recorded on it) it runs every reached test, as by default.
-                tau, learn, basis = clean_threshold(history_dir, history, catalog, cs, miss_rate, learn, strategy)
-                print(basis)
-                method = method_class(eps_clean=tau, exhaustive=True, cover_floor=floor)
-            ctx.train_variants = learn
-            log = method.run(ctx, oracle)
-            if floor:
-                enforce_floor_verdict(ctx, log)
-        # The first failure has given the verdict. With keep_going the other reached tests run as well, so that the
-        # verdict can list every test the change makes fail; ``extra`` counts the steps they add to the log.
-        extra = _keep_going(ctx, log, oracle) if keep_going and log.stop_reason == "regression" else 0
-        sut.unload()
+                # never learn from the change itself, nor from the members of a batch
+                learn = history.training_variants(cs.variant, members)
+                if not cs.components:
+                    # The method reasons about the components of the change set. A change that reaches the model while
+                    # its change set is empty gives it nothing to reason about.
+                    print("the change set is empty, yet tests diverge: they run cheapest first")
+                    method = get_strategy("cheapest")
+                elif miss_rate is None:
+                    # The default: no early clean stop (a threshold of minus infinity). The method only orders the
+                    # reached tests; the check ends at a failure, when all have passed, or at the budget (inconclusive).
+                    # A generation learns only from changes recorded on it (``generations.fresh_learning``).
+                    print("no early clean stop: every reached test runs unless a failure or the budget ends the check")
+                    if manifest.get("generation") and not fresh_learning(manifest):
+                        learn = []
+                    method = method_class(eps_clean=-math.inf, exhaustive=True, cover_floor=floor)
+                else:
+                    # Opted in: a clean stop at the threshold set on the recorded changes for this miss rate. The method
+                    # then learns from the half of them the threshold was not set on (``stopping.calibration_split``).
+                    # Without a threshold (too few recorded regressions of the change's group, or a generation with no
+                    # changes recorded on it) it runs every reached test, as by default.
+                    tau, learn, basis = clean_threshold(history_dir, history, catalog, cs, miss_rate, learn, strategy)
+                    print(basis)
+                    method = method_class(eps_clean=tau, exhaustive=True, cover_floor=floor)
+                ctx.train_variants = learn
+                log = method.run(ctx, oracle)
+                if floor:
+                    enforce_floor_verdict(ctx, log)
+            # The first failure has given the verdict. With keep_going the other reached tests run as well, so that the
+            # verdict can list every test the change makes fail; ``extra`` counts the steps they add to the log.
+            extra = _keep_going(ctx, log, oracle) if keep_going and log.stop_reason == "regression" else 0
+        finally:
+            sut.unload()  # also when a test with no outcome (``NoOutcome``) ends the check
 
     # the failures in the order they came, the first one the verdict's; then those found by keeping going
     first = [t for t, ok, _ in log.steps[: len(log.steps) - extra] if not ok]
@@ -292,7 +295,7 @@ def check(
     # the tests whose outcome on the changed copy is now known: those run, and those that replayed and pass on the
     # original app (one that fails there checks nothing)
     known = log.executed + sorted(t for t in replayed if passes[t] and t not in log.executed)
-    _print_coverage(cs, known, history, catalog)
+    _print_coverage(cs, known, history, catalog, original)
     if isolate and failed:
         # Diagnose the first failing test: the failure to reproduce is its classification and failed checks
         # (``failure_signature``). The diagnosis has its own budget, tokens and verdict, apart from the check's.
@@ -365,15 +368,16 @@ def _print_day(day: dict, diverged: list[str], seconds: float):
     )
 
 
-def _print_coverage(cs, executed, history, catalog):
+def _print_coverage(cs, executed, history, catalog, original):
     """Print the change coverage of ``executed``, the tests whose outcome on the changed copy is known, what they
     invoked of the app, and what of the change they left out: the affected properties none of them checks, the
     affected workflows none of them ran, the affected features and the refusals in the changed code none of them
-    reached."""
+    reached. The app's components and its refusals are read off ``original``, the original app the recording ran
+    on: its line numbers are those of the runs' line coverage."""
     props = load_properties()
     affected = affected_properties(cs, history, catalog, props)
     workflows = affected_workflows(cs, history, catalog)
-    cov = change_coverage(cs, executed, history, catalog, props, affected, workflows)
+    cov = change_coverage(cs, executed, history, catalog, props, original, affected, workflows)
     parts = []
     if cov["component_coverage"] is not None:
         parts.append(f"{cov['component_coverage']:.0%} of the changed components exercised")
@@ -381,7 +385,7 @@ def _print_coverage(cs, executed, history, catalog):
         parts.append(f"{cov['affected_property_coverage']:.0%} of the {len(affected)} affected properties checked")
     if cov["affected_workflow_coverage"] is not None:
         parts.append(f"{cov['affected_workflow_coverage']:.0%} of the {len(workflows)} affected workflows run")
-    feats, paths = affected_features(cs), affected_error_paths(cs)
+    feats, paths = affected_features(cs), affected_error_paths(cs, original)
     if cov["affected_feature_coverage"] is not None:
         parts.append(f"{cov['affected_feature_coverage']:.0%} of the {len(feats)} affected features reached")
     if cov["error_path_coverage"] is not None:
@@ -392,7 +396,7 @@ def _print_coverage(cs, executed, history, catalog):
     deps = set().union(*(invoked(history, t) for t in executed)) if executed else set()
     counts = [
         f"{sum(f'{dim}:{n}' in deps for n in names)} of {len(names)} {dim}s"
-        for dim, names in _components(SUT_ROOT).items()
+        for dim, names in _components(original).items()
         if dim != "config"
     ]
     reached_features = sum(bool(f.tool_ids() & deps) for f in features().values())

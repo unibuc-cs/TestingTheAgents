@@ -31,16 +31,26 @@ def apfdc(order: list[str], revealing: set[str], cost: dict[str, float]) -> floa
 
 
 def evaluate_log(
-    log, variant: str, history, catalog, budget: float, props=None, affected=None, affected_wf=None, known=()
+    log,
+    variant: str,
+    history,
+    catalog,
+    budget: float,
+    props=None,
+    affected=None,
+    affected_wf=None,
+    known=(),
+    sut_dir=None,
 ) -> dict:
     """One row of replay.csv: what a strategy's execution log detected, at what cost, and how it stopped.
     A failure of a revealing test is a detection. A failure of a test that passes on the original app and does not
     reveal the change (a run that differs from its test's majority) is a false alarm: the run stops on it with a
-    regression verdict the ground truth does not back. Given the catalog of properties (``props``), the row also
-    gets the change coverage of the executed tests (``coverage.change_coverage``), which needs no ground truth;
-    ``affected`` and ``affected_wf`` are the change's affected properties and workflows when the caller already
-    has them. ``known`` names the tests whose outcome on the changed copy was known without running them
-    (replay-first): for the coverage columns they count as run."""
+    regression verdict the ground truth does not back. Given the catalog of properties (``props``) and
+    ``sut_dir``, the original app the recording's runs ran on (``manifest.original_app``), the row also gets the
+    change coverage of the executed tests (``coverage.change_coverage``), which needs no ground truth; ``affected``
+    and ``affected_wf`` are the change's affected properties and workflows when the caller already has them.
+    ``known`` names the tests whose outcome on the changed copy was known without running them (replay-first):
+    for the coverage columns they count as run."""
     # the ground truth: the change is a regression when at least one test reveals it
     revealing = history.revealing_tests(variant)
     is_regression = len(revealing) > 0
@@ -109,6 +119,8 @@ def evaluate_log(
         from .coverage import change_coverage
 
         out.update(
-            change_coverage(history.changesets[variant], covering, history, catalog, props, affected, affected_wf)
+            change_coverage(
+                history.changesets[variant], covering, history, catalog, props, sut_dir, affected, affected_wf
+            )
         )
     return out

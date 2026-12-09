@@ -151,6 +151,13 @@ def baseline_copy(workdir: Path) -> Path:
     return Path(workdir) / "variants" / "baseline" / "sut"
 
 
+def original_app(workdir: Path) -> Path:
+    """The original app a recording's runs ran on, whose line numbers their line coverage holds: its own copy
+    (``baseline_copy``), or traceeval/sut for a recording that kept none."""
+    copy = baseline_copy(workdir)
+    return copy if copy.exists() else SUT_ROOT
+
+
 def drift(workdir: Path) -> dict[str, str]:
     """What differs between a recording and the files of today, as {"app" or "catalog": a sentence}; empty when
     nothing does. The app is compared with the recording's own copy of it, so that a recording without a

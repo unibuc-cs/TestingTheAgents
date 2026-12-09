@@ -181,8 +181,10 @@ def _attempt(generation, runner, case, reference, phase, allowance, **options):
 
 
 def _valid_attempt(generation, runner, case, reference, phase, allowance, **options):
-    """An attempt, made again once when its run was invalid (INFRA_INVALID). A limit or an invalid run is no
-    outcome: the caller ends the refresh as unresolved."""
+    """An attempt, made again once when its run was invalid (INFRA_INVALID): the model's server or the network can
+    fail once. A run with replay only (steps 1 and 3) makes a single attempt: it asks no model, so a second one
+    would get the same answers and, under condition D, end the same way. A limit or an invalid run is no outcome:
+    the caller ends the refresh as unresolved."""
     result = _attempt(generation, runner, case, reference, phase, allowance, **options)
     if result["reason"] == "infrastructure":
         result = _attempt(generation, runner, case, reference, phase, allowance, **options)
@@ -463,6 +465,10 @@ def _refresh_cases(generation, store, parent, history, cases, config, manifest, 
             result.pop("answers")
             if not result["reason"]:
                 atomic_json(path, result)
+        # A limit or an invalid run is no outcome, as in step 1. A run the new cassette cannot finish (it lacks a
+        # request the run makes) or that ends in another outcome disagrees with the cassette.
+        if result["reason"] not in (None, "diverged"):
+            return _report(generation, "unresolved", result["reason"], test=case.id)
         if result["reason"] or result["record"]["passed"] != expected[case.id]:
             return _report(generation, "unresolved", "candidate_cassette_disagrees", test=case.id)
         verified[case.id] = result

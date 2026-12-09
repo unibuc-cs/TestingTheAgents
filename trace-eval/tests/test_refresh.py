@@ -2,6 +2,7 @@
 
 import copy
 import json
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -268,6 +269,27 @@ def test_cached_application_loops_are_bounded_without_live_calls(daily):
     assert resolve_history(daily.store) == daily.parent
 
 
+@pytest.mark.parametrize(
+    "reason, reported",
+    [("call_limit", "call_limit"), ("infrastructure", "infrastructure"), ("diverged", "candidate_cassette_disagrees")],
+)
+def test_verification_tells_no_outcome_from_a_disagreement(daily, monkeypatch, reason, reported):
+    """Step 3: a limit or an invalid run is no outcome, as in every step; a run the new cassette cannot finish
+    disagrees with it."""
+    run = module.ProbeRunner.run
+
+    def verify(self, case, reference, **options):
+        result = run(self, case, reference, **options)
+        if options.get("replay_only") and "generations" in Path(reference).parts:  # step 3: the new cassette
+            result["reason"] = reason
+        return result
+
+    monkeypatch.setattr(module.ProbeRunner, "run", verify)
+    result = daily.run()
+    assert result["status"] == "unresolved" and result["reason"] == reported
+    assert resolve_history(daily.store) == daily.parent
+
+
 def test_changed_server_forces_cold_recording(daily, monkeypatch):
     original = module.serving_identity
     monkeypatch.setattr(module, "serving_identity", lambda *args: {**original(*args), "servers": [{"version": "new"}]})
@@ -379,6 +401,48 @@ def test_check_by_default_runs_uninformative_tests(daily, monkeypatch, capsys, s
     assert log.stop_reason == "exhausted" and set(log.executed) == {c.id for c in daily.cases}
     assert log.cost > 0
     assert "no early clean stop" in capsys.readouterr().out
+
+
+def test_a_batch_on_a_generation_replays_its_members_on_the_sealed_copy(daily, monkeypatch):
+    """The day's map applies each member alone to the app the batch is made from: for a generation, its sealed
+    copy, not traceeval/sut."""
+    import traceeval.mutation as mutation
+    from traceeval.experiment.check import check
+    from traceeval.experiment.manifest import baseline_copy
+    from traceeval.mutation.catalog import BATCHES, batch
+
+    daily.run()
+    members = ["config_disable_validate_links", "benign_code_rename_locals"]
+    change = batch("batch_on_a_generation", "Members replayed alone", members)
+    monkeypatch.setattr("traceeval.mutation.catalog.BATCHES", [*BATCHES, change])
+    made_from, materialize = [], mutation.materialize_variant
+
+    # the members' copies only: culprits.member_replays imports it when called, check.py holds its own reference
+    def member_copy(member, home, baseline):
+        made_from.append(baseline)
+        return materialize(member, home, baseline)
+
+    monkeypatch.setattr(mutation, "materialize_variant", member_copy)
+    check(change.id, daily.store, 0, "vllm")  # no budget: the replays alone, no model call
+    assert made_from == [baseline_copy(resolve_history(daily.store))] * len(members)
+
+
+def test_a_check_ended_by_a_test_with_no_outcome_unloads_the_changed_copy(daily, monkeypatch):
+    from traceeval.experiment import check as check_module
+
+    loaded, load = [], check_module.load_sut
+
+    def load_and_keep(path):
+        loaded.append(load(path))
+        return loaded[-1]
+
+    monkeypatch.setattr(check_module, "load_sut", load_and_keep)
+    (daily.parent / "history/cassette.jsonl").write_text("")  # every test reaches the model,
+    daily.behavior["mode"] = "infra"  # which never answers: the first test run gives no outcome
+    with pytest.raises(check_module.NoOutcome):
+        check_module.check(str(daily.source), daily.parent, 3, "vllm")
+    name = loaded[0].name
+    assert not [m for m in sys.modules if m == name or m.startswith(name + ".")]
 
 
 @pytest.mark.parametrize("field", ["app", "catalog", "parent_identity", "serving", "max_calls"])
