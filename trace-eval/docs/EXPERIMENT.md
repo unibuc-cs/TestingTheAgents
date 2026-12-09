@@ -85,7 +85,7 @@ The `--backend` option picks who plays the agents:
 |---|---|---|
 | `hf` (default) | Gemma in this Python process, on a local GPU, one call at a time | a quick look at one case, no server needed |
 | `vllm` | Gemma served by vLLM (the server that runs a model and answers over an OpenAI-style API) on the GPU server (GPU0), reached through an SSH tunnel; many calls at once | recording experiments with Gemma |
-| `llm` | an OpenAI-compatible endpoint: Qwen on the GPU server (GPU1) by default, or the one named by `TRACEEVAL_LLM_BASE_URL` and `TRACEEVAL_LLM_MODEL` | recording with Qwen, gpt-oss-120b or any model behind OpenAI's API; with `TRACEEVAL_CACHE` its answers are recorded and replayed (section 5) |
+| `llm` | an OpenAI-compatible endpoint: Qwen on the GPU server (GPU1) by default, or the one named by `TRACEEVAL_LLM_BASE_URL` and `TRACEEVAL_LLM_MODEL` | recording with Qwen, Qwen4, gpt-oss-120b or any model behind OpenAI's API; with `TRACEEVAL_CACHE` its answers are recorded and replayed (section 5) |
 | `replay` | recorded answers, no model: `tests/cassettes/gemma.jsonl`, or the file named by `TRACEEVAL_CACHE` | the test suite and the spec-driven development (SDD) demo; a recorded experiment run again. For Qwen or gpt-oss, `llm` with `TRACEEVAL_CACHE` naming their cassette (section 5) |
 
 The models are wired in differently:
@@ -100,6 +100,9 @@ The models are wired in differently:
   directly, as Gemma does.
 - **gpt-oss-120b (`llm`).** It is reached the same way as Qwen. It reasons before it answers, so it needs more room
   per answer (`TRACEEVAL_LLM_MAX_TOKENS=4096`).
+- **Qwen4 35B-A3B (`llm`).** It is reached the same way as Qwen. Its server runs a build of vLLM's main
+  branch, since no release of vLLM serves it yet, and builds the prompts with the chat encoder in the model's
+  repository instead of a template (section 4).
 
 Two cases, SEO-07 and PUB-20, have a rubric. Once their fixed checks pass, a model also judges the answer against
 the rubric. By default the judge is the model playing the agents; `TRACEEVAL_JUDGE=gemma` or `qwen` picks one
@@ -134,6 +137,16 @@ no request is answered otherwise, of 11,010 for Gemma (`runs/gemma8_exact`) and 
 (`runs/qwen8_exact`). A pass of the suite then takes six minutes instead of half a minute with Gemma, and 20
 instead of 16 with Qwen, which was recorded one test at a time already.
 
+Qwen4, served by the `qwen4` preset, does not repeat with both taken out. It answers about a quarter of the
+requests otherwise: 941 of the 3,522 the original app also made under the same start, and 936 of 3,575 after a
+restart ([`runs/qwen4_exact`](results/qwen4_exact/report.md)). vLLM's batch-invariant mode refuses to start it
+(`VLLM batch_invariant mode is not supported for GDN_ATTN`, the linear attention of 30 of its 40 layers), and the
+deterministic kernels the server lets one choose do not help: with Triton's experts (`--moe-backend triton`) and
+NCCL's all-reduce, unfused, 162 of 530 are answered otherwise under the same start (`runs/qwen4_det`). So a
+replay of its cassette does not stand for a live run, and one run of a test on a change does not settle that
+change: 7 of the 9 benign changes have a test that fails on them, mostly a test that also fails one run in five
+on the original app.
+
 For GPT-OSS-120B, qualify the exact server start and concurrency planned for collection. The 43-change
 comparison used a sequential, two-GPU reference with prefix caching disabled. A later start had 17
 pass/fail flips despite matching recorded settings. The held-out stopping study therefore established
@@ -150,22 +163,24 @@ Qwen and GPT-OSS document how these settings affected each model.
 ## 4. The GPU server, step by step
 
 Everything goes through one script, [`scripts/gpu_remote.sh`](../scripts/gpu_remote.sh), run from the repository
-root in a bash shell. It knows three models, called presets:
+root in a bash shell. It knows four models, called presets:
 
 | preset | model | GPU | port | run with |
 |---|---|---|---|---|
 | `gemma` (the default) | `google/gemma-4-E4B-it` | 0 | 18100 | `--backend vllm` |
 | `qwen` | `Qwen/Qwen3.8-27B-FP8` (8-bit weights, about 30 GB) | 1 | 18101 | `--backend llm` |
 | `gptoss` | `openai/gpt-oss-120b` (4-bit weights, about 65 GB), one copy split over both GPUs | 0 and 1 | 18102 | `--backend llm` with `TRACEEVAL_LLM_BASE_URL=http://127.0.0.1:18102/v1` and `TRACEEVAL_LLM_MODEL=openai/gpt-oss-120b` and `TRACEEVAL_LLM_MAX_TOKENS=4096` |
+| `qwen4` | `Qwen/Qwen4-35B-A3B` (16-bit weights, about 114 GB), one copy split over both GPUs | 0 and 1 | 18104 | `--backend llm` with `TRACEEVAL_LLM_BASE_URL=http://127.0.0.1:18104/v1` and `TRACEEVAL_LLM_MODEL=Qwen/Qwen4-35B-A3B` |
 
 Gemma and Qwen use different GPUs and ports, so both can run at the same time, each with its own experiment.
-gpt-oss needs both GPUs; Gemma and Qwen then run on the university's cluster (below).
+gpt-oss and Qwen4 each need both GPUs; Gemma and Qwen then run on the university's cluster (below).
 
 ### What lives where
 
 | where | what |
 |---|---|
 | server `~/traceeval-vllm/.venv` | a Python 3.12 environment with vLLM 0.31.0, kept apart from anything else on the server |
+| server `~/traceeval-vllm/.venv-nightly` | the same with vLLM's build of one commit of its main branch (`NIGHTLY` in the script), for Qwen4, which no release serves yet |
 | server `~/traceeval-vllm/gemma.log`, `qwen.log` | each server's log: start-up, errors, request counts |
 | server `~/traceeval-vllm/gemma.pid`, `qwen.pid` | each server's process id, so `down` can stop it |
 | server `~/.cache/huggingface/` | the model weights |
@@ -174,7 +189,7 @@ gpt-oss needs both GPUs; Gemma and Qwen then run on the university's cluster (be
 ### Once per server
 
 ```bash
-scripts/gpu_remote.sh setup     # creates ~/traceeval-vllm/.venv on the server, installs vLLM, checks the models
+scripts/gpu_remote.sh setup     # creates both environments on the server, installs vLLM, checks the models
 ```
 
 ### Every working session
@@ -200,6 +215,11 @@ scripts/gpu_remote.sh up gptoss
 export TRACEEVAL_LLM_BASE_URL=http://127.0.0.1:18102/v1 TRACEEVAL_LLM_MODEL=openai/gpt-oss-120b
 export TRACEEVAL_LLM_MAX_TOKENS=4096
 traceeval experiment --backend llm --workdir runs/gptoss8 --reps 5
+
+# Qwen4 35B-A3B (it also takes both fmi0 GPUs)
+scripts/gpu_remote.sh up qwen4
+export TRACEEVAL_LLM_BASE_URL=http://127.0.0.1:18104/v1 TRACEEVAL_LLM_MODEL=Qwen/Qwen4-35B-A3B
+traceeval run --test PUB-01 --backend llm
 
 scripts/gpu_remote.sh down      # stop every server and close the tunnels: frees the GPUs
 scripts/gpu_remote.sh down qwen # or just one of them
@@ -279,11 +299,12 @@ All settings are optional and are read from environment variables:
 | `TRACEEVAL_LLM_API_KEY` | `EMPTY` | the key `--backend llm` sends; a local vLLM server needs none |
 | `TRACEEVAL_LLM_MAX_TOKENS` | `700` | the most tokens `--backend llm` lets the model write per answer; gpt-oss-120b needs 4096 |
 | `TRACEEVAL_JUDGE` | the agents' model | `gemma` or `qwen`: the model that judges the cases with a rubric |
-| `TRACEEVAL_VLLM_ENV` | none | extra settings for the vLLM server, for example `VLLM_BATCH_INVARIANT=1`, which makes answers independent of batching; neither Qwen3.8 nor Gemma 4 can be served in it ([results/gemma7/batch_invariant.md](results/gemma7/batch_invariant.md)) |
+| `TRACEEVAL_VLLM_ENV` | none | extra settings for the vLLM server, for example `VLLM_BATCH_INVARIANT=1`, which makes answers independent of batching; none of Qwen3.8, Gemma 4 ([results/gemma7/batch_invariant.md](results/gemma7/batch_invariant.md)) and Qwen4 (section 3) can be served in it |
 | `TRACEEVAL_VLLM_ARGS` | none | extra flags for `vllm serve`, placed after the script's own so that they win: `--no-enable-prefix-caching` serves without the prefix cache |
 
 To add another model, add a preset to the `case` statement in `preset()` at the top of the script, with the
-model, GPU, port and any vLLM flags it needs, and add its name to `PRESETS`.
+model, GPU, port and any vLLM flags it needs, and add its name to `PRESETS`. A model that no vLLM release
+serves yet can use the nightly environment (`VENV=.venv-nightly`), as `qwen4` does.
 
 ### When something goes wrong
 
@@ -291,7 +312,8 @@ model, GPU, port and any vLLM flags it needs, and add its name to `PRESETS`.
 |---|---|
 | `endpoint ... does not answer` but the server is running (often after the PC slept) | the tunnel died: `scripts/gpu_remote.sh down NAME` then `up NAME` |
 | `up` says "the server stopped" | read the log lines it prints, or `scripts/gpu_remote.sh logs NAME` |
-| log shows `nvcc ... Unknown option '--compress-mode=size'` or `NVCC version must be at least 12.9` | a vLLM component tried to compile kernels with the server's old CUDA compiler (12.0). The script turns off the two components known to do this (`VLLM_USE_FLASHINFER_SAMPLER=0`, `VLLM_USE_DEEP_GEMM=0`); turn off any other one the same way |
+| log shows `nvcc ... Unknown option '--compress-mode=size'` or `NVCC version must be at least 12.9` | a vLLM component tried to compile kernels with the server's old CUDA compiler (12.0). The script turns off the two components known to do this (`VLLM_USE_FLASHINFER_SAMPLER=0`, `VLLM_USE_DEEP_GEMM=0`); turn off any other one the same way. In the nightly environment `setup` installs FlashInfer's prebuilt kernels instead (`vllm download-kernels`) |
+| a request fails with `The qwen4 tokenizer mode requires native chat encoding` | the model's own tokenizer is missing: download the whole repository, not the weights alone (`hf download Qwen/Qwen4-35B-A3B`). `setup` reports a model without its tokenizer as not in the cache |
 | log shows `max_num_seqs ... exceeds available Mamba cache blocks` | the model can't keep state for that many requests at once: lower `--max-num-seqs` in the script |
 | log shows "out of memory" | another job took GPU memory: check `status`, pick other GPUs with `TRACEEVAL_GPUS`, or lower `--gpu-memory-utilization` in the script |
 | the tunnel fails with "address already in use" | something on your PC uses the port: set `TRACEEVAL_VLLM_PORT` to another one (use the same value for `up`, the runs and `down`) |
@@ -542,6 +564,8 @@ settings and whether they reuse a parent cassette. The rows below identify those
 | `runs/qwen8`, report in `docs/results/qwen8/` | Qwen | fmi0's GPU1 | seventeen hours, one test at a time throughout: 78 minutes for the baseline, 77 for the empty change, and fifteen hours for the 43 changes (the tests each reaches) |
 | `runs/qwen8_exact`, `runs/qwen8_exact_restart`, report in `docs/results/qwen8_exact/` | Qwen without its prefix cache, two starts | fmi0's GPU1, then both of its GPUs for the changes | five hours, one test at a time: 100 minutes for the baseline, with a cassette of its own, and 100 for each empty change, under the same start and under another from a copy of that baseline; then two hours for the 43 changes (the tests each reaches, one run each), a server on each GPU and one test at a time on each |
 | `runs/qwen8_gen`, report in `docs/results/qwen8_gen/` | Qwen without its prefix cache, a server on each GPU | both of fmi0's GPUs | seven hours: 691 of the 692 generated changes for the tests each reaches, one run each, 22,763 runs, one test at a time on each GPU, from `runs/qwen8_exact`'s baseline and cassette; then half an hour for the 86 live checks |
+| `runs/qwen4_exact`, `runs/qwen4_exact_restart`, report in `docs/results/qwen4_exact/` | Qwen4 without its prefix cache, two starts | both of fmi0's GPUs, one copy split over them | four hours, one test at a time: 35 minutes for the baseline, with a cassette of its own, and 35 for each empty change, under the same start and under another from a copy of that baseline; then two hours for the 43 changes (the tests each reaches, one run each) |
+| `runs/qwen4_det`, `runs/qwen4_det_restart` | Qwen4 without its prefix cache, two starts, with `TRACEEVAL_VLLM_ARGS="--moe-backend triton --disable-custom-all-reduce --compilation-config.pass_config.fuse_allreduce_rms=false"` and `TRACEEVAL_VLLM_ENV="VLLM_ALLREDUCE_USE_FLASHINFER=0 VLLM_ALLREDUCE_USE_SYMM_MEM=0"` | both of fmi0's GPUs, one copy split over them | 25 minutes, one test at a time: a baseline of one run, with a cassette of its own, and the empty change under the same start and under another from a copy of that baseline |
 | `runs/gptoss8_exact` | GPT-OSS-120B, prefix caching off, tensor parallelism 2 | both fmi0 GPUs | about 35 minutes per control phase, then 5 hours 54 minutes for the frozen 43 changes. The HPC endpoint contributed no observations. [Controls](results/gptoss8_exact/repeatability.md) · [Comparison](results/gptoss8_exact/report.md) |
 | `runs/gptoss_stopping` | GPT-OSS-120B, fresh batch-invariant reference | both fmi0 GPUs, 16 workers | The 160 new source snapshots were assigned to learning, calibration and evaluation before observing outcomes. [Collection record](results/gptoss_stopping/collection.md) · [Held-out comparison](results/gptoss_stopping/report.md) |
 

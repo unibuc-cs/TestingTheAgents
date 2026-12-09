@@ -40,8 +40,9 @@ The second application is tau2-bench's 50-task airline domain. The pilot is scop
 - [ ] Evaluate model updates as changes without a source diff. The three recorded baselines give six directed comparisons in `model_updates.py`.
 - [ ] Complete the live batch demo for all three models. The demo cassettes lack answers for some selected tests.
 - [ ] Evaluate real skill revisions alongside generated changes.
+- [ ] Record Qwen4 in the exact setup again once vLLM's batch-invariant mode serves its linear-attention (GDN) layers. Until then its answers vary from run to run ([experiment guide §3](docs/EXPERIMENT.md#3-where-the-models-run)), and the replay-first results keep Qwen3.8.
 
-Completed runs cover hand-written and generated changes on Gemma and Qwen, restarts and exact serving, live checks and sampled replay audits, batches, and both GPT-OSS comparisons. [Recordings and results](docs/README.md#recordings-and-results)
+Completed runs cover hand-written and generated changes on Gemma and Qwen, restarts and exact serving, live checks and sampled replay audits, batches, both GPT-OSS comparisons and Qwen4 in the exact setup. [Recordings and results](docs/README.md#recordings-and-results)
 
 ## 5. The method: stopping on the diverged tests
 

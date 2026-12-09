@@ -23,7 +23,7 @@ Choose a report by the comparison you want to make. Model, serving conditions an
 | Comparison | Reports and supporting evidence |
 |---|---|
 | Hand-written changes on ContentOps | [Gemma](results/gemma8/report.md) · [Gemma live checks](results/gemma8/live_checks.md) · [Qwen](results/qwen8/report.md) |
-| Serving repeatability | [Gemma across server starts](results/gemma8/second_recording.md) · [Gemma exact serving](results/gemma8_exact/report.md) · [Qwen exact serving](results/qwen8_exact/report.md) |
+| Serving repeatability | [Gemma across server starts](results/gemma8/second_recording.md) · [Gemma exact serving](results/gemma8_exact/report.md) · [Qwen exact serving](results/qwen8_exact/report.md) · [Qwen4 exact serving](results/qwen4_exact/report.md) |
 | Generated changes and stop thresholds | [Gemma](results/gemma8_gen/report.md) · [Qwen](results/qwen8_gen/report.md) · [Live checks of replayed outcomes](results/gemma8_gen/stand_ins_live.md) |
 | GPT-OSS on 43 hand-written changes | [Reference controls](results/gptoss8_exact/repeatability.md) · [Comparison](results/gptoss8_exact/report.md) · [Evidence](results/gptoss8_exact/comparison_evidence.json) |
 | What an early clean verdict saves and misses | [The studies side by side](RESEARCH_PLAN.md#54-stopping-with-a-bounded-miss-rate-and-a-failure-confirmed) · [Gemma](results/gemma8_gen/stopping.md) · [Qwen](results/qwen8_gen/stopping.md) · [Sparse batches](results/sparse_batches/report.md) |

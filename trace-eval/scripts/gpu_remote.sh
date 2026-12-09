@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Serve the agents' models with vLLM on the GPU server, and reach them through SSH tunnels.
 #
-#   scripts/gpu_remote.sh setup               once: create the vLLM environment on the server
+#   scripts/gpu_remote.sh setup               once: create the vLLM environments on the server
 #   scripts/gpu_remote.sh up [MODEL]          start MODEL on its GPU and open its tunnel (waits until ready)
 #   scripts/gpu_remote.sh status              servers, GPU use, and which endpoints answer
 #   scripts/gpu_remote.sh logs [MODEL]        follow a server's log
@@ -16,6 +16,9 @@
 #   gptoss  openai/gpt-oss-120b    GPUs 0,1  port 18102  one copy split over both GPUs (tensor parallel), so it
 #           needs both alone; then: TRACEEVAL_LLM_BASE_URL=http://127.0.0.1:18102/v1
 #           TRACEEVAL_LLM_MODEL=openai/gpt-oss-120b traceeval ... --backend llm
+#   qwen4   Qwen/Qwen4-35B-A3B     GPUs 0,1  port 18104  as released (16-bit), one copy split over both GPUs, served by
+#           a build of vLLM's main branch (NIGHTLY, below); then: TRACEEVAL_LLM_BASE_URL=http://127.0.0.1:18104/v1
+#           TRACEEVAL_LLM_MODEL=Qwen/Qwen4-35B-A3B traceeval ... --backend llm
 #
 # A server listens only on the server's own localhost; this machine reaches it through its tunnel, at
 # http://127.0.0.1:PORT/v1. Environment variables override a preset for one call:
@@ -45,14 +48,19 @@ case "$SITE" in
   *) echo "unknown site '$SITE' (fmi0 or hpc)"; exit 2 ;;
 esac
 VERSION=0.31.0  # the vLLM release setup installs
+# No release of vLLM serves Qwen4 yet. Its preset uses vLLM's prebuilt wheel of this commit of the main branch,
+# in an environment of its own (.venv-nightly), so that the other presets keep the release.
+NIGHTLY=9dd9f1db84cb92bac91bf0aa0723b6a10bbb68e5
+NIGHTLY_VERSION=0.35.0rc1.dev613+g9dd9f1db8
 RDIR=traceeval-vllm  # folder in the server home: environment, and per model its log and pid
-PRESETS="gemma qwen qwen2 gptoss"
+PRESETS="gemma qwen qwen2 gptoss qwen4"
 
 # Sets the variables of one preset: model, GPUs, port, extra vLLM flags, and where its pid and log live.
 preset() {
   NAME=$1
   TP=1  # GPUs one copy of the model is split over (tensor parallel)
   PRESET_ENV=""  # settings this preset's server needs
+  VENV=.venv  # the environment that serves it: the vLLM release, or .venv-nightly
   case "$NAME" in
     gemma)  # we build Gemma's prompts and parse its answers ourselves (traceeval/llm/chat.py)
       MODEL=${TRACEEVAL_HF_MODEL:-google/gemma-4-E4B-it}; GPUS=0; PORT=18100; EXTRA="" ;;
@@ -68,6 +76,16 @@ preset() {
       # cuMem allocator are off
       PRESET_ENV="NCCL_NVLS_ENABLE=0 NCCL_CUMEM_ENABLE=0"
       EXTRA="--enable-auto-tool-choice --tool-call-parser openai" ;;
+    qwen4)  # as qwen: vLLM builds the prompt and parses the tool calls; thinking and images are off.
+      # About 114 GB of 16-bit weights. vLLM keeps its n-gram embedding tables (41 GB) in CPU memory; the other
+      # 70 GB are more than one GPU holds, so one copy over both GPUs, as gptoss (same NCCL settings).
+      # The prompt comes from the chat encoder in the model's repository (tokenization_qwen4.py,
+      # encoding_qwen4.py), not from a template: vLLM runs that code, hence --trust-remote-code.
+      MODEL=Qwen/Qwen4-35B-A3B; GPUS=0,1; PORT=18104; TP=2; VENV=.venv-nightly
+      PRESET_ENV="NCCL_NVLS_ENABLE=0 NCCL_CUMEM_ENABLE=0"
+      EXTRA="--trust-remote-code --enable-auto-tool-choice --tool-call-parser qwen4 --reasoning-parser qwen4"
+      EXTRA="$EXTRA --default-chat-template-kwargs '{\"enable_thinking\": false}'"
+      EXTRA="$EXTRA --limit-mm-per-prompt '{\"image\": 0, \"video\": 0}'" ;;
     *) echo "unknown model '$NAME' (one of: $PRESETS)"; exit 2 ;;
   esac
   SUFFIX=""
@@ -100,9 +118,24 @@ server_alive() {
 # than a hybrid model such as Qwen3.8 has room for.
 SERVE_ENV="VLLM_USE_FLASHINFER_SAMPLER=0 VLLM_USE_DEEP_GEMM=0 ${TRACEEVAL_VLLM_ENV:-}"
 serve_cmd() {
-  echo ".venv/bin/vllm serve $MODEL --host 127.0.0.1 --port $PORT --data-parallel-size $COPIES --tensor-parallel-size $TP \
+  echo "$VENV/bin/vllm serve $MODEL --host 127.0.0.1 --port $PORT --data-parallel-size $COPIES --tensor-parallel-size $TP \
     --max-model-len 32768 --max-num-seqs 128 --enable-prefix-caching --gpu-memory-utilization 0.85 --seed 0 $EXTRA \
     ${TRACEEVAL_VLLM_ARGS:-}"
+}
+
+# What pip installs in an environment: the vLLM release, or in .venv-nightly the wheel of the NIGHTLY commit.
+vllm_spec() {
+  if [ "$1" = .venv-nightly ]; then
+    echo "'vllm==$NIGHTLY_VERSION' --extra-index-url https://wheels.vllm.ai/$NIGHTLY"
+  else
+    echo "'vllm==$VERSION'"
+  fi
+}
+
+# The nightly also needs FlashInfer's prebuilt kernels: without them it compiles some at start-up with the server's
+# CUDA compiler, which is too old. 'vllm download-kernels' installs the ones that match, with the environment's pip.
+vllm_kernels() {
+  if [ "$1" = .venv-nightly ]; then echo "$1/bin/vllm download-kernels"; else echo "true"; fi
 }
 
 # On hpc: submit the job that serves the model. It stops at once on a GPU that is already in use (SLURM does not
@@ -115,7 +148,7 @@ if nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | awk '\$1 >
   echo "A GPU given to this job is already in use by a process outside SLURM; stopping."; nvidia-smi; exit 1
 fi
 cd ~/$RDIR
-[ -x .venv/bin/vllm ] || { python3 -m venv .venv && .venv/bin/pip install -q 'vllm==$VERSION'; }
+[ -x $VENV/bin/vllm ] || { python3 -m venv $VENV && $VENV/bin/pip install -q $(vllm_spec $VENV) && $(vllm_kernels $VENV); }
 $SERVE_ENV $PRESET_ENV $(serve_cmd)
 EOF
 }
@@ -147,19 +180,23 @@ server_ready() { curl -sf --max-time 5 "$URL/models" >/dev/null 2>&1; }
 
 cmd_setup() {
   if [ "$SITE" = hpc ]; then
-    echo "Nothing to do on hpc: the first job creates ~/$RDIR/.venv and downloads the model."
+    echo "Nothing to do on hpc: a preset's first job creates its environment and downloads the model."
     return 0
   fi
-  echo "Creating ~/$RDIR/.venv on $HOST with vllm==$VERSION ..."
-  remote "set -e
-    mkdir -p ~/$RDIR && cd ~/$RDIR
-    UV=\$(command -v uv || echo ~/.local/bin/uv)
-    [ -x .venv/bin/python ] || \$UV venv --python 3.12 .venv
-    \$UV pip install --python .venv/bin/python 'vllm==$VERSION'
-    .venv/bin/python -c 'import vllm, torch; print(\"vllm\", vllm.__version__, \"torch\", torch.__version__)'"
+  for venv in .venv .venv-nightly; do
+    echo "Creating ~/$RDIR/$venv on $HOST with $(vllm_spec $venv) ..."
+    remote "set -e
+      mkdir -p ~/$RDIR && cd ~/$RDIR
+      UV=\$(command -v uv || echo ~/.local/bin/uv)
+      [ -x $venv/bin/python ] || \$UV venv --seed --python 3.12 $venv  # --seed: with pip, for download-kernels
+      \$UV pip install --python $venv/bin/python $(vllm_spec $venv)
+      $(vllm_kernels $venv)
+      $venv/bin/python -c 'import vllm, torch; print(\"vllm\", vllm.__version__, \"torch\", torch.__version__)'"
+  done
+  # A model's tokenizer comes with it: a download of the weights alone is not enough
   for name in $PRESETS; do
     preset "$name"
-    if remote "ls ~/.cache/huggingface/hub/models--${MODEL//\//--}/snapshots/*/config.json >/dev/null 2>&1"; then
+    if remote "ls ~/.cache/huggingface/hub/models--${MODEL//\//--}/snapshots/*/tokenizer_config.json >/dev/null 2>&1"; then
       echo "$name: $MODEL is in the Hugging Face cache"
     else
       echo "$name: $MODEL is NOT in the cache; download it once on the server: ~/$RDIR/.venv/bin/hf download $MODEL"
@@ -247,7 +284,10 @@ cmd_down() {
     if [ "$SITE" = hpc ]; then
       remote "if squeue -h -u \$USER -n $JOB | grep -q .; then scancel -u \$USER -n $JOB; echo '$NAME: job cancelled'; fi"
     else
-      remote "if [ -f ~/$PIDF ]; then kill -TERM -- -\$(cat ~/$PIDF) 2>/dev/null || true;
+      # The server takes some seconds to let go of its GPUs: wait for its processes (at most a minute), so that
+      # an 'up' right after finds the GPUs free.
+      remote "if [ -f ~/$PIDF ]; then pid=\$(cat ~/$PIDF); kill -TERM -- -\$pid 2>/dev/null || true;
+        for _ in \$(seq 1 60); do kill -0 -- -\$pid 2>/dev/null || break; sleep 1; done
         rm -f ~/$PIDF; echo '$NAME: server stopped'; fi"
     fi
     if [ -f "$TUNNEL_PID" ]; then
@@ -264,5 +304,5 @@ case "${1:-}" in
   status) cmd_status ;;
   logs) cmd_logs "${2:-}" ;;
   down) cmd_down "${2:-}" ;;
-  *) sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
