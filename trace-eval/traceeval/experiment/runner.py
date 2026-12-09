@@ -188,8 +188,11 @@ def record_mutants(
     out: dict[str, list[dict]] = {}
     with in_front(backend, compare) if compare else nullcontext():
         for mid in mutation_ids or [UNCHANGED, *(m.id for m in MUTATIONS)]:
-            if resume and (workdir / "history" / "variants" / f"{mid}.jsonl").exists():
-                continue  # recorded by an earlier call that was stopped
+            # Where its runs go, written whole once they are all done: the empty change's beside the baseline's, a
+            # change's under variants/. A file there is a copy recorded by an earlier call that was stopped.
+            path = workdir / "history" / (f"{UNCHANGED}.jsonl" if mid == UNCHANGED else f"variants/{mid}.jsonl")
+            if resume and path.exists():
+                continue
             t0 = time.time()
             lean = reached_only and mid != UNCHANGED  # the empty change is always run whole
             # A copy recorded whole is kept under variants/<id>. One recorded for the tests it reaches only is made
@@ -197,7 +200,7 @@ def record_mutants(
             with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
                 if mid == UNCHANGED:
                     # the empty change: nothing to copy or to diff, the original app as the recording has it
-                    sut_dir, path, label = original, workdir / "history" / f"{UNCHANGED}.jsonl", "no change"
+                    sut_dir, label = original, "no change"
                 else:
                     # the changed copy, what its diff touched (changeset.json) and its label (mutation.json; a
                     # generated change has none)
@@ -208,7 +211,6 @@ def record_mutants(
                         (workdir / "variants" / mid).mkdir(parents=True, exist_ok=True)
                         for name in ("changeset.json", "mutation.json", "diff.patch"):
                             shutil.copy(home / mid / name, workdir / "variants" / mid / name)
-                    path = workdir / "history" / "variants" / f"{mid}.jsonl"
                     expected = {True: "regression", False: "benign", None: "no label"}[m.expected_regression]
                     label = f"{expected}, components={sorted(cs.ids())}"
                 sut = load_sut(sut_dir)

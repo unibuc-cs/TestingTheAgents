@@ -666,6 +666,23 @@ def test_small_end_to_end_experiment(tmp_path, capsys):
     assert "no label" in write_report(work).read_text(encoding="utf-8")
 
 
+def test_resume_leaves_out_what_was_recorded(tmp_path, monkeypatch):
+    """A recording taken up again with resume runs no copy it has runs of: neither a change (history/variants/)
+    nor the empty change, whose runs beside the baseline's it would otherwise record over."""
+    import traceeval.experiment.runner as runner
+
+    work, change, recorded = tmp_path / "exp", MUTATIONS[0].id, [{"test_id": "T", "rep": 0, "passed": True}]
+    baseline_copy(work).mkdir(parents=True)
+    write_jsonl(work / "history" / "baseline.jsonl", [{"backend": "replay"}])
+    write_jsonl(work / "history" / "unchanged.jsonl", recorded)
+    write_jsonl(work / "history" / "variants" / f"{change}.jsonl", recorded)
+    monkeypatch.setattr(runner, "load_catalog", lambda: [])
+    monkeypatch.setattr(runner, "shared_client", lambda engine: None)
+    monkeypatch.setattr(runner, "run_suite", lambda *a, **k: pytest.fail("a recorded copy was run again"))
+    assert record_mutants(work, mutation_ids=["unchanged", change], reps=1, backend="replay", resume=True) == {}
+    assert read_jsonl(work / "history" / "unchanged.jsonl") == recorded
+
+
 def test_generated_changes_apply_and_leave_an_app_that_loads(tmp_path):
     """Every generated change applies to the app it was generated from and leaves files that still parse; the ids
     are unique, tell the kind and fit a Windows path; a sample has the change set its kind should give."""
