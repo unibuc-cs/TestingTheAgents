@@ -546,7 +546,7 @@ Fraction of the revealed regressions detected, by nominal budget:
 | observed_diverse | 0.66 | 0.78 | 0.81 | 0.91 | 0.97 | 1.00 | 1.00 |
 | cost_aware | 0.72 | 0.84 | 0.88 | 0.91 | 0.91 | 0.94 | 1.00 |
 | history_ml | 0.75 | 0.88 | 0.91 | 0.91 | 0.97 | 0.97 | 1.00 |
-| casper_slices | 0.69 | 0.75 | 0.81 | 0.91 | 0.94 | 0.97 | 1.00 |
+| casper_slices | 0.69 | 0.75 | 0.84 | 0.88 | 0.94 | 0.97 | 1.00 |
 | risk_aware_ts | 0.68 | 0.82 | 0.89 | 0.95 | 0.96 | 1.00 | 1.00 |
 | adaptive_bayes | 0.81 | 0.88 | 0.88 | 0.88 | 0.88 | 0.88 | 0.88 |
 
@@ -564,7 +564,7 @@ Tokens spent, as a mean over all changes (fraction of the full suite):
 | observed_diverse | 0.010 | 0.020 | 0.034 | 0.052 | 0.058 | 0.058 | 0.058 |
 | cost_aware | 0.008 | 0.015 | 0.025 | 0.038 | 0.047 | 0.057 | 0.063 |
 | history_ml | 0.008 | 0.015 | 0.023 | 0.035 | 0.042 | 0.047 | 0.050 |
-| casper_slices | 0.009 | 0.017 | 0.032 | 0.046 | 0.053 | 0.061 | 0.066 |
+| casper_slices | 0.009 | 0.017 | 0.031 | 0.046 | 0.055 | 0.061 | 0.067 |
 | risk_aware_ts | 0.009 | 0.019 | 0.029 | 0.041 | 0.046 | 0.049 | 0.049 |
 | adaptive_bayes | 0.007 | 0.011 | 0.014 | 0.017 | 0.018 | 0.018 | 0.018 |
 
@@ -584,7 +584,7 @@ The same tests run whole, without the replayed part taken off:
 | observed_diverse | 0.016 | 0.031 | 0.049 | 0.070 | 0.077 | 0.077 | 0.077 |
 | cost_aware | 0.012 | 0.020 | 0.033 | 0.048 | 0.058 | 0.068 | 0.073 |
 | history_ml | 0.012 | 0.020 | 0.032 | 0.045 | 0.053 | 0.057 | 0.061 |
-| casper_slices | 0.011 | 0.022 | 0.042 | 0.058 | 0.066 | 0.074 | 0.079 |
+| casper_slices | 0.011 | 0.022 | 0.042 | 0.059 | 0.068 | 0.075 | 0.080 |
 | risk_aware_ts | 0.014 | 0.026 | 0.039 | 0.054 | 0.060 | 0.062 | 0.063 |
 | adaptive_bayes | 0.011 | 0.016 | 0.020 | 0.024 | 0.025 | 0.025 | 0.025 |
 
@@ -602,7 +602,7 @@ The same tests charged for their new requests only. After its divergence point a
 | observed_diverse | 0.008 | 0.015 | 0.025 | 0.037 | 0.042 | 0.042 | 0.042 |
 | cost_aware | 0.007 | 0.014 | 0.021 | 0.031 | 0.036 | 0.042 | 0.045 |
 | history_ml | 0.007 | 0.013 | 0.019 | 0.028 | 0.032 | 0.035 | 0.037 |
-| casper_slices | 0.007 | 0.015 | 0.025 | 0.035 | 0.041 | 0.046 | 0.049 |
+| casper_slices | 0.007 | 0.015 | 0.025 | 0.034 | 0.040 | 0.044 | 0.047 |
 | risk_aware_ts | 0.008 | 0.014 | 0.020 | 0.027 | 0.031 | 0.033 | 0.033 |
 | adaptive_bayes | 0.006 | 0.009 | 0.011 | 0.014 | 0.014 | 0.014 | 0.014 |
 
@@ -638,7 +638,7 @@ At a budget of 20%, over the 32 revealed regressions (intervals: bootstrap over 
 | observed_diverse | 0.91 | 0.78 to 1.00 | 0.052 | -0.06 | -0.16 to +0.00 |
 | cost_aware | 0.91 | 0.78 to 1.00 | 0.038 | -0.06 | -0.16 to +0.00 |
 | history_ml | 0.91 | 0.78 to 1.00 | 0.035 | -0.06 | -0.16 to +0.00 |
-| casper_slices | 0.91 | 0.78 to 1.00 | 0.046 | -0.06 | -0.16 to +0.00 |
+| casper_slices | 0.88 | 0.75 to 0.97 | 0.046 | -0.09 | -0.22 to +0.00 |
 | risk_aware_ts | 0.95 | 0.88 to 1.00 | 0.041 | -0.02 | -0.08 to +0.03 |
 | adaptive_bayes | 0.88 | 0.75 to 0.97 | 0.017 | -0.09 | -0.19 to +0.00 |
 
@@ -658,7 +658,7 @@ Verdicts at a budget of 20% (shares of the runs):
 | observed_diverse | 0.91 | 0.00 | 0.09 | 0.82 | 0.00 | 0.18 | 0.00 |
 | cost_aware | 0.91 | 0.00 | 0.09 | 0.82 | 0.00 | 0.18 | 0.00 |
 | history_ml | 0.91 | 0.00 | 0.09 | 0.82 | 0.00 | 0.18 | 0.00 |
-| casper_slices | 0.91 | 0.00 | 0.09 | 0.82 | 0.00 | 0.18 | 0.00 |
+| casper_slices | 0.88 | 0.00 | 0.12 | 0.82 | 0.00 | 0.18 | 0.00 |
 | risk_aware_ts | 0.95 | 0.00 | 0.05 | 0.82 | 0.00 | 0.18 | 0.00 |
 | adaptive_bayes | 0.88 | 0.12 | 0.00 | 0.91 | 0.00 | 0.09 | 0.29 |
 

@@ -50,7 +50,7 @@
 | `skill_seo_drop_length_guard` | skill | regression | 0 | 11 | 0 |
 | `skill_translation_wrong_default` | skill | regression | 4 | 14 | 0 |
 
-Testbed sanity (every regression revealed by at least one test, no benign change revealed): **VIOLATED**.
+Testbed sanity (every change labelled a regression revealed by at least one test, none labelled benign revealed): **VIOLATED**.
 
 ## 2. Detection within a budget
 
@@ -518,6 +518,12 @@ The replay against the recorded runs, one by one, over the tests that replay to 
 | the original app | 900 | 900 | 777 |
 | the changed copies | 31510 | 31506 | 27312 |
 
+The condition itself, a model call being a function of its request, request by request:
+
+| requests of | sent before | of which |
+|---|---|---|
+| the baseline's repetitions, one test at a time | 113 | 0 (0.00%) got more than one answer |
+
 The strategies run replay-first: a test that replays to the end is not run, a replayed failure of a test that passes on the original app ends the run for no tokens, and a diverged test costs its tokens after the divergence point. A run that ends because every diverged test has run and passed is a clean verdict that leaves no reachable test untested.
 
 Fraction of the revealed regressions detected, by nominal budget:
@@ -552,9 +558,11 @@ Tokens spent, as a mean over all changes (fraction of the full suite):
 | observed_diverse | 0.009 | 0.022 | 0.034 | 0.048 | 0.060 | 0.075 | 0.088 |
 | cost_aware | 0.008 | 0.015 | 0.028 | 0.043 | 0.055 | 0.072 | 0.087 |
 | history_ml | 0.007 | 0.015 | 0.025 | 0.038 | 0.048 | 0.062 | 0.073 |
-| casper_slices | 0.008 | 0.017 | 0.029 | 0.043 | 0.053 | 0.067 | 0.080 |
+| casper_slices | 0.008 | 0.017 | 0.029 | 0.044 | 0.054 | 0.067 | 0.082 |
 | risk_aware_ts | 0.009 | 0.020 | 0.031 | 0.046 | 0.056 | 0.069 | 0.079 |
 | adaptive_bayes | 0.007 | 0.014 | 0.018 | 0.019 | 0.019 | 0.019 | 0.019 |
+
+For comparison, a cache of the original app's answers in front of the model, with the whole suite run again and no stop at a failure, pays every diverged test from its divergence point on: 0.207 of the suite's tokens per change (median 0.082), less the requests after that point that the cache also knows. It finds every revealed regression.
 
 The same tests run whole, without the replayed part taken off:
 
@@ -570,7 +578,7 @@ The same tests run whole, without the replayed part taken off:
 | observed_diverse | 0.015 | 0.031 | 0.047 | 0.064 | 0.077 | 0.092 | 0.105 |
 | cost_aware | 0.012 | 0.022 | 0.038 | 0.055 | 0.069 | 0.088 | 0.102 |
 | history_ml | 0.012 | 0.022 | 0.036 | 0.052 | 0.063 | 0.077 | 0.089 |
-| casper_slices | 0.011 | 0.025 | 0.042 | 0.059 | 0.070 | 0.085 | 0.098 |
+| casper_slices | 0.011 | 0.024 | 0.042 | 0.058 | 0.070 | 0.085 | 0.100 |
 | risk_aware_ts | 0.014 | 0.029 | 0.043 | 0.060 | 0.072 | 0.085 | 0.095 |
 | adaptive_bayes | 0.012 | 0.021 | 0.026 | 0.028 | 0.028 | 0.028 | 0.028 |
 
@@ -606,7 +614,7 @@ At a budget of 20%, over the 29 revealed regressions (intervals: bootstrap over 
 | observed_diverse | 0.97 | 0.90 to 1.00 | 0.048 | -0.03 | -0.10 to +0.00 |
 | cost_aware | 0.97 | 0.90 to 1.00 | 0.043 | -0.03 | -0.10 to +0.00 |
 | history_ml | 1.00 | 1.00 to 1.00 | 0.038 | +0.00 | +0.00 to +0.00 |
-| casper_slices | 1.00 | 1.00 to 1.00 | 0.043 | +0.00 | +0.00 to +0.00 |
+| casper_slices | 1.00 | 1.00 to 1.00 | 0.044 | +0.00 | +0.00 to +0.00 |
 | risk_aware_ts | 0.97 | 0.90 to 1.00 | 0.046 | -0.03 | -0.10 to +0.00 |
 | adaptive_bayes | 0.93 | 0.83 to 1.00 | 0.019 | -0.07 | -0.17 to +0.00 |
 
@@ -644,7 +652,7 @@ Verdicts at a budget of 100% (shares of the runs):
 | observed_diverse | 1.00 | 0.00 | 0.00 | 0.96 | 0.04 | 0.00 | 0.00 |
 | cost_aware | 1.00 | 0.00 | 0.00 | 0.99 | 0.01 | 0.00 | 0.00 |
 | history_ml | 1.00 | 0.00 | 0.00 | 0.97 | 0.03 | 0.00 | 0.00 |
-| casper_slices | 1.00 | 0.00 | 0.00 | 0.99 | 0.01 | 0.00 | 0.00 |
+| casper_slices | 1.00 | 0.00 | 0.00 | 1.00 | 0.00 | 0.00 | 0.00 |
 | risk_aware_ts | 1.00 | 0.00 | 0.00 | 0.96 | 0.04 | 0.00 | 0.00 |
 | adaptive_bayes | 0.93 | 0.07 | 0.00 | 1.00 | 0.00 | 0.00 | 0.12 |
 

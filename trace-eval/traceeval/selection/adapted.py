@@ -192,12 +192,14 @@ class CasperSlices(Strategy):
                     log.stop_reason = "regression"
                     return log
 
-        # step 4, the model: a logistic regression of "the test fails on the original app" on the ten signals,
-        # standardised with the suite's own mean and spread
+        # step 4, the model: a logistic regression of "the test fails on the original app" (it passes in fewer than
+        # half its baseline runs) on the ten signals, standardised with the suite's own mean and spread. The target
+        # is the baseline's, not ``ctx.runnable``'s: a test the replay settled, or one with no valid run on the copy,
+        # cannot be run either, which says nothing of the original app.
         tests = ctx.tests()
         raw = np.array([signals(ctx.history.baseline[t]) for t in tests])
         mean, spread = raw.mean(0), raw.std(0) + 1e-9
-        fails = np.array([float(not ctx.runnable(t)) for t in tests])
+        fails = np.array([float(ctx.history.baseline_pass_rate(t) < 0.5) for t in tests])
         weights = fit_logistic(np.hstack([np.ones((len(tests), 1)), (raw - mean) / spread]), fails)
 
         def predicted_failure(run_signal_values) -> float:

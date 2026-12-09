@@ -256,6 +256,26 @@ def test_every_run_leaves_out_the_red_tests_and_ends_at_the_first_failure():
     assert not evaluate_log(ExecutionLog("x", steps=[("red", False, 100.0)]), "v", h, catalog, 1000)["false_alarm"]
 
 
+def test_casper_learns_which_tests_fail_on_the_original_app_whatever_the_replay_settled(monkeypatch):
+    """CASPER's model is fitted on the baseline outcome. A test the replay settled (c), or one with no valid run on
+    the changed copy (a), cannot be run, yet it does not fail on the original app: only red does."""
+    from traceeval.selection import adapted
+
+    h, catalog = _tiny_recording()
+    targets, fit = [], adapted.fit_logistic
+
+    def fit_and_keep(X, y, *args, **kwargs):
+        targets.append(y)
+        return fit(X, y, *args, **kwargs)
+
+    monkeypatch.setattr(adapted, "fit_logistic", fit_and_keep)
+    ctx = SelectionContext(
+        ChangeSet("v"), catalog, h, math.inf, random.Random(0), replayed=frozenset({"c"}), missing=h.missing("v")
+    )
+    adapted.CasperSlices().run(ctx, lambda t: (True, 1.0))  # every test it runs passes, so the slices are ranked
+    assert dict(zip(ctx.tests(), targets[0], strict=True)) == {"red": 1.0, "a": 0.0, "b": 0.0, "c": 0.0}
+
+
 def test_keeping_going_lists_the_other_failures_within_the_budget():
     """``check --keep-going``: after the first failure, the tests not run yet run too, cheapest first, while the
     budget covers them; a test with no outcome ends the list. The first failure's verdict stays."""

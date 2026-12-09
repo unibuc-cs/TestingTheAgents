@@ -858,7 +858,7 @@ strategy & 5\% & 20\% & 100\% & 5\% & 20\% & 100\% \\
 \strat{observed\_diverse}    & 0.54 (3.8) & 0.93 (9.4) & 1.00 (16.1) & 0.93 (2.2) & 0.96 (5.1) & 1.00 (10.5) \\
 \strat{cost\_aware}          & 0.64 (3.4) & 0.86 (10.9) & 1.00 (37.8) & 0.93 (1.7) & 1.00 (4.4) & 1.00 (9.4) \\
 \strat{history\_ml}          & 0.71 (3.3) & 0.89 (10.0) & 1.00 (36.3) & 0.96 (1.6) & 1.00 (4.0) & 1.00 (8.9) \\
-\strat{casper\_slices}       & 0.36 (4.3) & 0.65 (14.5) & 1.00 (46.8) & 0.86 (1.8) & 0.99 (4.8) & 0.99 (10.0) \\
+\strat{casper\_slices}       & 0.36 (4.3) & 0.65 (14.5) & 1.00 (46.8) & 0.86 (1.8) & 1.00 (4.7) & 1.00 (9.8) \\
 \strat{risk\_aware\_ts}      & 0.34 (4.5) & 0.63 (14.7) & 0.99 (44.7) & 0.90 (2.1) & 0.97 (4.8) & 1.00 (10.0) \\
 \strat{adaptive\_bayes}      & 0.78 (2.7) & 0.81 (5.1) & 0.85 (8.5) & 0.96 (1.4) & 0.96 (2.1) & 0.96 (2.1) \\
 \strat{cheapest}             &  &  &  & 0.84 (1.8) & 0.94 (4.9) & 0.98 (10.0) \\
@@ -906,7 +906,7 @@ Without replay, the Bayesian strategy leads \strat{ir\_tfidf} at that allowance,
 (bootstrap 95\% interval for the difference, 1--15 percentage points). The analogous lead on the
 hand-written changes was inconclusive. Qwen reveals 357 of 691 generated changes, including 38\%
 of text edits compared with Gemma's 17\%. Reached-test orders find all regressions in Qwen's 342
-held-out changes for 7.0--9.3\% of the suite.
+held-out changes for 7.0--9.1\% of the suite.
 
 \subsection{RQ4: stopping with a bounded miss rate}
 
@@ -1167,7 +1167,8 @@ Replay-first order & Detected (\%) & Suffix cost (\%) & New-only cost (\%) \\
 \caption{GPT-OSS's frozen 43-change comparison, evaluated offline at a 20\% nominal budget with fixed
 selection code and no stopping calibration. Suffix cost charges every request after divergence; new-only
 cost also caches known requests after divergence. Both are mean percentages of one baseline suite over all
-changes, including those decided by replay alone. Setup and collection costs are excluded.}
+changes, including those decided by replay alone. Setup and collection costs are excluded. The frozen
+\strat{casper\_slices} counted tests settled by replay as baseline failures; corrected, its new-only cost is 2.13.}
 \label{tab:gptoss-changes}
 \end{table}
 
@@ -1275,9 +1276,11 @@ is to detect all observed regressions, and the prototype does so by default (Sec
 \subsubsection{Checking a day's batch}
 
 For 23 batches of two to nine hand-written changes recorded alongside $G$, replay leaves 10--172
-reached tests (mean 120). All 1,374 fully replayed outcomes match the recording. Every complete
-reached-test order detects all 20 regressing batches at full budget. Checking the reached tests
-once on the batch costs 55\% as many tokens as checking each member separately.
+reached tests (mean 120). All 1,374 fully replayed outcomes match the recording. At full budget,
+every complete reached-test order detects 19 of the 20 regressing batches in every run. The twentieth
+has variable outcomes: its only revealing test fails four of five recorded runs, and 12 of the 55 runs
+of these orders end in an incorrect clean verdict. Checking the reached tests once on the batch costs
+55\% as many tokens as checking each member separately.
 
 Each batch reaches exactly the union of the tests reached by its members, giving 2,766 reached
 batch/test pairs. Eighteen of 117 members reach no test, including one intended regression that
@@ -1746,8 +1749,8 @@ Algorithm~\ref{alg:casper} uses representative traces to estimate drift even whe
 \State Pick up to $K_r$ eligible representatives per slice: first the member nearest its
   centroid, then by farthest-point sampling.
 \State Probe representatives by increasing total slice probe cost, subject to the shared execution rules.
-\State Fit a ridge logistic model on the baseline signals using the test's ineligibility indicator
-  as the target. For each probed representative with a recorded trace, compute the change in its
+\State Fit a ridge logistic model on the baseline signals with baseline failure ($f_t>\tfrac12$) as the
+  target. For each probed representative with a recorded trace, compute the change in its
   predicted failure score from baseline to changed trace signals.
 \State Rank slices by decreasing mean change in score (zero with no paired traces). Within each
   slice, run remaining eligible members nearest the centroid first.

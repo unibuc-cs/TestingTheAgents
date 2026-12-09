@@ -719,7 +719,7 @@ over all changes, charged by the bound: each strategy over the whole suite (§5.
 | ir_tfidf | 0.71 for 3.3% | 0.89 for 1.8% | 0.93 for 10.0% | 1.00 for 4.2% | 1.00 for 33.9% | 1.00 for 8.6% |
 | observed | 0.64 for 3.0% | 0.93 for 1.7% | 0.86 for 8.6% | 1.00 for 4.4% | 1.00 for 17.6% | 1.00 for 9.4% |
 | history_ml | 0.71 for 3.3% | 0.96 for 1.6% | 0.89 for 10.0% | 1.00 for 4.0% | 1.00 for 36.3% | 1.00 for 8.9% |
-| casper_slices | 0.36 for 4.3% | 0.86 for 1.8% | 0.65 for 14.5% | 0.99 for 4.8% | 1.00 for 46.8% | 0.99 for 10.0% |
+| casper_slices | 0.36 for 4.3% | 0.86 for 1.8% | 0.65 for 14.5% | 1.00 for 4.7% | 1.00 for 46.8% | 1.00 for 9.8% |
 | risk_aware_ts | 0.34 for 4.5% | 0.90 for 2.1% | 0.63 for 14.7% | 0.97 for 4.8% | 0.99 for 44.7% | 1.00 for 10.0% |
 | adaptive_bayes | 0.78 for 2.7% | 0.96 for 1.4% | 0.81 for 5.1% | 0.96 for 2.1% | 0.85 for 8.5% | 0.96 for 2.1% |
 | cheapest | | 0.84 for 1.8% | | 0.94 for 4.9% | | 0.98 for 10.0% |
@@ -789,7 +789,7 @@ do so from one fixed half, 349 changes, and all are evaluated on the other 342, 
 - without the replay `adaptive_bayes` leads at a small budget, and here the lead is established: 0.73 against 0.65
   for `ir_tfidf` at 5%, a difference of 8 points with a 95% interval from 1 to 15. At 20% `ir_tfidf` leads with
   0.89, and `adaptive_bayes` gives 18% of its clean verdicts on a regression;
-- replay-first and with no budget, an order spends 3.5% to 5.6% of the suite on a regression and about 15% on a
+- replay-first and with no budget, an order spends 3.5% to 6.6% of the suite on a regression and about 15% on a
   change no test reveals. `adaptive_bayes` stops early, at 2.6% and 11.6%, and 4% of its clean verdicts are given
   on a regression. An order calls about 1% of the regressions clean: runs that draw a passing run of a revealing
   test whose runs disagree.
@@ -807,12 +807,12 @@ original app and cassette, served one test at a time and without the prefix cach
   over 100 changes were run with the model: all 1,000 end like their stand-in, the 83 replayed failures included,
   and all are the same conversation. None of their 4,846 requests is answered otherwise.
 - *On the 342 held-out changes,* of which 186 are regressions:
-  - with no budget an order of the reached tests finds every regression for 7.0% to 9.3% of the suite, where the
+  - with no budget an order of the reached tests finds every regression for 7.0% to 9.1% of the suite, where the
     strategies that find as many without the replay spend 23% to 57%; within a 5% budget an order of the reached
     tests finds 70% to 77%, and the hand-written dependencies 42%;
   - without the replay `adaptive_bayes` finds the most at a 5% budget, 0.68 against 0.63 for `ir_tfidf`, a
     difference of 5 points that is not established (a 95% interval from -2 to +13);
-  - replay-first and with no budget, an order spends 4.7% to 8.8% of the suite on a regression and 9.9% on a
+  - replay-first and with no budget, an order spends 4.7% to 8.5% of the suite on a regression and 9.9% on a
     change no test reveals. `adaptive_bayes` stops early, at 3.2% and 9.6%, and 6% of its clean verdicts are given
     on a regression. No order calls a regression clean: with every answer repeating, no test's runs disagree.
 
@@ -1004,8 +1004,10 @@ Eighteen have a member that is a regression on its own, and a test reveals twent
   guidance, two of them harmless edits only, and passes under every member alone; `batch_nightly` gains two
   revealing tests. No batch loses one of its members'.
 - *The size makes no difference to detection.* With no budget every order of the reached tests finds every
-  revealed batch. Members held out, `adaptive_bayes` finds 88% of them at a 5% budget and 95% at 20%, after four
-  to six tests and 1.7% to 2.7% of the suite; calibrated on the members too, 95% at both budgets after two to four.
+  revealed batch but `batch_sweep_6_1`, whose one revealing test fails four runs of five: 12 of the orders' 55
+  runs draw the passing run and end clean on it. Members held out, `adaptive_bayes` finds 88% of them at a 5%
+  budget and 95% at 20%, after four to six tests and 1.7% to 2.7% of the suite; calibrated on the members too, 95%
+  at both budgets after two to four.
 - *The posterior names the member to blame:* in 88 of the 95 runs that end at a failure, the component blamed most
   belongs to a member that is a regression alone (`scripts/analysis/batch_calibration.py`).
 - *The members' own replays give the day's map before any model call* (`traceeval/experiment/culprits.py`,
